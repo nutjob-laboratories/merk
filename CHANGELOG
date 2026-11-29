@@ -15,6 +15,7 @@ What's new:
 - **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
 - **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
 - **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
+- **Major code cleanup**. The code has been cleaned up considerably.
 - **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
 
 |==============================================================================|
@@ -81,10 +82,16 @@ What's new:
   if "simplified dialogs" is turned off.
 * Added the "case-insensitive" channel list search option to the "settings"
   dialog.
-* Added more descriptions to the "settings" dialog.
+* Added more descriptions to the "settings" dialog. This includes new
+  descriptive text for the "application" page.
 * Fixed some bugs and typos in the documentation.
 * New command: "/ping". This sends a CTCP PING to a user, and displays the time
   it took to receive a reply (in milliseconds).
+* Added some more tips to the "tips and tricks" dialog, as well as a functional
+  "link" to open the User Guide.
+* Removed some of the spacing in the "informational" custom menu QActions.
+* All custom widgets have been moved the global "resource" module, making them
+  universally available throughout the app.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

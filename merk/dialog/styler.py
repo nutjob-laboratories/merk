@@ -29,7 +29,6 @@ from PyQt5.QtCore import *
 from PyQt5 import QtCore
 
 from ..resources import *
-from .. import widgets
 from .. import styles
 from .. import render
 from .. import config
@@ -352,16 +351,16 @@ class Dialog(QDialog):
 		self.bgcolor,self.fgcolor = styles.parseBackgroundAndForegroundColor(self.style["all"])
 		
 		# First column
-		self.server_style = widgets.MiniStyler(	'server',		'<small><pre><b>Server message&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['server'],False,self)
-		self.system_style = widgets.MiniStyler(	'system',		'<small><pre><b>System messages&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['system'],False,self)
-		self.error_style = widgets.MiniStyler(	'error',		'<small><pre><b>Error message&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['error'],False,self)
-		self.notice_style = widgets.MiniStyler(	'notice',		'<small><pre><b>Notice nicknames&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['notice'],False,self)
+		self.server_style = MiniStyler(	'server',		'<small><pre><b>Server message&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['server'],False,self)
+		self.system_style = MiniStyler(	'system',		'<small><pre><b>System messages&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['system'],False,self)
+		self.error_style = MiniStyler(	'error',		'<small><pre><b>Error message&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['error'],False,self)
+		self.notice_style = MiniStyler(	'notice',		'<small><pre><b>Notice nicknames&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['notice'],False,self)
 
 		# Second column
-		self.user_style = widgets.MiniStyler(	'username',		'<small><pre>&nbsp;<b>Other nicknames&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['username'],False,self)
-		self.self_style = widgets.MiniStyler(	'self',			'<small><pre>&nbsp;<b>Your nickname&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['self'],False,self)
-		self.link_style = widgets.MiniStyler(	'hyperlink',	'<small><pre>&nbsp;<b>Hyperlinks&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['hyperlink'],True,self)
-		self.action_style = widgets.MiniStyler(	'action',		'<small><pre>&nbsp;<b>CTCP ACTION message</b></pre></small>',self.style['action'],False,self)
+		self.user_style = MiniStyler(	'username',		'<small><pre>&nbsp;<b>Other nicknames&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['username'],False,self)
+		self.self_style = MiniStyler(	'self',			'<small><pre>&nbsp;<b>Your nickname&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['self'],False,self)
+		self.link_style = MiniStyler(	'hyperlink',	'<small><pre>&nbsp;<b>Hyperlinks&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b></pre></small>',self.style['hyperlink'],True,self)
+		self.action_style = MiniStyler(	'action',		'<small><pre>&nbsp;<b>CTCP ACTION message</b></pre></small>',self.style['action'],False,self)
 
 		self.system_style.qssChanged.connect(self.qssChanged)
 		self.link_style.qssChanged.connect(self.qssChanged)
@@ -403,8 +402,8 @@ class Dialog(QDialog):
 			t = render.render_message(line,self.style,None,config.STRIP_NICKNAME_PADDING_FROM_DISPLAY)
 			self.chat.append(t)
 
-		self.fore = widgets.SyntaxTextColor('fore', "<b>Text Color</b>",self.fgcolor,self)
-		self.back = widgets.SyntaxTextColor('back', "<b>Background Color</b>",self.bgcolor,self)
+		self.fore = SyntaxTextColor('fore', "<b>Text Color</b>",self.fgcolor,self)
+		self.back = SyntaxTextColor('back', "<b>Background Color</b>",self.bgcolor,self)
 
 		self.fore.setFont(smaller_font)
 		self.back.setFont(smaller_font)

@@ -32,7 +32,6 @@ from ..resources import *
 from .. import commands
 from .. import config
 from .. import plugins
-from . import extendedmenuitem
 
 import emoji
 
@@ -378,7 +377,7 @@ class Window(QMainWindow):
 				else:
 					icon = item.icon
 
-				widget = extendedmenuitem.pluginItem(
+				widget = pluginItem(
 					name_tag,
 					class_tag,
 					author_tag,
@@ -437,7 +436,7 @@ class Window(QMainWindow):
 				class_tag = f"<i>{class_tag}</i>"
 				author_tag = f"<i>{author_tag}</i>&nbsp;&nbsp;Paused"
 
-			widget = extendedmenuitem.pluginItem(
+			widget = pluginItem(
 				name_tag,
 				class_tag,
 				author_tag,
@@ -454,7 +453,7 @@ class Window(QMainWindow):
 			item.dummy = True
 			item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
 
-			widget = extendedmenuitem.ignoreItem("No plugins installed")
+			widget = ignoreItem("No plugins installed")
 			item.setSizeHint(widget.sizeHint())
 			self.plugin_list.addItem(item)
 			self.plugin_list.setItemWidget(item, widget)

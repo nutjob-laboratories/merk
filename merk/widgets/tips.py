@@ -42,6 +42,8 @@ from .. import config
 import uuid
 import random
 
+MERK_USER_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
+
 TIPS = [
  f'Closing a channel window automatically leaves that channel!',
  f'You can change your nickname by double clicking the nickname display on chat windows!',
@@ -55,7 +57,7 @@ TIPS = [
  f'IRC has inspired many modern protocols, like <b>Slack</b> and <b>Discord</b>!',
  f'Use the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}list</b></nobr> command to find a channel to join!',
  f'Right click on any user in a channel user list for more options!',
- f'The <b>{APPLICATION_NAME} User Guide</b> has all the information you need to get the most out of <b>{APPLICATION_NAME}</b>!',
+ f'The <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b> has all the information you need to get the most out of <b>{APPLICATION_NAME}</b>!',
  f'To send a message in a command or script, use the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}msg</b></nobr> command!',
  f'You can search your channel and private chat logs with the <b>Log Manager</b>!',
  f"The <b>Style Editor</b> allows you to set each chat window's text styles!",
@@ -84,7 +86,7 @@ TIPS = [
  f'To see a list of connected servers and windows, check out the <b>Windows</b> menu!',
  f'The <b>Tools</b> menu has a list of all the additional utilities you can use in <b>{APPLICATION_NAME}</b>!',
  f'The <b>Libera IRC network</b> is the biggest IRC network in 2026, with over 20,000 channels!',
- f'<b>{APPLICATION_NAME}</b> features over 80 commands, and even more that can be used in scripts!',
+ f'<b>{APPLICATION_NAME}</b> features over 90 commands, and even more that can be used in scripts!',
  f'Join a channel with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}join</b></nobr> command!',
  f'Change your nickname with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}nick</b></nobr> command!',
  f"Send a message describing what you're doing with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}me</b></nobr> command!",
@@ -99,7 +101,7 @@ TIPS = [
  f'<b>{APPLICATION_NAME}</b> can notify you with a sound when your nickname is mentioned!',
  f'<b>{APPLICATION_NAME}</b> can be "minimized" to the system tray!',
  f'Leave a channel with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}part</b></nobr> command!',
- f'See the <b>{APPLICATION_NAME} User Guide</b> for how to send colored messages in your chat!',
+ f'See the <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b> for how to send colored messages in your chat!',
  f'IRC is completely free and open source for anyone to use!',
  f'Set a channel topic with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}topic</b></nobr> command!',
  f'Invite someone to a channel with <nobr><b>{config.ISSUE_COMMAND_SYMBOL}invite</b></nobr>!',
@@ -120,7 +122,7 @@ TIPS = [
  f'<b>{APPLICATION_NAME}</b> and the source code will always be free, but donations will always be welcome. <a href=\"https://buymeacoffee.com/danhetrick\">Donate today!</a>',
  f'Change the displayed names of the menus in the <b>Settings</b> dialog!',
  f'IRC lets people all over the world talk to each other in real-time, completely free!',
- f'<b>{APPLICATION_NAME}</b> can run completely from a USB thumb drive. Check out the <b>{APPLICATION_NAME} User Guide</b> for how!',
+ f'<b>{APPLICATION_NAME}</b> can run completely from a USB thumb drive. Check out the <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b> for how!',
  f'Join us on the official <b>#MERK</b> channel, on <a href=\"https://inthemansion.com//\">TheMansion</a>!',
  f'IRC nicknames can\'t have the !, @, $, %, &, *, (, ), ., ,, /, ?, <, >, +, = characters or spaces in them!',
  f'IRC nicknames can\'t start with numbers!',
@@ -154,11 +156,22 @@ TIPS = [
  f'The Windows binary for <b>{APPLICATION_NAME}</b> runs without needing a Python installation!',
  f'You can set specific nicknames, usernames, and realnames for use with specific servers with server profiles!',
  f'View your saved logs (with IRC colors and clickable links) in the <b>Log Manager</b>!',
- f'The <b>Log Manager</b> can export your saved logs to text, JSON, or your own custom format!',
+ f'The <b>Log Manager</b> can export your saved logs to text, JSON, or CSV!',
  f'Timestamps can optionally be displayed in Coordinated Universal Time (UTC)!',
  f'<b>{APPLICATION_NAME}</b> can log into user services with <b>Simple Authentication and Security Layer (SASL)</b>!',
  f'Use <b>server profiles</b> to set custom nicknames and usernames for specific servers!',
+ f'Use <b>{config.ISSUE_COMMAND_SYMBOL}ping</b> to determine the latency between you and another user!',
+ f'You can disable <b>plugins</b> directly from the connection dialog!',
+ f'<b>{APPLICATION_NAME}</b> is open source! Check out the source code at <b><a href=\"{CODEBERG_SOURCE}\">{CODEBERG_SOURCE}</a></b>',
+ f'<b>{APPLICATION_NAME}</b> is open source! Check out the source code at <b><a href=\"{MANSION_SOURCE}\">{MANSION_SOURCE}</a></b>',
+ f'For more information on how to use <b>{APPLICATION_NAME}</b>, check out the <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b>!',
 ]
+
+if not config.SIMPLIFIED_DIALOGS:
+	i = [
+		f'Turn on <b>simplified dialogs</b> to remove the help text from dialogs!',
+	]
+	TIPS = TIPS + i
 
 if config.APPLICATION_SHORTCUTS:
 	i = [
@@ -192,19 +205,19 @@ if config.SHOW_COLORS_IN_USERLISTS or config.USER_COLORS:
 
 if config.SHOW_COLORS_IN_USERLISTS:
 	i = [
-		f'Nicknames can be highlighted in channel user lists with custom colors!',
+		f'Nicknames can be <b>highlighted</b> in channel user lists with custom colors!',
 	]
 	TIPS = TIPS + i
 
 if config.USER_COLORS:
 	i = [
-		f'Nicknames can be highlighted in chat with custom colors!',
+		f'Nicknames can be <b>highlighted</b> in chat with custom colors!',
 	]
 	TIPS = TIPS + i
 
 if config.HIGHLIGHTED_WORDS:
 	i = [
-		f'Words can be highlighted in chat with custom colors!',
+		f'Words can be <b>highlighted</b> in chat with custom colors!',
 	]
 	TIPS = TIPS + i
 
@@ -276,6 +289,7 @@ if config.ENABLE_PLUGINS:
 		f'<b>{APPLICATION_NAME}</b> features a <b>Python editor</b> for plugins, complete with syntax highlighting!',
 		f'<b>{APPLICATION_NAME}</b> can directly execute plugin methods with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}call</b> command!',
 		f'With the <b>ACK</b> and <b>NAK</b> events, and the <b>.request()</b> method, plugins can support IRCv3 extensions!',
+		f'For more information on how write <b>plugins</b>, check out the <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b>!',
 	]
 	TIPS = TIPS + p
 
@@ -287,8 +301,9 @@ if config.ENABLE_SCRIPTING_ENGINE:
 		f'Want to automate your server connections? Start writing <b>connections scripts</b>!',
 		f'Scripts can use special <b>script-only commands</b>, allowing them to "pause" or prevent execution in certain windows!',
 		f'Create your own commands with the <nobr><b>{config.ISSUE_COMMAND_SYMBOL}macro</b></nobr> command!',
-		f'There are 26 commands that can only be used in scripts!',
-		f'<b>{APPLICATION_NAME}</b> has over 80 commands!',
+		f'There are over 20 commands that can only be used in scripts!',
+		f'<b>{APPLICATION_NAME}</b> has over 90 commands that can be used in scripts!',
+		f'For more information on how write your own <b>scripts</b>, check out the <b><a href="{MERK_USER_GUIDE}">{APPLICATION_NAME} User Guide</a></b>!',
 	]
 	TIPS = TIPS + s
 

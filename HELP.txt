@@ -169,7 +169,7 @@ Appearance:
 </tr>
 <tr>
 <td><code>/ctcp REQUEST USER</code></td>
-<td>Sends a CTCP request to <code>USER</code>; valid <code>REQUEST</code>s are FINGER, PING, SOURCE, TIME, USERINFO, or VERSION</td>
+<td>Sends a <code>CTCP</code> request to <code>USER</code>; valid <code>REQUEST</code>s are FINGER, PING, SOURCE, TIME, USERINFO, or VERSION</td>
 </tr>
 <tr>
 <td><code>decimal ALIAS LOW HIGH MESSAGE...</code></td>
@@ -325,7 +325,7 @@ Appearance:
 </tr>
 <tr>
 <td><code>/me MESSAGE...</code></td>
-<td>Sends a CTCP action message to the current chat</td>
+<td>Sends a <code>CTCP ACTION</code> message to the current chat</td>
 </tr>
 <tr>
 <td><code>/minimize [SERVER] [WINDOW]</code></td>

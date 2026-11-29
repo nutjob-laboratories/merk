@@ -415,68 +415,108 @@ This contains a plugin for the {APPLICATION_NAME} Internet Relay Chat client.
 Install this plugin with {APPLICATION_NAME}'s Plugin Manager, or extract this ZIP into {APPLICATION_NAME}'s plugin directory.
 """
 
-# |---------------------------------|
-# | Server setting display template |
-# |---------------------------------|
+# |-------------------------|
+# | Custom widget templates |
+# |-------------------------|
 
-USER_AND_LIMIT_DISPLAY_TEMPLATE = f'''
+USER_AND_LIMIT_DISPLAY_TEMPLATE		= f'''
 <table width="100%" border="0" cellspacing="1" cellpadding="1">
 	<tbody>
 		<tr>
-			<td>&nbsp;!ENTRY1!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY2!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY1_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY2_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY3!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY4!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY3_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY4_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY5!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY6!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY5_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY6_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY7!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY8!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY7_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY8_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY9!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY10!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY9_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY10_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY11!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY12!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY11_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY12_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY13!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY14!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY13_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY14_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY15!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY16!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY15_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY16_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY17!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY18!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY17_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY18_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY19!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY20!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY19_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY20_%&nbsp;</p></td>
 		</tr>
 
 		<tr>
-			<td>&nbsp;!ENTRY21!&nbsp;</td>
-			<td><p align="left">&nbsp;!ENTRY22!&nbsp;</p></td>
+			<td>&nbsp;%_ENTRY21_%&nbsp;</td>
+			<td><p align="left">&nbsp;%_ENTRY22_%&nbsp;</p></td>
 		</tr>
 
+	</tbody>
+</table>'''
+
+WIDGET_TEXT_TEMPLATE_TAG			= "%_TEXT_%"
+
+PLAIN_TEXT_ACTION					= f'''
+<table width="100%" border="0" cellspacing="1" cellpadding="1">
+	<tbody>
+		<tr>
+			<td>&nbsp;{WIDGET_TEXT_TEMPLATE_TAG}&nbsp;</td>
+		</tr>
+	</tbody>
+</table>'''
+
+NO_SPACE_PLAIN_TEXT_ACTION 			= f'''
+<table width="100%" border="0" cellspacing="1" cellpadding="1">
+	<tbody>
+		<tr>
+			<td>{WIDGET_TEXT_TEMPLATE_TAG}</td>
+		</tr>
+	</tbody>
+</table>'''
+
+NO_SPACE_PLAIN_TEXT_ACTION_W_BORDER = f'''
+<table width="100%" border="0" cellspacing="1" cellpadding="1">
+	<tbody>
+		<tr>
+			<td><small>{WIDGET_TEXT_TEMPLATE_TAG}</small></td>
+		</tr>
+	</tbody>
+</table>'''
+
+TEXT_SEPARATOR						= f'''
+<table width="100%" border="0" cellspacing="2" cellpadding="0">
+	<tbody>
+		<tr>
+			<td><hr></td>
+			<td><center><small>{WIDGET_TEXT_TEMPLATE_TAG}</small></center></td>
+			<td><hr></td>
+		</tr>
 	</tbody>
 </table>'''
 
@@ -884,18 +924,409 @@ class MathEvaluator(ast.NodeVisitor):
 # | Qt Widgets |
 # |------------|
 
-def userAndLimitDisplay(self,sets):
-	settings = USER_AND_LIMIT_DISPLAY_TEMPLATE
-	counter = 1
-	for e in sets:
-		settings=settings.replace(f"!ENTRY{counter}!",e)
-		counter = counter + 1
-	
-	tsLabel = QLabel( settings )
-	tsLabel.setOpenExternalLinks(True)
-	tsAction = QWidgetAction(self)
-	tsAction.setDefaultWidget(tsLabel)
-	return tsAction
+class SyntaxColor(QWidget):
+
+	syntaxChanged = pyqtSignal(list)
+
+	def exportSettings(self):
+
+		style = []
+		if self.bold: style.append("bold")
+		if self.italic: style.append("italic")
+		flatstyle = ' '.join(style)
+
+		gcode = [ f"{self.color}",flatstyle]
+
+		return gcode
+
+	def checkBold(self,state):
+		if state==Qt.Checked:
+			self.bold = True
+			self.setBold.setCheckState(Qt.Checked)
+		else:
+			self.bold = False
+			self.setBold.setCheckState(Qt.Unchecked)
+
+		self.syntaxChanged.emit([self.name,self.exportSettings()])
+
+	def checkItalic(self,state):
+		if state==Qt.Checked:
+			self.italic = True
+			self.setItalic.setCheckState(Qt.Checked)
+		else:
+			self.italic = False
+			self.setItalic.setCheckState(Qt.Unchecked)
+
+		self.syntaxChanged.emit([self.name,self.exportSettings()])
+
+	def buttonColor(self):
+
+		self.newcolor = QColorDialog.getColor(QColor(self.color))
+
+		if self.newcolor.isValid():
+			self.ncolor = self.newcolor.name()
+			self.color = self.ncolor
+
+			self.setColor.setStyleSheet(f'background-color: {self.color};')
+
+			self.syntaxChanged.emit([self.name,self.exportSettings()])
+
+
+	def __init__(self,name,description,color,style,parent=None):
+		super(SyntaxColor,self).__init__(parent)
+
+		self.name = name
+		self.description = description
+		self.color = color
+		self.style = style
+		self.parent = parent
+
+		self.bold = False
+		self.italic = False
+
+		if "bold" in self.style: self.bold = True
+		if "italic" in self.style: self.italic = True
+
+		self.descriptionLabel = QLabel(self.description)
+
+		self.setColor = QPushButton("")
+		self.setColor.clicked.connect(self.buttonColor)
+		self.setColor.setToolTip("Set color")
+		if self.parent.parent.dark_mode:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: black;
+			        color: white;
+			    }}
+			"""
+		else:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: white;
+			        color: black;
+			    }}
+			"""
+		self.setColor.setStyleSheet(buttonStyleSheet)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		self.setColor.setFixedSize(fheight+STYLE_COLOR_BUTTON_ADDON_SIZE,fheight+STYLE_COLOR_BUTTON_ADDON_SIZE)
+
+		self.setBold = QCheckBox("",self)
+		self.setBold.setIcon(QIcon(BOLD_ICON))
+		self.setBold.setToolTip("Bold")
+		self.setBold.stateChanged.connect(self.checkBold)
+		if self.bold:
+			self.setBold.setCheckState(Qt.Checked)
+		else:
+			self.setBold.setCheckState(Qt.Unchecked)
+
+		self.setItalic = QCheckBox("",self)
+		self.setItalic.setIcon(QIcon(ITALIC_ICON))
+		self.setItalic.setToolTip("Italic")
+		self.setItalic.stateChanged.connect(self.checkItalic)
+		if self.italic:
+			self.setItalic.setCheckState(Qt.Checked)
+		else:
+			self.setItalic.setCheckState(Qt.Unchecked)
+
+		controlsLayout = QHBoxLayout()
+		controlsLayout.setSpacing(0)
+		controlsLayout.addWidget(self.setColor)
+		controlsLayout.addWidget(QLabel(' '))
+		controlsLayout.addWidget(self.setBold)
+		controlsLayout.addWidget(self.setItalic)
+		controlsLayout.setAlignment(Qt.AlignLeft)
+
+		mainLayout = QVBoxLayout()
+		mainLayout.addWidget(self.descriptionLabel)
+		mainLayout.addLayout(controlsLayout)
+
+		self.setLayout(mainLayout)
+
+class SyntaxTextColor(QWidget):
+
+	syntaxChanged = pyqtSignal(list)
+
+	def exportSettings(self):
+
+		return self.color
+
+	def buttonColor(self):
+
+		self.newcolor = QColorDialog.getColor(QColor(self.color))
+
+		if self.newcolor.isValid():
+			self.ncolor = self.newcolor.name()
+			self.color = self.ncolor
+
+			self.setColor.setStyleSheet(f'background-color: {self.color};')
+
+			self.syntaxChanged.emit([self.name,self.exportSettings()])
+
+	def applyColor(self,color):
+
+		self.color = color
+
+		self.setColor.setStyleSheet(f'background-color: {self.color};')
+
+
+	def __init__(self,name,description,color,parent=None):
+		super(SyntaxTextColor,self).__init__(parent)
+
+		self.name = name
+		self.description = description
+		self.color = color
+		self.parent = parent
+
+		self.descriptionLabel = QLabel(self.description)
+
+		self.setColor = QPushButton("")
+		self.setColor.clicked.connect(self.buttonColor)
+		self.setColor.setToolTip("Set color")
+		if self.parent.parent.dark_mode:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: black;
+			        color: white;
+			    }}
+			"""
+		else:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: white;
+			        color: black;
+			    }}
+			"""
+		self.setColor.setStyleSheet(buttonStyleSheet)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		self.setColor.setFixedSize(fheight+STYLE_COLOR_BUTTON_ADDON_SIZE,fheight+STYLE_COLOR_BUTTON_ADDON_SIZE)
+
+		controlsLayout = QHBoxLayout()
+		controlsLayout.addWidget(self.descriptionLabel)
+		controlsLayout.addWidget(self.setColor)
+		controlsLayout.setAlignment(Qt.AlignLeft)
+
+		self.setLayout(controlsLayout)
+
+class MiniStyler(QWidget):
+
+	qssChanged = pyqtSignal(list)
+
+	def exportQss(self):
+		gcode = f'color: {self.color};'
+		if self.bold: gcode = gcode + ' font-weight: bold;'
+		if self.italic: gcode = gcode + ' font-style: italic;'
+		if self.underline: gcode = gcode + ' text-decoration: underline;'
+
+		return gcode
+
+	def parseQss(self):
+		for line in self.qss.split(";"):
+			e = line.split(':')
+			if len(e)==2:
+				key = e[0].strip()
+				value = e[1].strip()
+
+				if key.lower()=='color':
+					self.color = value
+
+				if key.lower()=='font-style':
+					if value.lower()=='italic':
+						self.italic = True
+
+				if key.lower()=='font-weight':
+					if value.lower()=='bold':
+						self.bold = True
+
+	def checkBold(self,state):
+		if state==Qt.Checked:
+			self.bold = True
+			self.setBold.setCheckState(Qt.Checked)
+		else:
+			self.bold = False
+			self.setBold.setCheckState(Qt.Unchecked)
+
+		self.qssChanged.emit([self.name,self.exportQss()])
+
+	def checkItalic(self,state):
+		if state==Qt.Checked:
+			self.italic = True
+			self.setItalic.setCheckState(Qt.Checked)
+		else:
+			self.italic = False
+			self.setItalic.setCheckState(Qt.Unchecked)
+
+		self.qssChanged.emit([self.name,self.exportQss()])
+
+	def buttonColor(self):
+
+		self.newcolor = QColorDialog.getColor(QColor(self.color))
+
+		if self.newcolor.isValid():
+			self.ncolor = self.newcolor.name()
+			self.color = self.ncolor
+
+			self.setColor.setStyleSheet(f'background-color: {self.color};')
+
+			self.qssChanged.emit([self.name,self.exportQss()])
+
+	def setQss(self,newstyle):
+		self.qss = newstyle
+		self.italic = False
+		self.bold = False
+
+		self.parseQss()
+
+		self.setColor.setStyleSheet(f'background-color: {self.color};')
+
+		if self.bold:
+			self.setBold.setCheckState(Qt.Checked)
+		else:
+			self.setBold.setCheckState(Qt.Unchecked)
+
+		if self.italic:
+			self.setItalic.setCheckState(Qt.Checked)
+		else:
+			self.setItalic.setCheckState(Qt.Unchecked)
+
+
+	def __init__(self,name,description,qss,underline=False,parent=None):
+		super(MiniStyler,self).__init__(parent)
+
+		self.name = name
+		self.description = description
+		self.qss = qss
+		self.default = qss
+		self.underline = underline
+		self.parent = parent
+
+		self.color = None
+		self.bold = False
+		self.italic = False
+
+		self.parseQss()
+
+		self.descriptionLabel = QLabel(self.description)
+
+		self.setColor = QPushButton("")
+		self.setColor.clicked.connect(self.buttonColor)
+		self.setColor.setToolTip("Set color")
+		if self.parent.parent.dark_mode:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: black;
+			        color: white;
+			    }}
+			"""
+		else:
+			buttonStyleSheet = f"""
+				QPushButton {{ 
+					background-color: {self.color};
+				}}
+				QToolTip {{
+			        background-color: white;
+			        color: black;
+			    }}
+			"""
+		self.setColor.setStyleSheet(buttonStyleSheet)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		self.setColor.setFixedSize(fheight+STYLE_COLOR_BUTTON_ADDON_SIZE,fheight+STYLE_COLOR_BUTTON_ADDON_SIZE)
+
+		self.setBold = QCheckBox("",self)
+		self.setBold.setIcon(QIcon(BOLD_ICON))
+		self.setBold.setToolTip("Bold")
+		self.setBold.stateChanged.connect(self.checkBold)
+		if self.bold:
+			self.setBold.setCheckState(Qt.Checked)
+		else:
+			self.setBold.setCheckState(Qt.Unchecked)
+
+		self.setItalic = QCheckBox("",self)
+		self.setItalic.setIcon(QIcon(ITALIC_ICON))
+		self.setItalic.setToolTip("Italic")
+		self.setItalic.stateChanged.connect(self.checkItalic)
+		if self.italic:
+			self.setItalic.setCheckState(Qt.Checked)
+		else:
+			self.setItalic.setCheckState(Qt.Unchecked)
+
+		controlsLayout = QHBoxLayout()
+		controlsLayout.addWidget(self.descriptionLabel)
+		controlsLayout.addWidget(QLabel(' '))
+		controlsLayout.addWidget(self.setColor)
+		controlsLayout.addWidget(self.setBold)
+		controlsLayout.addWidget(self.setItalic)
+		controlsLayout.setAlignment(Qt.AlignLeft)
+		controlsLayout.setContentsMargins(0,0,0,0)
+
+
+		self.setLayout(controlsLayout)
+
+class PlainIconTextAction(QWidgetAction):
+	def __init__(self, icon, text, parent=None):
+		super().__init__(parent)
+		
+		widget = QWidget()
+		layout = QHBoxLayout()
+		layout.setContentsMargins(2, 2, 2, 2)
+
+		font_metrics = QFontMetrics(self.font())
+		icon_size = font_metrics.height()
+		
+		icon_label = QLabel()
+		icon_label.setPixmap(icon.pixmap(icon_size, icon_size))
+		layout.addWidget(icon_label)
+		
+		data_label = QLabel()
+		data_label.setText("<small>&nbsp;</small>"+text+"&nbsp;")
+		layout.addWidget(data_label)
+
+		layout.addStretch()
+		
+		widget.setLayout(layout)
+		self.setDefaultWidget(widget)
+
+class MenuLabel(QLabel):
+	clicked=pyqtSignal()
+
+	def __init__(self, parent=None):
+		QLabel.__init__(self, parent)
+		self.installEventFilter(self)
+
+	def mousePressEvent(self, ev):
+		self.clicked.emit()
+
+	def eventFilter(self, object, event):
+		if event.type() == QEvent.Enter:
+			col = self.palette().highlight().color().name()
+			highlight = QColor(col).name()
+
+			col = self.palette().highlightedText().color().name()
+			highlight_text = QColor(col).name()
+			
+			self.setStyleSheet(f"background-color: {highlight}; color: {highlight_text};")
+			return True
+		elif event.type() == QEvent.Leave:
+			self.setStyleSheet('')
+			return True
+		return False
 
 class StrictViewportFilter(QObject):
 	def __init__(self, editor_widget, parent=None):
@@ -1261,9 +1692,420 @@ class UptimeHeartbeat(QThread):
 		self.threadactive = False
 		self.wait()
 
+class MenuLabel(QLabel):
+	clicked=pyqtSignal()
+
+	def __init__(self, parent=None):
+		QLabel.__init__(self, parent)
+		self.installEventFilter(self)
+
+	def mousePressEvent(self, ev):
+		self.clicked.emit()
+
+	def eventFilter(self, object, event):
+		if event.type() == QEvent.Enter:
+			col = self.palette().highlight().color().name()
+			highlight = QColor(col).name()
+
+			col = self.palette().highlightedText().color().name()
+			highlight_text = QColor(col).name()
+			
+			self.setStyleSheet(f"background-color: {highlight}; color: {highlight_text};")
+			return True
+		elif event.type() == QEvent.Leave:
+			self.setStyleSheet('')
+			return True
+		return False
+
+class DisabledMenuLabel(QLabel):
+	clicked=pyqtSignal()
+
+	def __init__(self, parent=None):
+		QLabel.__init__(self, parent)
+		self.installEventFilter(self)
+
+	def mousePressEvent(self, ev):
+		self.clicked.emit()
+
+	def eventFilter(self, object, event):
+		
+		return False
+
 # |===========|		
 # | FUNCTIONS |
 # |===========|
+
+# |--------------------------------|
+# | Custom widget helper functions |
+# |--------------------------------|
+
+def textSeparatorLabel(obj,text):
+
+	return QLabel( TEXT_SEPARATOR.replace(WIDGET_TEXT_TEMPLATE_TAG,text.upper()) )
+
+def textSeparator(obj,text):
+
+	text = text.upper()
+		
+	tsLabel = QLabel( TEXT_SEPARATOR.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+	tsAction = QWidgetAction(obj)
+	tsAction.setDefaultWidget(tsLabel)
+
+	return tsAction
+
+def pluginItem(name,d1,d2,icon=None,icon_size=None):
+	if icon!=None:
+		pi = QLabel(pluginItemHtmlIcon(name,d1,d2,icon,icon_size))
+	else:
+		pi = QLabel(pluginItemHtml(name,d1,d2))
+	pi.setOpenExternalLinks(True)
+	l = QHBoxLayout()
+	l.addWidget(pi)
+	l.setContentsMargins(0,0,0,0)
+	l.setSizeConstraint(QLayout.SetFixedSize)
+
+	w = QWidget()
+	w.setLayout(l)
+
+	return w
+
+def hotkeyItem(name,d1):
+	pi = QLabel(hotkeyItemHtml(name,d1))
+	pi.setOpenExternalLinks(True)
+	l = QHBoxLayout()
+	l.addWidget(pi)
+	l.setContentsMargins(0,0,0,0)
+	l.setSizeConstraint(QLayout.SetFixedSize)
+
+	w = QWidget()
+	w.setLayout(l)
+
+	return w
+
+def ignoreItem(name):
+	pi = QLabel(ignoreItemHtml(name))
+	l = QHBoxLayout()
+	l.addWidget(pi)
+	l.setContentsMargins(0,0,0,0)
+	l.setSizeConstraint(QLayout.SetFixedSize)
+
+	w = QWidget()
+	w.setLayout(l)
+
+	return w
+
+def plainTextAction(self,text):
+		
+	tsLabel = QLabel( PLAIN_TEXT_ACTION.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+	tsLabel.setOpenExternalLinks(True)
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+
+	return tsAction
+
+def plainTextClickable(self,text,func):
+	tsLabel = MenuLabel( PLAIN_TEXT_ACTION.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+	tsLabel.clicked.connect(func)
+
+	return tsAction
+
+def noSpacePlainTextAction(self,text):
+		
+	tsLabel = QLabel( NO_SPACE_PLAIN_TEXT_ACTION.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+
+	return tsAction
+
+def noSpacePlainTextActionBorder(self,text,darkmode):
+
+	if darkmode:
+		border_color = "darkGray"
+	else:
+		border_color = "lightGray"
+		
+	tsLabel = QLabel( NO_SPACE_PLAIN_TEXT_ACTION_W_BORDER.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+	tsLabel.setStyleSheet(f"border: 1px solid {border_color}; padding: -1px;")
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+
+	return tsAction
+
+def BoxPlainTextAction(self,title,text):
+		
+	tsLabel = QLabel( NO_SPACE_PLAIN_TEXT_ACTION.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
+
+	alayout = QHBoxLayout()
+	alayout.addWidget(tsLabel)
+	alayout.setContentsMargins(3,3,3,3)
+
+	aBox = QGroupBox(title)
+	aBox.setLayout(alayout)
+	aBox.setAlignment(Qt.AlignCenter)
+
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(aBox)
+
+	return tsAction
+
+def userAndLimitDisplay(self,sets):
+	settings = USER_AND_LIMIT_DISPLAY_TEMPLATE
+	counter = 1
+	for e in sets:
+		settings=settings.replace(f"%_ENTRY{counter}_%",e)
+		counter = counter + 1
+	
+	tsLabel = QLabel( settings )
+	tsLabel.setOpenExternalLinks(True)
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+	return tsAction
+
+def ExtendedMenuItemShortcut(self,icon,title,description,shortcut,icon_size,func):
+
+	erkmenuLabel = MenuLabel( menuHtmlShortcut(icon,title,description,shortcut,icon_size) )
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+	erkmenuLabel.clicked.connect(func)
+
+	return erkmenuAction
+
+def ExtendedMenuItemShortcutNoAction(self,icon,title,description,shortcut,icon_size):
+
+	erkmenuLabel = QLabel( menuHtmlShortcut(icon,title,description,shortcut,icon_size) )
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+
+	return erkmenuAction
+
+def ExtendedMenuItem(self,icon,title,description,icon_size,func):
+
+	erkmenuLabel = MenuLabel( menuHtml2(icon,title,description,icon_size) )
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+	erkmenuLabel.clicked.connect(func)
+
+	return erkmenuAction
+
+def DisabledExtendedMenuItem(self,icon,title,description,icon_size,func):
+
+	erkmenuLabel = DisabledMenuLabel( menuHtml(icon,title,description,icon_size) )
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+	erkmenuLabel.clicked.connect(func)
+
+	return erkmenuAction
+
+def ExtendedMenuItemNoAction(self,icon,title,description,icon_size):
+
+	erkmenuLabel = QLabel( menuHtmlSpaced(icon,title,description,icon_size) )
+	erkmenuLabel.setOpenExternalLinks(True)
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+
+	return erkmenuAction
+
+def RunMenuItem(self,icon,title,description,icon_size,func):
+
+	erkmenuLabel = MenuLabel( menuHtml(icon,title,description,icon_size) )
+	erkmenuAction = QWidgetAction(self)
+	erkmenuAction.setDefaultWidget(erkmenuLabel)
+	erkmenuLabel.clicked.connect(func)
+
+	return erkmenuAction
+
+def menuHtml2(icon,text,description,icon_size):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="0">
+	  <tbody>
+		<tr>
+		  <td style="text-align: center; vertical-align: middle;">&nbsp;<img src="{icon}" width="{icon_size}" height="{icon_size}">&nbsp;</td>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;">{description}</td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def menuHtmlShortcut(icon,text,description,shortcut,icon_size):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="0">
+	  <tbody>
+		<tr>
+		  <td style="text-align: center; vertical-align: middle;">&nbsp;<img src="{icon}" width="{icon_size}" height="{icon_size}">&nbsp;</td>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;">{description}</td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small><i>{shortcut}</i></small></td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def menuHtml(icon,text,description,icon_size):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="0">
+	  <tbody>
+		<tr>
+		  <td style="text-align: center; vertical-align: middle;">&nbsp;<img src="{icon}" width="{icon_size}" height="{icon_size}">&nbsp;</td>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small>{description}</small></td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def menuHtmlSpaced(icon,text,description,icon_size):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="2">
+	  <tbody>
+		<tr>
+		  <td style="text-align: center; vertical-align: middle;">&nbsp;<img src="{icon}" width="{icon_size}" height="{icon_size}"></td>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small>{description}&nbsp;&nbsp;</small></td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def pluginItemHtml(text,description1,description2):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="2">
+	  <tbody>
+		<tr>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small>{description1}</small></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;">{description2}</td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def pluginItemHtmlIcon(text,description1,description2,icon,icon_size):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="2">
+	  <tbody>
+		<tr>
+		  <td style="text-align: center; vertical-align: middle;">&nbsp;<img src="{icon}" width="{icon_size}" height="{icon_size}"></td>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small>{description1}</small></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;">{description2}</td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def hotkeyItemHtml(text,description1):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="2">
+	  <tbody>
+		<tr>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;"><big>{text}</big></td>
+				</tr>
+				<tr>
+				  <td style="font-style: normal; font-weight: normal;"><small>{description1}</small></td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+def ignoreItemHtml(text):
+	return f'''
+<table style="width: 100%" border="0" cellspacing="2" cellpadding="2">
+	  <tbody>
+		<tr>
+		  <td>
+			<table style="width: 100%" border="0">
+			  <tbody>
+				<tr>
+				  <td style="font-weight: bold;">{text}</td>
+				</tr>
+			  </tbody>
+			</table>
+		  </td>
+		</tr>
+	  </tbody>
+	</table>
+	'''
+
+# |---------------------|
+# | All other functions |
+# |---------------------|
 
 def replace_first_style_color(style, new_color):
 	return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)

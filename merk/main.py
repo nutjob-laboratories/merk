@@ -53,10 +53,9 @@ from . import irc
 from . import logs
 from . import user
 from . import plugins
-from .dialog import *
 from . import commands
 from . import connection_script
-from .widgets import menubar,textSeparator
+from .dialog import *
 
 class Merk(QMainWindow):
 
@@ -492,7 +491,7 @@ class Merk(QMainWindow):
 
 		self.addToolBarBreak(Qt.TopToolBarArea)
 
-		self.windowbar = menubar.generate_window_toolbar(self)
+		self.windowbar = widgets.menubar.generate_window_toolbar(self)
 		self.windowbar.setMovable(config.WINDOWBAR_CAN_FLOAT)
 		if config.WINDOWBAR_TOP_OF_SCREEN:
 			self.addToolBar(Qt.TopToolBarArea,self.windowbar)
@@ -643,7 +642,7 @@ class Merk(QMainWindow):
 
 		if not is_floating:
 			if config.WINDOWBAR_JUSTIFY.lower()=='center' or config.WINDOWBAR_JUSTIFY.lower()=='right':
-				menubar.add_toolbar_stretch(self.windowbar)
+				widgets.menubar.add_toolbar_stretch(self.windowbar)
 
 		# Sort entries in the windowbar based on the config
 		# If we end up with an invalid sorting type, then
@@ -779,9 +778,9 @@ class Merk(QMainWindow):
 					wname = c.name
 
 				if config.WINDOWBAR_SHOW_ICONS:
-					button = menubar.get_icon_windowbar_button(icon,wname)
+					button = widgets.menubar.get_icon_windowbar_button(icon,wname)
 				else:
-					button = menubar.get_windowbar_button(wname)
+					button = widgets.menubar.get_windowbar_button(wname)
 				button.setWindow(window)
 				button.clicked.connect(lambda u=window: self.showSubWindow(u))
 				if config.WINDOWBAR_DOUBLECLICK_TO_SHOW_MAXIMIZED:
@@ -921,7 +920,7 @@ class Merk(QMainWindow):
 					serv_name = c.name
 					wname = c.name
 
-				button = menubar.get_icon_only_toolbar_button(icon)
+				button = widgets.menubar.get_icon_only_toolbar_button(icon)
 				button.setWindow(window)
 				button.clicked.connect(lambda u=window: self.showSubWindow(u))
 				if config.WINDOWBAR_DOUBLECLICK_TO_SHOW_MAXIMIZED:
@@ -987,9 +986,9 @@ class Merk(QMainWindow):
 
 		if not is_floating:
 			if config.WINDOWBAR_JUSTIFY.lower()=='center':
-				menubar.add_toolbar_stretch(self.windowbar)
+				widgets.menubar.add_toolbar_stretch(self.windowbar)
 		else:
-			menubar.add_toolbar_spacer(self.windowbar)
+			widgets.menubar.add_toolbar_spacer(self.windowbar)
 
 		self.windowbar.topLevelChanged.connect(self.windowDocked)
 
@@ -5268,7 +5267,7 @@ class Merk(QMainWindow):
 
 		self.settingsMenu.clear()
 
-		entry = widgets.ExtendedMenuItem(self,SETTINGS_MENU_ICON,'Settings',f'Configure {APPLICATION_NAME}&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openSettings)
+		entry = ExtendedMenuItem(self,SETTINGS_MENU_ICON,'Settings',f'Configure {APPLICATION_NAME}&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openSettings)
 		self.settingsMenu.addAction(entry)
 
 		self.settingsMenu.addSeparator()
@@ -5673,39 +5672,39 @@ class Merk(QMainWindow):
 
 		if config.ENABLE_STYLE_EDITOR:
 			if not config.APPLICATION_SHORTCUTS:
-				entry = widgets.ExtendedMenuItem(self,STYLE_MENU_ICON,'Style Editor','Edit text styles&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.menuEditStyle)
+				entry = ExtendedMenuItem(self,STYLE_MENU_ICON,'Style Editor','Edit text styles&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.menuEditStyle)
 			else:
-				entry = widgets.ExtendedMenuItemShortcut(self,STYLE_MENU_ICON,'Style Editor','Edit text styles&nbsp;&nbsp;','Ctrl+E',CUSTOM_MENU_ICON_SIZE,self.menuEditStyle)
+				entry = ExtendedMenuItemShortcut(self,STYLE_MENU_ICON,'Style Editor','Edit text styles&nbsp;&nbsp;','Ctrl+E',CUSTOM_MENU_ICON_SIZE,self.menuEditStyle)
 			self.toolsMenu.addAction(entry)
 
 		if config.ENABLE_HOTKEYS:
 			if not config.APPLICATION_SHORTCUTS:
-				entry = widgets.ExtendedMenuItem(self,HOTKEY_MENU_ICON,'Hotkeys','Create, edit, and save&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openHotkeys)
+				entry = ExtendedMenuItem(self,HOTKEY_MENU_ICON,'Hotkeys','Create, edit, and save&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openHotkeys)
 			else:
-				entry = widgets.ExtendedMenuItemShortcut(self,HOTKEY_MENU_ICON,'Hotkeys','Create, edit, and save&nbsp;&nbsp;','Ctrl+H',CUSTOM_MENU_ICON_SIZE,self.openHotkeys)
+				entry = ExtendedMenuItemShortcut(self,HOTKEY_MENU_ICON,'Hotkeys','Create, edit, and save&nbsp;&nbsp;','Ctrl+H',CUSTOM_MENU_ICON_SIZE,self.openHotkeys)
 			self.toolsMenu.addAction(entry)
 
 		if config.ENABLE_IGNORE:
 			if not config.APPLICATION_SHORTCUTS:
-				entry = widgets.ExtendedMenuItem(self,HIDE_MENU_ICON,'Ignores','Manage ignored users&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openIgnore)
+				entry = ExtendedMenuItem(self,HIDE_MENU_ICON,'Ignores','Manage ignored users&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openIgnore)
 			else:
-				entry = widgets.ExtendedMenuItemShortcut(self,HIDE_MENU_ICON,'Ignores','Manage ignored users&nbsp;&nbsp;','Ctrl+I',CUSTOM_MENU_ICON_SIZE,self.openIgnore)
+				entry = ExtendedMenuItemShortcut(self,HIDE_MENU_ICON,'Ignores','Manage ignored users&nbsp;&nbsp;','Ctrl+I',CUSTOM_MENU_ICON_SIZE,self.openIgnore)
 			self.toolsMenu.addAction(entry)
 
 		if(len(os.listdir(logs.LOG_DIRECTORY))!=0):
 			if not config.APPLICATION_SHORTCUTS:
-				entry = widgets.ExtendedMenuItem(self,LOG_MENU_ICON,'Logs','View, manage, or export&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.menuExportLog)
+				entry = ExtendedMenuItem(self,LOG_MENU_ICON,'Logs','View, manage, or export&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.menuExportLog)
 			else:
-				entry = widgets.ExtendedMenuItemShortcut(self,LOG_MENU_ICON,'Logs','View, manage, or export&nbsp;&nbsp;','Ctrl+L',CUSTOM_MENU_ICON_SIZE,self.menuExportLog)
+				entry = ExtendedMenuItemShortcut(self,LOG_MENU_ICON,'Logs','View, manage, or export&nbsp;&nbsp;','Ctrl+L',CUSTOM_MENU_ICON_SIZE,self.menuExportLog)
 			self.toolsMenu.addAction(entry)
 
 		if config.ENABLE_SCRIPTING_ENGINE:
-			entry = widgets.ExtendedMenuItem(self,SCRIPT_MENU_ICON,'Script Editor','Edit '+APPLICATION_NAME+' scripts&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.newEditorWindow)
+			entry = ExtendedMenuItem(self,SCRIPT_MENU_ICON,'Script Editor','Edit '+APPLICATION_NAME+' scripts&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.newEditorWindow)
 			self.toolsMenu.addAction(entry)
 
 		if config.ENABLE_PLUGINS:
 
-			entry = widgets.ExtendedMenuItem(self,PLUGIN_MENU_ICON,'Plugins','Create, edit, and install&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openPlugin)
+			entry = ExtendedMenuItem(self,PLUGIN_MENU_ICON,'Plugins','Create, edit, and install&nbsp;&nbsp;',CUSTOM_MENU_ICON_SIZE,self.openPlugin)
 			self.toolsMenu.addAction(entry)
 
 		self.toolsMenu.addSeparator()
@@ -5793,25 +5792,25 @@ class Merk(QMainWindow):
 
 		self.helpMenu.clear()
 
-		entry = widgets.ExtendedMenuItem(self,APPLICATION_MENU_ICON,f'About {APPLICATION_NAME}',f"Version {APPLICATION_VERSION}",CUSTOM_MENU_ICON_SIZE,self.showAbout)
+		entry = ExtendedMenuItem(self,APPLICATION_MENU_ICON,f'About {APPLICATION_NAME}',f"Version {APPLICATION_VERSION}",CUSTOM_MENU_ICON_SIZE,self.showAbout)
 		self.helpMenu.addAction(entry)
 
-		entry = widgets.ExtendedMenuItem(self,PDF_MENU_ICON,f"{APPLICATION_NAME} User Guide",f"A manual for using {APPLICATION_NAME}",CUSTOM_MENU_ICON_SIZE,self.openScripting)
+		entry = ExtendedMenuItem(self,PDF_MENU_ICON,f"{APPLICATION_NAME} User Guide",f"A manual for using {APPLICATION_NAME}",CUSTOM_MENU_ICON_SIZE,self.openScripting)
 		self.helpMenu.addAction(entry)
 
-		entry = widgets.ExtendedMenuItem(self,README_MENU_ICON,"README",f"Information about {APPLICATION_NAME}",CUSTOM_MENU_ICON_SIZE,self.menuReadMe)
+		entry = ExtendedMenuItem(self,README_MENU_ICON,"README",f"Information about {APPLICATION_NAME}",CUSTOM_MENU_ICON_SIZE,self.menuReadMe)
 		self.helpMenu.addAction(entry)
 
-		entry = widgets.ExtendedMenuItem(self,LINK_MENU_ICON,"Emoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,self.openShortcodes)
+		entry = ExtendedMenuItem(self,LINK_MENU_ICON,"Emoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,self.openShortcodes)
 		self.helpMenu.addAction(entry)
 
-		entry = widgets.ExtendedMenuItem(self,LINK_MENU_ICON,"ASCIImoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,lambda state,u="https://asciimoji.com/": self.openLinkInBrowser(u))
+		entry = ExtendedMenuItem(self,LINK_MENU_ICON,"ASCIImoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,lambda state,u="https://asciimoji.com/": self.openLinkInBrowser(u))
 		self.helpMenu.addAction(entry)
 		
-		entry = widgets.ExtendedMenuItem(self,PDF_MENU_ICON,"RFC 1459","IRC documentation",CUSTOM_MENU_ICON_SIZE,self.open1459)
+		entry = ExtendedMenuItem(self,PDF_MENU_ICON,"RFC 1459","IRC documentation",CUSTOM_MENU_ICON_SIZE,self.open1459)
 		self.helpMenu.addAction(entry)
 
-		entry = widgets.ExtendedMenuItem(self,PDF_MENU_ICON,"RFC 2812","IRC documentation",CUSTOM_MENU_ICON_SIZE,self.open2812)
+		entry = ExtendedMenuItem(self,PDF_MENU_ICON,"RFC 2812","IRC documentation",CUSTOM_MENU_ICON_SIZE,self.open2812)
 		self.helpMenu.addAction(entry)
 
 		self.helpMenu.addSeparator()
@@ -6206,17 +6205,17 @@ class Merk(QMainWindow):
 								if config.SHOW_LINKS_TO_NETWORK_WEBPAGES:
 									netlink = get_network_link(connection_network)
 									if netlink!=None:
-										wentry = widgets.ExtendedMenuItemShortcut(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size,lambda x=netlink: self.openNetworkInBrowser(x))
+										wentry = ExtendedMenuItemShortcut(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size,lambda x=netlink: self.openNetworkInBrowser(x))
 									else:
 										if no_network:
-											wentry = widgets.ExtendedMenuItemNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,icon_size)
+											wentry = ExtendedMenuItemNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,icon_size)
 										else:
-											wentry = widgets.ExtendedMenuItemShortcutNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size)
+											wentry = ExtendedMenuItemShortcutNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size)
 								else:
 									if no_network:
-										wentry = widgets.ExtendedMenuItemNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,icon_size)
+										wentry = ExtendedMenuItemNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,icon_size)
 									else:
-										wentry = widgets.ExtendedMenuItemShortcutNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size)
+										wentry = ExtendedMenuItemShortcutNoAction(self,icon,f"{sentry.server}&nbsp;&nbsp;",connection_type,network_display,icon_size)
 								sm.addAction(wentry)
 
 								disconnect_entry = QAction(QIcon(DISCONNECT_WINDOW_ICON),"Disconnect from server",self)
@@ -6365,9 +6364,9 @@ class Merk(QMainWindow):
 		self.mainMenu.clear()
 
 		if not config.APPLICATION_SHORTCUTS:
-			entry = widgets.ExtendedMenuItem(self,CONNECT_MENU_ICON,'Connect','Connect to an IRC server  ',CUSTOM_MENU_ICON_SIZE,self.connectMainMenu)
+			entry = ExtendedMenuItem(self,CONNECT_MENU_ICON,'Connect','Connect to an IRC server  ',CUSTOM_MENU_ICON_SIZE,self.connectMainMenu)
 		else:
-			entry = widgets.ExtendedMenuItemShortcut(self,CONNECT_MENU_ICON,'Connect','Connect to an IRC server  ','Ctrl+N',CUSTOM_MENU_ICON_SIZE,self.connectMainMenu)
+			entry = ExtendedMenuItemShortcut(self,CONNECT_MENU_ICON,'Connect','Connect to an IRC server  ','Ctrl+N',CUSTOM_MENU_ICON_SIZE,self.connectMainMenu)
 		self.mainMenu.addAction(entry)
 
 		windows = self.getAllServerWindows()
@@ -6398,7 +6397,7 @@ class Merk(QMainWindow):
 				self.mainMenu.addAction(entry)
 			else:
 				title = "Disconnect from all servers"
-				entry = widgets.ExtendedMenuItem(self,DISCONNECT_MENU_ICON,"Disconnect",title,CUSTOM_MENU_ICON_SIZE,self.disconnectAllMainMenu)
+				entry = ExtendedMenuItem(self,DISCONNECT_MENU_ICON,"Disconnect",title,CUSTOM_MENU_ICON_SIZE,self.disconnectAllMainMenu)
 				self.mainMenu.addAction(entry)
 
 				self.mainMenu.addSeparator()
@@ -6462,7 +6461,7 @@ class Merk(QMainWindow):
 			self.windowsMenu = QMenu()
 			self.helpMenu = QMenu()
 
-			self.menuTool = menubar.generate_menubar(self)
+			self.menuTool = widgets.menubar.generate_menubar(self)
 			if config.MENUBAR_DOCKED_AT_TOP:
 				self.addToolBar(Qt.TopToolBarArea,self.menuTool)
 			else:
@@ -6472,7 +6471,7 @@ class Merk(QMainWindow):
 			self.menuTool.setMovable(config.MENUBAR_CAN_FLOAT)
 
 			if config.MENUBAR_JUSTIFY.lower()=='center' or config.MENUBAR_JUSTIFY.lower()=='right':
-				menubar.add_toolbar_stretch(self.menuTool)
+				widgets.menubar.add_toolbar_stretch(self.menuTool)
 
 			# Set menubar height
 			f = self.font()
@@ -6481,14 +6480,14 @@ class Merk(QMainWindow):
 			self.menuTool.setFixedHeight(fheight+MENUBAR_ADDON_HEIGHT)
 			self.menuTool.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
-			menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_IRC_NAME,self.mainMenu)
-			menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_SETTINGS_NAME,self.settingsMenu)
-			menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_TOOLS_NAME,self.toolsMenu)
-			menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_WINDOWS_NAME,self.windowsMenu)
-			menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_HELP_NAME,self.helpMenu)
+			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_IRC_NAME,self.mainMenu)
+			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_SETTINGS_NAME,self.settingsMenu)
+			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_TOOLS_NAME,self.toolsMenu)
+			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_WINDOWS_NAME,self.windowsMenu)
+			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_HELP_NAME,self.helpMenu)
 
 			if config.MENUBAR_JUSTIFY.lower()=='center':
-				menubar.add_toolbar_stretch(self.menuTool)
+				widgets.menubar.add_toolbar_stretch(self.menuTool)
 
 		self.buildSettingsMenu()
 		self.buildWindowsMenu()

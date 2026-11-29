@@ -24,11 +24,6 @@
 #
 
 from .chat import Window
-from .text_separator import textSeparatorLabel,textSeparator
-from .textstyler import MiniStyler
-from .plain_text import plainTextAction,noSpacePlainTextAction
-from .extendedmenuitem import ExtendedMenuItem,ExtendedMenuItemNoAction,DisabledExtendedMenuItem,ExtendedMenuItemShortcut,ExtendedMenuItemShortcutNoAction
-from .syntaxstyler import SyntaxColor,SyntaxTextColor
 from .editor import Window as ScriptEditor
 from .channel_list import Window as ChannelList
 from .readme import Window as ReadMe
@@ -39,3 +34,4 @@ from .plugin_manager import Window as PluginManager
 from .console import Window as ConsoleWindow
 from .tips import Window as TipsWindow
 from .log_dump import Window as LogDump
+from . import menubar

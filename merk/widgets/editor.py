@@ -45,8 +45,6 @@ from .. import syntax
 from .. import commands
 from .. import user
 from .. import plugins
-from .extendedmenuitem import RunMenuItem
-from .plain_text import PlainIconTextAction
 
 class Window(QMainWindow):
 

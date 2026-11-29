@@ -46,9 +46,6 @@ from .. import config
 from .. import styles
 from .. import render
 from .. import logs
-from .plain_text import plainTextAction,noSpacePlainTextAction,BoxPlainTextAction,noSpacePlainTextActionBorder,plainTextClickable,PlainIconTextAction
-from .text_separator import textSeparator
-from .extendedmenuitem import ExtendedMenuItemNoAction
 from .. import commands
 from .. import syntax
 from .. import user
@@ -4605,30 +4602,11 @@ def buildServerSettingsMenu(self,client):
 		supportsmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(supportsmenu)
 
-	e = textSeparator(self,"<b>IRCv3</b>")
+	e = textSeparator(self,"<b>IRCv3 extensions</b>")
 	optionsMenu.addAction(e)
 
-	client.requested_cap.sort()
-	client.acknowledged_cap.sort()
-
-	if len(client.requested_cap)>0:
-		capmenu = QMenu("Requested extensions",self)
-		for c in client.requested_cap:
-			e = plainTextAction(self,f"{c}")
-			capmenu.addAction(e)
-		capmenu.setStyle(ScrollableMenuStyle())
-		optionsMenu.addMenu(capmenu)
-
-	if len(client.acknowledged_cap)>0:
-		capmenu = QMenu("Acknowledged extensions",self)
-		for c in client.acknowledged_cap:
-			e = plainTextAction(self,f"{c}")
-			capmenu.addAction(e)
-		capmenu.setStyle(ScrollableMenuStyle())
-		optionsMenu.addMenu(capmenu)
-
 	if len(ircv3)>0:
-		ircv3menu = QMenu("Available extensions",self)
+		ircv3menu = QMenu("Available",self)
 		for c in ircv3:
 			if '=' in c:
 				po = c.split('=')
@@ -4642,6 +4620,25 @@ def buildServerSettingsMenu(self,client):
 				ircv3menu.addAction(e)
 		ircv3menu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(ircv3menu)
+
+	client.requested_cap.sort()
+	client.acknowledged_cap.sort()
+
+	if len(client.requested_cap)>0:
+		capmenu = QMenu("Requested",self)
+		for c in client.requested_cap:
+			e = plainTextAction(self,f"{c}")
+			capmenu.addAction(e)
+		capmenu.setStyle(ScrollableMenuStyle())
+		optionsMenu.addMenu(capmenu)
+
+	if len(client.acknowledged_cap)>0:
+		capmenu = QMenu("Acknowledged",self)
+		for c in client.acknowledged_cap:
+			e = plainTextAction(self,f"{c}")
+			capmenu.addAction(e)
+		capmenu.setStyle(ScrollableMenuStyle())
+		optionsMenu.addMenu(capmenu)
 
 	return optionsMenu
 

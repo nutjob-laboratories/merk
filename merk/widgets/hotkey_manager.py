@@ -32,7 +32,6 @@ from ..resources import *
 from .. import commands
 from .. import config
 from .. import dialog
-from . import extendedmenuitem
 
 import uuid
 
@@ -78,7 +77,7 @@ class Window(QMainWindow):
 			item.cmd = f"{e[2]}"
 			item.dummy = False
 
-			widget = extendedmenuitem.hotkeyItem(f"{e[0]}",f"{e[2]}")
+			widget = hotkeyItem(f"{e[0]}",f"{e[2]}")
 			item.setSizeHint(widget.sizeHint())
 
 			self.keys.addItem(item)
@@ -88,7 +87,7 @@ class Window(QMainWindow):
 			item = QListWidgetItem()
 			item.dummy = True
 			item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
-			widget = extendedmenuitem.ignoreItem("No hotkeys set")
+			widget = ignoreItem("No hotkeys set")
 			item.setSizeHint(widget.sizeHint())
 			self.keys.addItem(item)
 			self.keys.setItemWidget(item, widget)

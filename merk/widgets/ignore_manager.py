@@ -32,7 +32,6 @@ from ..resources import *
 from .. import commands
 from .. import config
 from .. import dialog
-from . import extendedmenuitem
 
 import uuid
 
@@ -81,7 +80,7 @@ class Window(QMainWindow):
 			item.ignore = f"{e}"
 			item.dummy = False
 
-			widget = extendedmenuitem.ignoreItem(f"{e}")
+			widget = ignoreItem(f"{e}")
 			item.setSizeHint(widget.sizeHint())
 
 			self.keys.addItem(item)
@@ -91,7 +90,7 @@ class Window(QMainWindow):
 			item = QListWidgetItem()
 			item.dummy = True
 			item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
-			widget = extendedmenuitem.ignoreItem("No users ignored")
+			widget = ignoreItem("No users ignored")
 			item.setSizeHint(widget.sizeHint())
 			self.keys.addItem(item)
 			self.keys.setItemWidget(item, widget)

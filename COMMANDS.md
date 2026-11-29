@@ -107,7 +107,7 @@ All of these commands can be issued in the client or from scripts, unless otherw
 | `/connect SERVER [PORT] [PASSWORD]`     | Connects to an IRC server                                                                                                        |
 | `/connectssl SERVER [PORT] [PASSWORD]`  | Connects to an IRC server via SSL                                                                                                |
 | `context [HOSTID] WINDOW_NAME`                  | Moves execution of the script to `WINDOW_NAME`. To specify what server `WINDOW_NAME` is connected to, pass a `HOSTID` as the first argument. *Can only be called from scripts*                                                  |
-| `/ctcp REQUEST USER`                  | Sends a CTCP request to `USER`; valid `REQUEST`s are FINGER, PING, SOURCE, TIME, USERINFO, or VERSION                                                  |
+| `/ctcp REQUEST USER`                  | Sends a `CTCP` request to `USER`; valid `REQUEST`s are FINGER, PING, SOURCE, TIME, USERINFO, or VERSION                                                  |
 | `decimal ALIAS LOW HIGH MESSAGE...`     | Requests a decimal number from the user, between `LOW` and `HIGH`, in a dialog (with `MESSAGE`), and stores the input in `ALIAS`. If the user cancels the dialog, `ALIAS` will be set to `*`. This command is blocking. *Can only be called by scripts*    |
 | `/delay SECONDS COMMAND...`                  | Executes `COMMAND` after `SECONDS` seconds                                                 |
 | `/deop [CHANNEL] NICKNAME [NICKNAME...]`               | Removes channel operator status from `NICKNAME`(s)           |
@@ -146,7 +146,7 @@ All of these commands can be issued in the client or from scripts, unless otherw
 | `/lusers [MASK [SERVERS]]`                         | Requests statistics about the server |
 | `/macro NAME SCRIPT [USAGE] [HELP]`               | Creates a macro, executable with `/NAME`, that executes `SCRIPT`                                            |
 | `/maximize [SERVER] [WINDOW]`             | Maximizes a subwindow. `SERVER` is optional if `WINDOW` belongs to the same context. Pass `&` as `WINDOW` to maximize the server subwindow         |
-| `/me MESSAGE...`                        | Sends a CTCP action message to the current chat                                                                                  |
+| `/me MESSAGE...`                        | Sends a `CTCP ACTION` message to the current chat                                                                                  |
 | `/minimize [SERVER] [WINDOW]`             | Minimizes a subwindow. `SERVER` is optional if `WINDOW` belongs to the same context. Pass `&` as `WINDOW` to minimize the server subwindow                    |
 | `/mode TARGET MODE...`                  | Sets a mode on a channel or user                                                                                                 |
 | `/move [SERVER] [WINDOW] X Y` | Moves a subwindow to `X` (left and right) and `Y` (up and down) coordinates. `SERVER` is optional if `WINDOW` belongs to the same context. Call without arguments to see the current subwindow's coordinates. Pass `&` as `WINDOW` to move the server subwindow      |
