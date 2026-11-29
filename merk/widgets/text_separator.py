@@ -41,36 +41,15 @@ TEXT_SEPARATOR = f'''
 	</tbody>
 </table>'''
 
-LIGHT_TEXT_SEPARATOR = f'''
-<table width="100%" border="0" cellspacing="2" cellpadding="0">
-	<tbody>
-		<tr>
-			<td><hr></td>
-			<td><center><small>!TEXT!</small></center></td>
-			<td><hr></td>
-		</tr>
-	</tbody>
-</table>'''
-
 def textSeparatorLabel(obj,text):
 
-	if test_if_window_background_is_light(obj):
-		gsep = TEXT_SEPARATOR
-	else:
-		gsep = LIGHT_TEXT_SEPARATOR
-
-	return QLabel( gsep.replace("!TEXT!",text.upper()) )
+	return QLabel( TEXT_SEPARATOR.replace("!TEXT!",text.upper()) )
 
 def textSeparator(obj,text):
 
-	if test_if_window_background_is_light(obj):
-		gsep = TEXT_SEPARATOR
-	else:
-		gsep = LIGHT_TEXT_SEPARATOR
-
 	text = text.upper()
 		
-	tsLabel = QLabel( gsep.replace("!TEXT!",text) )
+	tsLabel = QLabel( TEXT_SEPARATOR.replace("!TEXT!",text) )
 	tsAction = QWidgetAction(obj)
 	tsAction.setDefaultWidget(tsLabel)
 

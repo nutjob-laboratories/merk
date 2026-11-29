@@ -35,7 +35,7 @@ import random
 import time
 import uuid
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import textwrap
 import platform
 import base64
@@ -191,6 +191,13 @@ class IRC_Connection(irc.IRCClient):
 		self.sent_end = False
 		self.my_hostname = None
 		self.server_created = None
+		self.acknowledged_cap = []
+		self.requested_cap = [
+				"cap-notify",
+				"userhost-in-names",
+				"multi-prefix",
+				"away-notify",
+			]
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -349,7 +356,7 @@ class IRC_Connection(irc.IRCClient):
 			if data==None: return
 
 			if ctype!="PING":
-				plugins.call(self,"ctcp",client=self,user=user,ctype=ctype,data=data)
+				plugins.call(self,"ctcp",client=self,user=user,request=False,ctype=ctype,data=data)
 
 			if ctype=="VERSION":
 				self.gui.receivedClientVersion(self,user,data)
@@ -378,6 +385,8 @@ class IRC_Connection(irc.IRCClient):
 			message_type = messages[0][0]
 		except:
 			message_type = 'UNKNOWN'
+
+		plugins.call(self,"ctcp",client=self,user=user,request=True,ctype=message_type,data='')
 
 		if config.NOTIFY_ON_CTCP_REQUESTS:
 			self.gui.systemMessage(self,f"Received CTCP {message_type} query from {user}")
@@ -409,7 +418,7 @@ class IRC_Connection(irc.IRCClient):
 
 	def irc_RPL_LISTEND(self,prefix,params):
 		self.is_listing_channels = False
-		self.last_list_timestamp = datetime.utcnow().timestamp()
+		self.last_list_timestamp = datetime.now().timestamp()
 		if config.TIMESTAMP_24_HOUR:
 			if config.SHOW_TIMESTAMPS_IN_UTC:
 				self.last_list_fetch = datetime.fromtimestamp(self.last_list_timestamp,tz=timezone.utc).strftime(config.TIMESTAMP_FORMAT+' UTC %m/%d/%Y')
@@ -453,27 +462,25 @@ class IRC_Connection(irc.IRCClient):
 			e = self.long_notices.pop(0)
 			self.notice(e[0],e[1])
 
-		# Automatically request channel lists
+		# Automatically refresh channel lists
 		if config.AUTOMATICALLY_REFRESH_CHANNEL_LIST:
-			dt1 = datetime.fromtimestamp(self.last_list_timestamp)
-			dt2 = datetime.fromtimestamp(datetime.utcnow().timestamp())
-			time_difference = dt2 - dt1
-			if time_difference.total_seconds() / 60 > config.REFRESH_CHANNEL_LIST:
-				self.sendLine("LIST")
+			if self.uptime >= (config.REFRESH_CHANNEL_LIST*60):
+				now = datetime.now()
+				last_list_time = datetime.fromtimestamp(self.last_list_timestamp)
+				if now - last_list_time >= timedelta(minutes=config.REFRESH_CHANNEL_LIST):
+					self.sendLine("LIST")
 
 		# Request the channel list on connection
 		if config.REQUEST_CHANNEL_LIST_ON_CONNECTION:
 			if self.uptime>=PAUSE_FOR_DELAYED_CHANNEL_LIST:
-				if len(self.server_channel_list)==0:
-					if not self.did_first_delayed_channel_list_retrieval:
-						self.did_first_delayed_channel_list_retrieval = True
-						self.sendLine(f"LIST")
+				if len(self.server_channel_list)==0 and not self.did_first_delayed_channel_list_retrieval:
+					self.did_first_delayed_channel_list_retrieval = True
+					self.sendLine(f"LIST")
 
 			if self.uptime>=DELAYED_CHANNELLIST_PAUSE:
-				if len(self.server_channel_list)==0:
-					if not self.did_second_delayed_channel_list_retrieval:
-						self.did_second_delayed_channel_list_retrieval = True
-						self.sendLine(f"LIST")
+				if len(self.server_channel_list)==0 and not self.did_second_delayed_channel_list_retrieval:
+					self.did_second_delayed_channel_list_retrieval = True
+					self.sendLine(f"LIST")
 
 		# Send WHOIS requests for hostmask retrieval or bot identification
 		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN or config.GET_BOTS_ON_CHANNEL_JOIN:
@@ -596,7 +603,9 @@ class IRC_Connection(irc.IRCClient):
 			self.ircv3 = list(params[2].split())
 
 			# If we have an SASL username and password, request SASL login from the server
-			if self.sasl_username!=None and self.sasl_password!=None: self.sendLine("CAP REQ :sasl")
+			if self.sasl_username!=None and self.sasl_password!=None:
+				self.sendLine("CAP REQ :sasl")
+				self.requested_cap.append(f"sasl")
 
 			# Notify the client if new extensions become available
 			self.sendLine("CAP REQ :cap-notify")
@@ -614,6 +623,11 @@ class IRC_Connection(irc.IRCClient):
 			if len(plugins.CAPABILITIES)>0:
 				for c in plugins.CAPABILITIES:
 					self.sendLine(f"CAP REQ :{c}")
+					self.requested_cap.append(f"{c}")
+
+		if subcommand == "ACK":
+			if not capabilities in self.acknowledged_cap:
+				self.acknowledged_cap.append(capabilities)
 
 		# If the server supports SASL, and we have an
 		# SASL username and password, start SASL login process
@@ -1691,6 +1705,9 @@ class IRC_Connection(irc.IRCClient):
 			command = d[1] if d[0].startswith(':') else d[0]
 			if command.isdigit() and 400 <= int(command) <= 599:
 				error_msg = " ".join(d[3:])
+				if "must be connected" in error_msg:
+					if "LIST" in error_msg:
+						self.got_delayed_error = True
 				if command=="569":
 					self.gui.serverMessage(self,f"{error_msg}")
 				else:

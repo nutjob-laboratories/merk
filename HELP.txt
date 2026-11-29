@@ -376,6 +376,10 @@ Appearance:
 <td>Leaves a channel</td>
 </tr>
 <tr>
+<td><code>/ping NICKNAME</code></td>
+<td>Sends a <code>CTCP PING</code> to <code>NICKNAME</code></td>
+</tr>
+<tr>
 <td><code>/play FILENAME</code></td>
 <td>Plays a WAV file</td>
 </tr>

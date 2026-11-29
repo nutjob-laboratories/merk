@@ -55,8 +55,8 @@ class ExamplePlugin(Plugin):
     # during initial connection to the server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   extension = The name of the extension
+    #   client:    The Twisted IRC object that triggered the event
+    #   extension: The name of the extension
     #
     def ack(self,**args):
         client = args["client"]
@@ -71,14 +71,14 @@ class ExamplePlugin(Plugin):
     # if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow the
-    #            message was sent to
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel where the event occurred
-    #   user = The user that sent the message
-    #   nickname = The user's nickname
-    #   hostmask = The user's hostmask
-    #   message = The text of the message
+    #   window:   The MERK Window class of the subwindow the
+    #             message was sent to
+    #   client:   The Twisted IRC object that triggered the event
+    #   channel:  The channel where the event occurred
+    #   user:     The user that sent the message
+    #   nickname: The user's nickname
+    #   hostmask: The user's hostmask
+    #   message:  The text of the message
     #
     def action(self,**args):
         window = args["window"]
@@ -97,8 +97,8 @@ class ExamplePlugin(Plugin):
     # or private chat window gains focus.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow
-    #            that triggered the event
+    #   window: The MERK Window class of the subwindow
+    #           that triggered the event
     #
     def activate(self,**args):
         window = args["window"]
@@ -111,9 +111,9 @@ class ExamplePlugin(Plugin):
     # status to "away" in the "presence" of the MERK client.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that went away
-    #   message - The user's away message
+    #   client:  The Twisted IRC object that triggered the event
+    #   user:    The user that went away
+    #   message: The user's away message
     #
     def away(self,**args):
         client = args["client"]
@@ -128,8 +128,8 @@ class ExamplePlugin(Plugin):
     # status to "back" in the "presence" of the MERK client.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that came back
+    #   client: The Twisted IRC object that triggered the event
+    #   user:   The user that came back
     #
     def back(self,**args):
         client = args["client"]
@@ -142,7 +142,7 @@ class ExamplePlugin(Plugin):
     # This event is triggered whenever a chat subwindow is closed.
     #
     # Arguments:
-    #   name = The name of the subwindow
+    #   name: The name of the subwindow
     #
     def close(self,**args):
         name = args["name"]
@@ -156,9 +156,9 @@ class ExamplePlugin(Plugin):
     # if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the server subwindow
-    #            that triggered the event
-    #   client = The Twisted IRC object that triggered the event
+    #   window: The MERK Window class of the server subwindow
+    #           that triggered the event
+    #   client: The Twisted IRC object that triggered the event
     #
     def connected(self,**args):
         window = args["window"]
@@ -173,7 +173,7 @@ class ExamplePlugin(Plugin):
     # is used to issue commands, they probably won't work.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
+    #   client: The Twisted IRC object that triggered the event
     #
     def connecting(self,**args):
         client = args["client"]
@@ -182,23 +182,31 @@ class ExamplePlugin(Plugin):
     # | ctcp |
     # |======|
     #
-    # This event is triggered whenever a CTCP reply is
-    # received.
+    # This event is triggered whenever a CTCP reply or request
+    # is received.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that sent the CTCP reply
-    #   ctype = The type of CTCP reply received
-    #   data = The data contained in the CTCP reply. If the reply
-    #          is a CTCP PING initiated from the client GUI, this
-    #          will contain the number of milliseconds between
-    #          the request and the reply; otherwise, it will
-    #          contain the data sent in the ping.
+    #   client:  The Twisted IRC object that triggered the event
+    #   user:    The user that sent the CTCP reply
+    #   ctype:   The type of CTCP reply received
+    #   request: Boolean. If a CTCP request is what was
+    #            received, this will be set to "True"; if
+    #            what was received was a CTCP reply, this
+    #            will be set to "False".
+    #   data:    The data contained in the CTCP reply. If the reply
+    #            is a CTCP PING initiated from the client GUI, the
+    #            ".ping()" Window class event, or the "/ping" command,
+    #            this will contain the number of milliseconds between
+    #            the request and the reply; otherwise, it will
+    #            contain the data sent in the ping. If this event
+    #            was triggered by a CTCP request, this will be set
+    #            to an empty string.
     #
     def ctcp(self,**args):
         client = args["client"]
         user = args["user"]
         ctype = args["ctype"]
+        request = args["request"]
         data = args["data"]
 
     # |=======|
@@ -209,7 +217,7 @@ class ExamplePlugin(Plugin):
     # that MERK is running.
     #
     # Arguments:
-    #   uptime = Integer. The number of seconds that MERK has
+    #   uptime: Integer. The number of seconds that MERK has
     #            been running.
     #
     def ctick(self,**args):
@@ -223,8 +231,8 @@ class ExamplePlugin(Plugin):
     # command and disconnects from an IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   message = The quit message used
+    #   client:  The Twisted IRC object that triggered the event
+    #   message: The quit message used
     #
     def disconnect(self,**args):
         client = args["client"]
@@ -238,8 +246,8 @@ class ExamplePlugin(Plugin):
     # message from an IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   message = The error message
+    #   client:  The Twisted IRC object that triggered the event
+    #   message: The error message
     #
     def error(self,**args):
         client = args["client"]
@@ -268,9 +276,9 @@ class ExamplePlugin(Plugin):
     # returns nothing, this event will be ignored.
     #
     # Arguments:
-    #   window = MERK Window class of the subwindow that
-    #            triggered the event
-    #   user_input = What was typed into the input widget
+    #   window:     MERK Window class of the subwindow that
+    #               triggered the event
+    #   user_input: What was typed into the input widget
     #
     def input(self,window,user_input):
 
@@ -284,9 +292,9 @@ class ExamplePlugin(Plugin):
     # received.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that sent the invite
-    #   channel = The channel the user invited the client to join
+    #   client:  The Twisted IRC object that triggered the event
+    #   user:    The user that sent the invite
+    #   channel: The channel the user invited the client to join
     #
     def invite(self,**args):
         client = args["client"]
@@ -301,8 +309,8 @@ class ExamplePlugin(Plugin):
     # response to the ISON command
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   users = List of strings. The users that are online
+    #   client: The Twisted IRC object that triggered the event
+    #   users:  List of strings. The users that are online
     #
     def ison(self,**args):
         client = args["client"]
@@ -316,8 +324,8 @@ class ExamplePlugin(Plugin):
     # client a list of options the server supports.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   options = List of strings. The options the server supports
+    #   client:  The Twisted IRC object that triggered the event
+    #   options: List of strings. The options the server supports
     #
     def isupport(self,**args):
         client = args["client"]
@@ -332,11 +340,11 @@ class ExamplePlugin(Plugin):
     # if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window:  The MERK Window class of the subwindow that
     #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel the user joined
-    #   user = The user joined
+    #   client:  The Twisted IRC object that triggered the event
+    #   channel: The channel the user joined
+    #   user:    The user joined
     #
     def join(self,**args):
         window = args["window"]
@@ -351,8 +359,8 @@ class ExamplePlugin(Plugin):
     # This event is triggered whenever MERK joins a channel.
     #
     # Arguments:
-    #   channel = The channel MERK joined
-    #   client = The Twisted IRC object that triggered the event
+    #   channel: The channel MERK joined
+    #   client:  The Twisted IRC object that triggered the event
     #
     def joined(self,**args):
         channel = args["channel"]
@@ -367,13 +375,13 @@ class ExamplePlugin(Plugin):
     # if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window:  The MERK Window class of the subwindow that
     #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel the user was kicked from
-    #   user = The user that issued the kick
-    #   target = The user that was kicked
-    #   message = The kick message, if one was supplied
+    #   client:  The Twisted IRC object that triggered the event
+    #   channel: The channel the user was kicked from
+    #   user:    The user that issued the kick
+    #   target:  The user that was kicked
+    #   message: The kick message, if one was supplied
     #
     def kick(self,**args):
         window = args["window"]
@@ -391,10 +399,10 @@ class ExamplePlugin(Plugin):
     # channel.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel MERK was kicked from
-    #   user = The user that issued the kick
-    #   message = The kick message, if one was supplied
+    #   client:  The Twisted IRC object that triggered the event
+    #   channel: The channel MERK was kicked from
+    #   user:    The user that issued the kick
+    #   message: The kick message, if one was supplied
     #
     def kicked(self,**args):
         client = args["client"]
@@ -409,8 +417,8 @@ class ExamplePlugin(Plugin):
     # This event is triggered whenever MERK leaves a channel.
     #
     # Arguments:
-    #   window = The Twisted IRC object that triggered the event
-    #   channel = The channel MERK left
+    #   window:  The Twisted IRC object that triggered the event
+    #   channel: The channel MERK left
     #
     def left(self,**args):
         client = args["client"]
@@ -424,9 +432,9 @@ class ExamplePlugin(Plugin):
     # client object receives data from an IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   line = Bytes, UTF-8 encoded string. The data received
-    #          from the server
+    #   client: The Twisted IRC object that triggered the event
+    #   line:   Bytes, UTF-8 encoded string. The data received
+    #           from the server
     #
     def line_in(self,**args):
         client = args["client"]
@@ -440,8 +448,8 @@ class ExamplePlugin(Plugin):
     # client object sends data to an IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   line = The data sent to the IRC server.
+    #   client: The Twisted IRC object that triggered the event
+    #   line:   The data sent to the IRC server.
     #
     def line_out(self,**args):
         client = args["client"]
@@ -457,7 +465,7 @@ class ExamplePlugin(Plugin):
     # k-line, etc.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
+    #   client: The Twisted IRC object that triggered the event
     #
     def lost(self,**args):
         client = args["client"]
@@ -471,11 +479,11 @@ class ExamplePlugin(Plugin):
     # open for it, the "window" argument will be set to None.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window:  The MERK Window class of the subwindow that
     #            triggered the event
-    #   client = The Twisted IRC object that sent the message
-    #   target = The channel or user the message was sent to
-    #   message = The message
+    #   client:  The Twisted IRC object that sent the message
+    #   target:  The channel or user the message was sent to
+    #   message: The message
     #
     def me(self,**args):
         window = args["window"]
@@ -493,14 +501,14 @@ class ExamplePlugin(Plugin):
     # be set to None if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
-    #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel the message was sent to
-    #   user = The user that sent the message
-    #   nickname = The user's nickname
-    #   hostmask = The user's hostmask
-    #   message = The message
+    #   window:   The MERK Window class of the subwindow that
+    #             triggered the event
+    #   client:   The Twisted IRC object that triggered the event
+    #   channel:  The channel the message was sent to
+    #   user:     The user that sent the message
+    #   nickname: The user's nickname
+    #   hostmask: The user's hostmask
+    #   message:  The message
     #
     def message(self,**args):
         window = args["window"]
@@ -520,11 +528,11 @@ class ExamplePlugin(Plugin):
     # mode.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that set the mode
-    #   target = The user or channel the mode was set on
-    #   mode = The mode(s) applied
-    #   arguments = Tuple. Any arguments passed to the mode.
+    #   client:    The Twisted IRC object that triggered the event
+    #   user:      The user that set the mode
+    #   target:    The user or channel the mode was set on
+    #   mode:      The mode(s) applied
+    #   arguments: List. Any arguments passed to the mode.
     #
     def mode(self,**args):
         client = args["client"]
@@ -541,8 +549,8 @@ class ExamplePlugin(Plugin):
     # day is received from an IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   text = The text of the MOTD
+    #   client: The Twisted IRC object that triggered the event
+    #   text:   The text of the MOTD
     #
     def motd(self,**args):
         client = args["client"]
@@ -558,8 +566,8 @@ class ExamplePlugin(Plugin):
     # during initial connection to the server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   extension = The name of the extension
+    #   client:    The Twisted IRC object that triggered the event
+    #   extension: The name of the extension
     #
     def nak(self,**args):
         client = args["client"]
@@ -574,8 +582,8 @@ class ExamplePlugin(Plugin):
     # IRC server, when the user's nickname is first set.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   nickname = The new nickname
+    #   client:   The Twisted IRC object that triggered the event
+    #   nickname: The new nickname
     #
     def nick(self,**args):
         client = args["client"]
@@ -591,14 +599,14 @@ class ExamplePlugin(Plugin):
     # be set to None if the window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
-    #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel the notice was sent to
-    #   user = The user that sent the notice
-    #   nickname = The user's nickname
-    #   hostmask = The user's hostmask
-    #   message = The message
+    #   window:   The MERK Window class of the subwindow that
+    #             triggered the event
+    #   client:   The Twisted IRC object that triggered the event
+    #   channel:  The channel the notice was sent to
+    #   user:     The user that sent the notice
+    #   nickname: The user's nickname
+    #   hostmask: The user's hostmask
+    #   message:  The message
     #
     def notice(self,**args):
         window = args["window"]
@@ -618,11 +626,11 @@ class ExamplePlugin(Plugin):
     # window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window:  The MERK Window class of the subwindow that
     #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   channel = The channel the user left
-    #   user = The user that left
+    #   client:  The Twisted IRC object that triggered the event
+    #   channel: The channel the user left
+    #   user:    The user that left
     #
     def part(self,**args):
         window = args["window"]
@@ -651,9 +659,9 @@ class ExamplePlugin(Plugin):
     # from IRC in MERK's "presence".
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that disconnected
-    #   message = The quit message, if the user used one
+    #   client:  The Twisted IRC object that triggered the event
+    #   user:    The user that disconnected
+    #   message: The quit message, if the user used one
     #
     def quit(self,**args):
         client = args["client"]
@@ -668,9 +676,9 @@ class ExamplePlugin(Plugin):
     # nickname in MERK's "presence".
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   old = The user's old nickname
-    #   new = The user's new nickname
+    #   client: The Twisted IRC object that triggered the event
+    #   old:    The user's old nickname
+    #   new:    The user's new nickname
     #
     def rename(self,**args):
         client = args["client"]
@@ -684,8 +692,8 @@ class ExamplePlugin(Plugin):
     # This event is triggered if a server message is received.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   message = The message
+    #   client:  The Twisted IRC object that triggered the event
+    #   message: The message
     #
     def server(self,**args):
         client = args["client"]
@@ -699,7 +707,7 @@ class ExamplePlugin(Plugin):
     # created.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window: The MERK Window class of the subwindow that
     #            triggered the event
     #
     def subwindow(self,**args):
@@ -714,8 +722,8 @@ class ExamplePlugin(Plugin):
     # IRC server.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   uptime = Integer. The number of seconds that the Twisted
+    #   client: The Twisted IRC object that triggered the event
+    #   uptime: Integer. The number of seconds that the Twisted
     #            IRC client object has been connected to the IRC
     #            server
     #
@@ -733,13 +741,13 @@ class ExamplePlugin(Plugin):
     # window can't be found.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
+    #   window:  The MERK Window class of the subwindow that
     #            triggered the event
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that set the topic. This may be the
-    #          server's name
-    #   channel = The channel the topic was set on
-    #   topic = The topic that was set
+    #   client:  The Twisted IRC object that triggered the event
+    #   user:    The user that set the topic. This may be the
+    #            server's name
+    #   channel: The channel the topic was set on
+    #   topic:   The topic that was set
     #
     def topic(self,**args):
         window = args["window"]
@@ -785,11 +793,11 @@ class ExamplePlugin(Plugin):
     # mode.
     #
     # Arguments:
-    #   client = The Twisted IRC object that triggered the event
-    #   user = The user that removed the mode
-    #   target = The user or channel the mode was removed from
-    #   mode = The mode(s) removed
-    #   arguments = Tuple. Any arguments passed to the mode removal
+    #   client:    The Twisted IRC object that triggered the event
+    #   user:      The user that removed the mode
+    #   target:    The user or channel the mode was removed from
+    #   mode:      The mode(s) removed
+    #   arguments: List. Any arguments passed to the mode removal
     #
     def unmode(self,**args):
         client = args["client"]
@@ -819,9 +827,9 @@ class ExamplePlugin(Plugin):
     # channel, or private chat window is in existence.
     #
     # Arguments:
-    #   window = The MERK Window class of the subwindow that
-    #            triggered the event
-    #   uptime = Integer. How many seconds the window has been open
+    #   window: The MERK Window class of the subwindow that
+    #           triggered the event
+    #   uptime: Integer. How many seconds the window has been open
     #
     def uptime(self,**args):
         window = args["window"]

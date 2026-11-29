@@ -311,6 +311,7 @@ class MerkScriptHighlighter (QSyntaxHighlighter):
 			cmdsymbol+"deop",
 			cmdsymbol+"voice",
 			cmdsymbol+"devoice",
+			cmdsymbol+"ping",
 		]
 
 		script_only = [

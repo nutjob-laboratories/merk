@@ -9,7 +9,13 @@ What's new:
 - **The layout of the connection dialog has been re-worked**. The dialog was getting a little too "big", and it has been "shrunk" considerably.
 - **New default notification sound**. Thanks to maximilianfeix for the new WAV file!
 - **The settings dialog no longer has a limit to the font size**. The settings dialog will now appear in whatever font size is set for the application.
-- **Many, many bugfixes**.
+- **The "Server information" menu has been reworked**. Information about currently connected servers is now "prettier", and better organized. Which requested IRCv3 extensions were requested and acknowledged (that is, that are supported by the current server) are now displayed in this menu.
+- **Channel searches can now be case-insensitive**. Turned on by default. This setting can be turned off on the "channel list" dialog.
+- **Tabs now have a "title" in the connection dialog**. This will only be visible if "simplified dialogs" is turned off (the default).
+- **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
+- **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
+- **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
+- **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
 
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
@@ -53,6 +59,42 @@ What's new:
 * Removed horizontal rules from chat displays for date and miscellaneous text
   (like with the "/config" command response header). The images used for the
   horizontal rule have been removed from the resource file.
+* Re-arranged the server information menu.
+* Bugfix: the IRC network link (if available) in the server information menu
+  was not clickable; it works now.
+* Re-worked the server information menu. Numerical data displayed in the menu
+  now looks a lot cleaner.
+* Bugfix: valid hex color codes could be rejected if trying to set a highlight
+  color from the "/highlight" command manually.
+* Bugfix: servers that require a short wait before being able to request a
+  channel list would trigger MERK to repeatedly request a channel list, if
+  channel list refresh was turned on.
+* The application now tracks what IRCv3 extensions were requested and
+  acknowledged. This list can be seen in the server informaton menu, under
+  "Acknowledged extensions".
+* Bugfix: channel list searches were case-sensitive, limiting usage. Now, the
+  application is case-insensitive in list searches by default. This can be
+  toggled in the "channel list" dialog.
+* Bugfix: the "channel list retrieval time" was always shown in UTC, regardless
+  of user settings.
+* Added a tab identification to the top of each tab in the connection dialog,
+  if "simplified dialogs" is turned off.
+* Added the "case-insensitive" channel list search option to the "settings"
+  dialog.
+* Added more descriptions to the "settings" dialog.
+* Fixed some bugs and typos in the documentation.
+* New command: "/ping". This sends a CTCP PING to a user, and displays the time
+  it took to receive a reply (in milliseconds).
+
+|==============================================================================|
+|                              PLUGIN API CHANGES                              |
+|==============================================================================|
+
+* The "ctcp" plugin event will now trigger for CTCP requests as well as replies.
+  The documentation and plugin skeleton have been updated with the details on
+  how the event works now.
+* The "arguments" argument to the "mode()" and "unmode()" events are now lists,
+  rather than tuples.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.100                                 |

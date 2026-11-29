@@ -56,7 +56,7 @@ from . import plugins
 from .dialog import *
 from . import commands
 from . import connection_script
-from .widgets import menubar,textSeparatorLabel,textSeparator
+from .widgets import menubar,textSeparator
 
 class Merk(QMainWindow):
 
@@ -1582,7 +1582,7 @@ class Merk(QMainWindow):
 
 			client.pings.pop(data,'')
 
-			plugins.call(self,"ctcp",client=client,user=user,ctype="PING",data=f"{difference_milliseconds:.4f}")
+			plugins.call(self,"ctcp",client=client,user=user,ctype="PING",request=False,data=f"{difference_milliseconds:.4f}")
 
 			s = self.getServerWindow(client)
 			if data==None: data=''
@@ -1600,7 +1600,7 @@ class Merk(QMainWindow):
 
 			return
 
-		plugins.call(self,"ctcp",client=client,user=user,ctype="PING",data=f"{data}")
+		plugins.call(self,"ctcp",client=client,user=user,ctype="PING",request=False,data=f"{data}")
 
 		s = self.getServerWindow(client)
 		if data==None: data=''
@@ -2270,7 +2270,7 @@ class Merk(QMainWindow):
 		w = self.getServerWindow(client)
 		if w: w.writeText(t)
 
-		plugins.call(self,"mode",client=client,user="*",target=target,mode=mode,arguments=argument)
+		plugins.call(self,"mode",client=client,user="*",target=target,mode=mode,arguments=list(argument))
 
 	def serverUnsetMode(self,client,target,mode):
 		self.refreshModeDisplay(client)
@@ -2339,7 +2339,7 @@ class Merk(QMainWindow):
 				if config.SOUND_NOTIFICATION_MODE:
 					QSound.play(config.SOUND_NOTIFICATION_FILE)
 
-		plugins.call(self,"mode",client=client,user=user,target=target,mode=mode,arguments=argument)
+		plugins.call(self,"mode",client=client,user=user,target=target,mode=mode,arguments=list(argument))
 
 	def unsetMode(self,client,user,target,mode,argument):
 		self.refreshModeDisplay(client)
@@ -2386,7 +2386,7 @@ class Merk(QMainWindow):
 				if config.SOUND_NOTIFICATION_MODE:
 					QSound.play(config.SOUND_NOTIFICATION_FILE)
 
-		plugins.call(self,"unmode",client=client,user=user,target=target,mode=mode,arguments=argument)
+		plugins.call(self,"unmode",client=client,user=user,target=target,mode=mode,arguments=list(argument))
 
 	def userKicked(self,client,kickee,channel,kicker,message):
 

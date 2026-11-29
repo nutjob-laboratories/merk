@@ -47,7 +47,7 @@ from .. import styles
 from .. import render
 from .. import logs
 from .plain_text import plainTextAction,noSpacePlainTextAction,BoxPlainTextAction,noSpacePlainTextActionBorder,plainTextClickable,PlainIconTextAction
-from .text_separator import textSeparatorLabel,textSeparator
+from .text_separator import textSeparator
 from .extendedmenuitem import ExtendedMenuItemNoAction
 from .. import commands
 from .. import syntax
@@ -4467,19 +4467,19 @@ def buildServerSettingsMenu(self,client):
 		else:
 			pretty_timestamp = datetime.fromtimestamp(self.connection_time).strftime(config.TIMESTAMP_FORMAT+' %p %m/%d/%Y')
 
+	e = textSeparator(self,f"<b>{client.server}:{client.port}</b>")
+	optionsMenu.addAction(e)
+
 	e = plainTextAction(self,f"<b>Connected at</b>: {pretty_timestamp}")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"<b>Server</b>: {client.server}")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"<b>Port</b>: {client.port}")
 	optionsMenu.addAction(e)
 
 	if client.kwargs["ssl"]:
 		e = plainTextAction(self,"<b>Connection type</b>: SSL/TLS")
 	else:
 		e = plainTextAction(self,"<b>Connection type</b>: TCP/IP")
+	optionsMenu.addAction(e)
+
+	e = plainTextAction(self,f"<b>Daemon</b>: {client.server_software}")
 	optionsMenu.addAction(e)
 
 	if client.hostname:
@@ -4498,62 +4498,58 @@ def buildServerSettingsMenu(self,client):
 		e = plainTextAction(self,f"<b>Network</b>: None")
 		optionsMenu.addAction(e)
 
-	if client.server_software:
-		e = plainTextAction(self,f"<b>Daemon</b>: {client.server_software}")
-		optionsMenu.addAction(e)
+	e = textSeparator(self,"<b>server details</b>")
+	optionsMenu.addAction(e)
 
+	chancount = "<b>Unknown</b>"
 	if client.actual_server_channel_count==0:
-		if client.server_channel_count==0:
-			e = plainTextAction(self,"<b>Channels</b>: Unknown")
-		else:
-			e = plainTextAction(self,f"<b>Channels</b>: {client.server_channel_count:,}")
-		optionsMenu.addAction(e)
+		if client.server_channel_count!=0:
+			chancount = f"<b>{client.server_channel_count:,}</b>"
 	else:
 		diff = client.actual_server_channel_count - client.server_channel_count
 		if client.server_channel_count==0:
-			e = plainTextAction(self,f"<b>Channels</b>: {client.actual_server_channel_count:,}")
+			chancount =  f"<b>{client.actual_server_channel_count:,}</b>"
 		else:
-			e = plainTextAction(self,f"<b>Channels</b>: {client.server_channel_count:,} ({diff:,} hidden)")
-		optionsMenu.addAction(e)
+			chancount = f"<b>{client.server_channel_count:,} ({diff:,} hidden)</b>"
 
-	if client.server_user_count==0:
-		e = plainTextAction(self,"<b>Users</b>: Unknown")
-	else:
-		e = plainTextAction(self,f"<b>Users</b>: {client.server_user_count:,}")
-	optionsMenu.addAction(e)
+	usercount = "<b>Unknown</b>"
+	if client.server_user_count!=0:
+		usercount = f"<b>{client.server_user_count:,}</b>"
 
-	if client.max_user_count==0:
-		e = plainTextAction(self,"<b>Maximum users</b>: Unknown")
-	else:
-		e = plainTextAction(self,f"<b>Maximum users</b>: {client.max_user_count:,}")
-	optionsMenu.addAction(e)
+	maxcount = "<b>Unknown</b>"
+	if client.max_user_count!=0:
+		maxcount = f"<b>{client.max_user_count:,}</b>"
 
-	e = textSeparator(self,"settings")
-	optionsMenu.addAction(e)
+	text_settings = [
+		"Channels",
+		chancount,
+		"Users",
+		usercount,
+		"All-time maximum users",
+		maxcount,
+		"Maximum channels",
+		f"<b>{maxchannels}</b>",
+		"Maximum nickname length",
+		f"<b>{maxnicklen}</b>",
+		"Maximum channel length",
+		f"<b>{channellen}</b>",
+		"Maximum topic length",
+		f"<b>{topiclen}</b>",
+		"Maximum kick length",
+		f"<b>{kicklen}</b>",
+		"Maximum away length",
+		f"<b>{awaylen}</b>",
+		"Maximum message targets",
+		f"<b>{maxtargets}</b>",
+		"Maximum modes per user",
+		f"<b>{modes}</b>",
+	]
 
-	e = plainTextAction(self,f"Maximum channels: <b>{maxchannels}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum nickname length: <b>{maxnicklen}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum channel length: <b>{channellen}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum topic length: <b>{topiclen}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum kick length: <b>{kicklen}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum away length: <b>{awaylen}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum message targets: <b>{maxtargets}</b>")
-	optionsMenu.addAction(e)
-
-	e = plainTextAction(self,f"Maximum modes per user: <b>{modes}</b>")
-	optionsMenu.addAction(e)
+	numMenu = QMenu("User && Limit Data",self)
+	e = userAndLimitDisplay(self,text_settings)
+	numMenu.addAction(e)
+	numMenu.setStyle(ScrollableMenuStyle())
+	optionsMenu.addMenu(numMenu)
 
 	if len(prefix)>0:
 		prefixmenu = QMenu("Channel status prefixes",self)
@@ -4609,8 +4605,30 @@ def buildServerSettingsMenu(self,client):
 		supportsmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(supportsmenu)
 
+	e = textSeparator(self,"<b>IRCv3</b>")
+	optionsMenu.addAction(e)
+
+	client.requested_cap.sort()
+	client.acknowledged_cap.sort()
+
+	if len(client.requested_cap)>0:
+		capmenu = QMenu("Requested extensions",self)
+		for c in client.requested_cap:
+			e = plainTextAction(self,f"{c}")
+			capmenu.addAction(e)
+		capmenu.setStyle(ScrollableMenuStyle())
+		optionsMenu.addMenu(capmenu)
+
+	if len(client.acknowledged_cap)>0:
+		capmenu = QMenu("Acknowledged extensions",self)
+		for c in client.acknowledged_cap:
+			e = plainTextAction(self,f"{c}")
+			capmenu.addAction(e)
+		capmenu.setStyle(ScrollableMenuStyle())
+		optionsMenu.addMenu(capmenu)
+
 	if len(ircv3)>0:
-		ircv3menu = QMenu("IRCv3 extensions",self)
+		ircv3menu = QMenu("Available extensions",self)
 		for c in ircv3:
 			if '=' in c:
 				po = c.split('=')

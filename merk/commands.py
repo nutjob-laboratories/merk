@@ -352,6 +352,7 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 			config.ISSUE_COMMAND_SYMBOL+"deop": config.ISSUE_COMMAND_SYMBOL+"deop ",
 			config.ISSUE_COMMAND_SYMBOL+"voice": config.ISSUE_COMMAND_SYMBOL+"voice ",
 			config.ISSUE_COMMAND_SYMBOL+"devoice": config.ISSUE_COMMAND_SYMBOL+"devoice ",
+			config.ISSUE_COMMAND_SYMBOL+"ping": config.ISSUE_COMMAND_SYMBOL+"ping ",
 		}
 
 	# Remove the style command if the style editor is turned off 
@@ -541,6 +542,7 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"deop [CHANNEL] NICKNAME [NICKNAME...]</b>", f"Removes channel operator status from NICKNAME(s)" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"voice [CHANNEL] NICKNAME [NICKNAME...]</b>", f"Sets voiced status on NICKNAME(s)" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"devoice [CHANNEL] NICKNAME [NICKNAME...]</b>", f"Removes voiced status from NICKNAME(s)" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"ping NICKNAME</b>", f"Sends a CTCP PING to NICKNAME" ],
 	]
 
 	if config.ENABLE_SCRIPTING_ENGINE:
@@ -1822,6 +1824,29 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					else:
 						user_input = f"{config.ISSUE_COMMAND_SYMBOL}script {a.script}"
 						tokens = user_input.split()
+
+	# |-------|
+	# | /ping |
+	# |-------|
+	if len(tokens)>=1:
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ping' and len(tokens)==2:
+			tokens.pop(0)
+			target = tokens.pop(0).lower()
+
+			window.sendCTCPPing(target)
+			return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ping':
+			if is_script:
+				add_halt(script_id)
+				if config.DISPLAY_SCRIPT_ERRORS:
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"ping NICKNAME")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"ping NICKNAME")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
 
 	# |-----|
 	# | /op |

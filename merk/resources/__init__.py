@@ -415,6 +415,71 @@ This contains a plugin for the {APPLICATION_NAME} Internet Relay Chat client.
 Install this plugin with {APPLICATION_NAME}'s Plugin Manager, or extract this ZIP into {APPLICATION_NAME}'s plugin directory.
 """
 
+# |---------------------------------|
+# | Server setting display template |
+# |---------------------------------|
+
+USER_AND_LIMIT_DISPLAY_TEMPLATE = f'''
+<table width="100%" border="0" cellspacing="1" cellpadding="1">
+	<tbody>
+		<tr>
+			<td>&nbsp;!ENTRY1!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY2!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY3!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY4!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY5!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY6!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY7!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY8!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY9!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY10!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY11!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY12!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY13!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY14!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY15!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY16!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY17!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY18!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY19!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY20!&nbsp;</p></td>
+		</tr>
+
+		<tr>
+			<td>&nbsp;!ENTRY21!&nbsp;</td>
+			<td><p align="left">&nbsp;!ENTRY22!&nbsp;</p></td>
+		</tr>
+
+	</tbody>
+</table>'''
+
 # |---------------------|
 # | Dialog descriptions |
 # |---------------------|
@@ -428,6 +493,7 @@ CONNECT_SCRIPT_SHORT_DESCRIPTION	= f"""
 		"""
 
 CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
+		<center><b>Connection Script</b></center><br>
 		<small>
 		Execute these commands upon connection to <b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b>.
 		To insert a pause in between commands, use the <b>wait</b> command, passing the number
@@ -436,6 +502,7 @@ CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
 		"""
 
 CONNECT_USER_DESCRIPTION			= """
+		<center><b>User Information</b></center><br>
 		<small>
 		<b>Nickname</b> is the nickname you want to use, and <b>Alternate</b> is used
 		if your primary choice is taken. If both <b>Nickname</b> and <b>Alternate</b> are taken,
@@ -447,6 +514,7 @@ CONNECT_USER_DESCRIPTION			= """
 		"""
 
 CONNECT_SERVER_DESCRIPTION			= """
+		<center><b>IRC Server</b></center><br>
 		<small>
 		Select a server below, or enter connection information by hand. To automatically
 		reconnect on disconnection, check the <b>Reconnect</b> checkbox. To login
@@ -815,6 +883,19 @@ class MathEvaluator(ast.NodeVisitor):
 # |------------|
 # | Qt Widgets |
 # |------------|
+
+def userAndLimitDisplay(self,sets):
+	settings = USER_AND_LIMIT_DISPLAY_TEMPLATE
+	counter = 1
+	for e in sets:
+		settings=settings.replace(f"!ENTRY{counter}!",e)
+		counter = counter + 1
+	
+	tsLabel = QLabel( settings )
+	tsLabel.setOpenExternalLinks(True)
+	tsAction = QWidgetAction(self)
+	tsAction.setDefaultWidget(tsLabel)
+	return tsAction
 
 class StrictViewportFilter(QObject):
 	def __init__(self, editor_widget, parent=None):
@@ -1235,14 +1316,8 @@ def get_key_ignore_case(d, key):
 			return k
 	return None
 
-def is_hex_color(s):
-	if not isinstance(s, str) or len(s) != 7 or s[0] != '#':
-		return False
-	try:
-		int(s[1:], 16)
-		return True
-	except ValueError:
-		return False
+def is_hex_color(value):
+	return bool(re.fullmatch(r'#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?', value))
 
 def is_hostid(s):
 	pattern = r'^[a-zA-Z0-9.-]+:\d+$'

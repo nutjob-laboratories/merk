@@ -32,7 +32,7 @@ from ..resources import *
 from .. import config
 from .. import commands
 from .. import user
-from .text_separator import textSeparatorLabel,textSeparator
+from .text_separator import textSeparator
 
 import emoji
 

@@ -126,12 +126,17 @@ class Window(QMainWindow):
 		self.reset_button = QPushButton("Reset")
 		self.reset_button.clicked.connect(self.doResetButton)
 
-		self.searchTopic = QCheckBox("Search topics",self)
+		self.ignoreCase = QCheckBox("Ignore case",self)
+		if config.CASE_INSENSITIVE_LIST_SEARCH: self.ignoreCase.setChecked(True)
+		self.ignoreCase.stateChanged.connect(self.changedIgnoreCase)
+		self.ignoreCase.setFont(f)
+
+		self.searchTopic = QCheckBox("Topics",self)
 		if config.EXAMINE_TOPIC_IN_CHANNEL_LIST_SEARCH: self.searchTopic.setChecked(True)
 		self.searchTopic.stateChanged.connect(self.changedSearchTopic)
 		self.searchTopic.setFont(f)
 
-		self.allTerms = QCheckBox("Search all terms",self)
+		self.allTerms = QCheckBox("All terms",self)
 		if config.SEARCH_ALL_TERMS_IN_CHANNEL_LIST: self.allTerms.setChecked(True)
 		self.allTerms.stateChanged.connect(self.changedAllTerms)
 		self.allTerms.setFont(f)
@@ -165,6 +170,9 @@ class Window(QMainWindow):
 		spacer = QLabel(' ')
 		spacer.setFont(f)
 
+		spacer2 = QLabel(' ')
+		spacer2.setFont(f)
+
 		self.oLayout = QHBoxLayout()
 		self.oLayout.addWidget(ulabel)
 		self.oLayout.addWidget(self.moreAny)
@@ -173,10 +181,11 @@ class Window(QMainWindow):
 		self.oLayout.addWidget(self.moreFifty)
 		self.oLayout.addWidget(self.moreHundred)
 		self.oLayout.addStretch()
-		self.oLayout.addWidget(self.allTerms)
+		self.oLayout.addWidget(self.ignoreCase)
 		self.oLayout.addWidget(spacer)
+		self.oLayout.addWidget(self.allTerms)
+		self.oLayout.addWidget(spacer2)
 		self.oLayout.addWidget(self.searchTopic)
-		
 
 		if config.SHOW_LIST_REFRESH_BUTTON_ON_SERVER_WINDOWS:
 			if config.SHOW_CHANNEL_LIST_IN_WINDOWS_MENU:
@@ -231,6 +240,14 @@ class Window(QMainWindow):
 		else:
 			self.status.hide()
 
+	def changedIgnoreCase(self,i):
+		if self.ignoreCase.isChecked():
+			config.CASE_INSENSITIVE_LIST_SEARCH = True
+		else:
+			config.CASE_INSENSITIVE_LIST_SEARCH = False
+		config.save_settings(config.CONFIG_FILE)
+		self.refresh_list()
+
 	def changedAllTerms(self,i):
 		if self.allTerms.isChecked():
 			config.SEARCH_ALL_TERMS_IN_CHANNEL_LIST = True
@@ -262,11 +279,18 @@ class Window(QMainWindow):
 		else:
 			target = f"*{self.search_terms.text()}*"
 
+		if config.CASE_INSENSITIVE_LIST_SEARCH: target = target.lower()
+
 		results = []
 		for entry in self.client.server_channel_list:
-			channel_name = entry[0]
-			channel_count = entry[1]
-			channel_topic = entry[2]
+			if config.CASE_INSENSITIVE_LIST_SEARCH:
+				channel_name = entry[0].lower()
+				channel_count = entry[1].lower()
+				channel_topic = entry[2].lower()
+			else:
+				channel_name = entry[0]
+				channel_count = entry[1]
+				channel_topic = entry[2]
 
 			# Handle searches for ALL  terms in channel name
 			if config.SEARCH_ALL_TERMS_IN_CHANNEL_LIST:

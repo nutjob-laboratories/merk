@@ -490,9 +490,11 @@ USE_KEEPALIVE_HEARTBEAT = True
 DO_NOT_RESPOND_TO_CTCP = False
 PLUGIN_CTCP = True
 PLUGIN_INPUT = True
+CASE_INSENSITIVE_LIST_SEARCH = True
 
 def build_settings():
 	settings = {
+		"case_insensitive_channel_list_search": CASE_INSENSITIVE_LIST_SEARCH,
 		"enable_plugin_input_event": PLUGIN_INPUT,
 		"enable_plugin_ctcp_event": PLUGIN_CTCP,
 		"do_not_respond_to_ctcp_queries": DO_NOT_RESPOND_TO_CTCP,
@@ -942,6 +944,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "case_insensitive_channel_list_search" in settings:
+		settings["case_insensitive_channel_list_search"] = CASE_INSENSITIVE_LIST_SEARCH
 	if not "enable_plugin_input_event" in settings:
 		settings["enable_plugin_input_event"] = PLUGIN_INPUT
 	if not "enable_plugin_ctcp_event" in settings:
@@ -2278,6 +2282,7 @@ def load_settings(filename):
 	global DO_NOT_RESPOND_TO_CTCP
 	global PLUGIN_CTCP
 	global PLUGIN_INPUT
+	global CASE_INSENSITIVE_LIST_SEARCH
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2287,6 +2292,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		CASE_INSENSITIVE_LIST_SEARCH = settings["case_insensitive_channel_list_search"]
 		PLUGIN_INPUT = settings["enable_plugin_input_event"]
 		PLUGIN_CTCP = settings["enable_plugin_ctcp_event"]
 		DO_NOT_RESPOND_TO_CTCP = settings["do_not_respond_to_ctcp_queries"]

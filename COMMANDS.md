@@ -159,6 +159,7 @@ All of these commands can be issued in the client or from scripts, unless otherw
 | `/op [CHANNEL] NICKNAME [NICKNAME...]`               | Sets channel operator status on `NICKNAME`(s)           |
 | `/oper USERNAME PASSWORD`               | Logs into an operator account                                                                                                    |
 | `/part CHANNEL [MESSAGE]`               | Leaves a channel                                                                                                                 |
+| `/ping NICKNAME`               | Sends a `CTCP PING` to `NICKNAME`                                                                                                               |
 | `/play FILENAME`                        | Plays a WAV file                                                                                                                 |
 | `pool`                        | Ends a `loop` block. *Can only be called from scripts*      |
 | `/print [SERVER] [WINDOW] TEXT...`               | Prints text to a subwindow. `SERVER` is optional if `WINDOW` belongs to the same context. Pass `&` as `SERVER` to print to all open subwindows. Pass `&` as `WINDOW` to print to the server subwindow                                                                       |

@@ -1613,6 +1613,7 @@ class Dialog(QDialog):
 				self.flashInterval.setEnabled(True)
 				self.doubleclickRestore.setEnabled(True)
 				self.systrayChannel.setEnabled(True)
+				self.sysNotificationDescription.setEnabled(True)
 			else:
 				self.systrayNotify.setEnabled(False)
 				self.listSystray.setEnabled(False)
@@ -1628,6 +1629,7 @@ class Dialog(QDialog):
 				self.flashInterval.setEnabled(False)
 				self.doubleclickRestore.setEnabled(False)
 				self.systrayChannel.setEnabled(False)
+				self.sysNotificationDescription.setEnabled(False)
 		else:
 			self.showSystrayMenu.setEnabled(False)
 			self.minSystray.setEnabled(False)
@@ -1649,6 +1651,7 @@ class Dialog(QDialog):
 			self.stmJoin.setEnabled(False)
 			self.stmAway.setEnabled(False)
 			self.systrayChannel.setEnabled(False)
+			self.sysNotificationDescription.setEnabled(False)
 		self.selector.setFocus()
 		self.changed.show()
 		self.boldApply()
@@ -1686,6 +1689,7 @@ class Dialog(QDialog):
 			self.setFlashInterval.setEnabled(True)
 			self.flashInterval.setEnabled(True)
 			self.systrayChannel.setEnabled(True)
+			self.sysNotificationDescription.setEnabled(True)
 		else:
 			self.listSystray.setEnabled(False)
 			self.systrayDisconnect.setEnabled(False)
@@ -1698,6 +1702,7 @@ class Dialog(QDialog):
 			self.setFlashInterval.setEnabled(False)
 			self.flashInterval.setEnabled(False)
 			self.systrayChannel.setEnabled(False)
+			self.sysNotificationDescription.setEnabled(False)
 		self.selector.setFocus()
 		self.changed.show()
 		self.boldApply()
@@ -2863,7 +2868,7 @@ class Dialog(QDialog):
 			<small>
 			These settings will be used as the defaults in the <b>connection dialog</b>.
 			Changes to <b>Nickname</b>, <b>Username</b>, and <b>Realname</b> will not be reflected in any
-			current connections. <b>Alternate</b> is completely optional.<br>
+			current connections. <b>Alternate</b> is completely optional.
 			</small>
 			""")
 		self.userDescription.setWordWrap(True)
@@ -2874,7 +2879,7 @@ class Dialog(QDialog):
 			Control how <b>{APPLICATION_NAME}</b> responds to and displays <b>CTCP</b> queries here.
 			Changes to <b>USERINFO</b> and <b>FINGER</b> replies will be used immediately.
 			Both of these values are optional; if not set to a value, <b>{APPLICATION_NAME}</b>
-			will not reply to the <b>CTCP</b> query.<br>
+			will not reply to the <b>CTCP</b> query.
 			</small>
 			""")
 		self.ctcpDescription.setWordWrap(True)
@@ -2961,6 +2966,7 @@ class Dialog(QDialog):
 		userLayout.setSpacing(0)
 		userLayout.addWidget(widgets.textSeparatorLabel(self,"<b>user settings</b>"))
 		userLayout.addWidget(self.userDescription)
+		userLayout.addWidget(QLabel(' '))
 		userLayout.addLayout(udataLayout)
 		userLayout.addStretch()
 		userLayout.addWidget(widgets.textSeparatorLabel(self,"<b>server profiles</b>"))
@@ -2968,6 +2974,7 @@ class Dialog(QDialog):
 		userLayout.addStretch()
 		userLayout.addWidget(widgets.textSeparatorLabel(self,"<b>CTCP settings</b>"))
 		userLayout.addWidget(self.ctcpDescription)
+		userLayout.addWidget(QLabel(' '))
 		userLayout.addLayout(ctcpLayout)
 		userLayout.addStretch()
 		userLayout.addWidget(self.notifyCTCP)
@@ -3166,7 +3173,7 @@ class Dialog(QDialog):
 		maxLayout.addWidget(self.maxChatLabelSpec)
 		maxLayout.addStretch()
 
-		self.floodProtection = QCheckBox("Flood protection for long messages",self)
+		self.floodProtection = QCheckBox("Split up very long messages",self)
 		if config.FLOOD_PROTECTION_FOR_LONG_MESSAGES: self.floodProtection.setChecked(True)
 		self.floodProtection.stateChanged.connect(self.changedSettingFlood)
 
@@ -3223,7 +3230,7 @@ class Dialog(QDialog):
 		self.erroneousDescription = QLabel(f"""
 			<small>
 			If your <b>nickname</b> "breaks" the rules of a given <b>server</b>, this is the <b>nickname</b> that will
-			be used, limited to 8 characters.<br>
+			be used, limited to 8 characters.
 			</small>
 			""")
 		self.erroneousDescription.setWordWrap(True)
@@ -3249,6 +3256,7 @@ class Dialog(QDialog):
 		connectionsLayout.addStretch()
 		connectionsLayout.addWidget(widgets.textSeparatorLabel(self,"<b>erroneous nickname fallback</b>"))
 		connectionsLayout.addWidget(self.erroneousDescription)
+		connectionsLayout.addWidget(QLabel(' '))
 		connectionsLayout.addLayout(eLayout)
 		connectionsLayout.addStretch()
 
@@ -3323,7 +3331,7 @@ class Dialog(QDialog):
 			<small>
 			The <b>channel information display</b> is a bar shown at the top of
 			every channel subwindow that displays the channel <b>name</b>, any <b>modes</b> set,
-			the channel <b>topic</b>, and the <b>user count</b>.<br>
+			the channel <b>topic</b>, and the <b>user count</b>.
 			</small>
 			""")
 		self.channelDescription.setWordWrap(True)
@@ -3552,7 +3560,9 @@ class Dialog(QDialog):
 		menuLayout.setSpacing(0)
 		menuLayout.addWidget(widgets.textSeparatorLabel(self,"<b>channel information display</b>"))
 		menuLayout.addWidget(self.channelDescription)
+		menuLayout.addStretch()
 		menuLayout.addLayout(infoExist)
+		menuLayout.addStretch()
 		menuLayout.addLayout(chanButtonLayout)
 		menuLayout.addStretch()
 		menuLayout.addWidget(widgets.textSeparatorLabel(self,"<b>user list settings</b>"))
@@ -3619,7 +3629,6 @@ class Dialog(QDialog):
 			date and time displays in chat and the <b>Log Manager</b> can be displayed in <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">
 			<b>Coordinated Universal Time</b></a> (UTC) rather than in local time.
 			</small>
-			<br>
 			""")
 		self.timestampDescription.setWordWrap(True)
 		self.timestampDescription.setAlignment(Qt.AlignJustify)
@@ -3634,7 +3643,6 @@ class Dialog(QDialog):
 			Uptimes are displayed in the format <b>HOURS:MINUTES:SECONDS</b>; if the uptime
 			is longer than a day, the format will be <b>DAYS:HOURS:MINUTES:SECONDS</b>.
 			</small>
-			<br>
 			""")
 		self.uptimeDescription.setWordWrap(True)
 		self.uptimeDescription.setAlignment(Qt.AlignJustify)
@@ -3651,12 +3659,14 @@ class Dialog(QDialog):
 		tsLayout = QVBoxLayout()
 		tsLayout.setSpacing(0)
 		tsLayout.addWidget(self.timestampDescription)
+		tsLayout.addWidget(QLabel(' '))
 		tsLayout.addLayout(stsLayout)
 		
 
 		upLayout = QVBoxLayout()
 		upLayout.setSpacing(0)
 		upLayout.addWidget(self.uptimeDescription)
+		upLayout.addWidget(QLabel(' '))
 		upLayout.addWidget(self.showUptime)
 		upLayout.addWidget(self.showChanUptime)
 
@@ -3693,7 +3703,7 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.awayPage)
 
-		self.promptAway = QCheckBox(f"Prompt for away message if one is not provided",self)
+		self.promptAway = QCheckBox(f"Prompt for away message if one is not provided\nwith the {config.ISSUE_COMMAND_SYMBOL}away command or toolbar button",self)
 		if config.PROMPT_FOR_AWAY_MESSAGE: self.promptAway.setChecked(True)
 		self.promptAway.stateChanged.connect(self.changedSetting)
 
@@ -3849,9 +3859,29 @@ class Dialog(QDialog):
 		aasLayout.addWidget(self.windowCancelAway)
 		aasLayout.addWidget(self.appCancelAway)
 
+		self.awayDescription = QLabel(f"""
+			<small>
+			<b>{APPLICATION_NAME}</b> can be set to automatically go <b>away</b> after a period
+			of inactivity. The default <b>away</b> message will be used.
+			</small>
+			""")
+		self.awayDescription.setWordWrap(True)
+		self.awayDescription.setAlignment(Qt.AlignJustify)
+
+		self.awayMessageDescription = QLabel(f"""
+			<small>
+			This is the <b>message</b> that will be used if <b>{config.ISSUE_COMMAND_SYMBOL}away</b>
+			is called without any arguments, or if <b>autoaway</b> is triggered.
+			</small>
+			""")
+		self.awayMessageDescription.setWordWrap(True)
+		self.awayMessageDescription.setAlignment(Qt.AlignJustify)
+
 		awayLayout = QVBoxLayout()
 		awayLayout.setSpacing(0)
 		awayLayout.addWidget(widgets.textSeparatorLabel(self,"<b>default away message</b>"))
+		awayLayout.addWidget(self.awayMessageDescription)
+		awayLayout.addWidget(QLabel(' '))
 		awayLayout.addLayout(amLayout)
 		awayLayout.addWidget(QLabel(' '))
 		awayLayout.addWidget(widgets.textSeparatorLabel(self,"<b>away settings</b>"))
@@ -3862,6 +3892,8 @@ class Dialog(QDialog):
 		awayLayout.addLayout(anLayout)
 		awayLayout.addWidget(QLabel(' '))
 		awayLayout.addWidget(widgets.textSeparatorLabel(self,"<b>autoaway settiings</b>"))
+		awayLayout.addWidget(self.awayDescription)
+		awayLayout.addWidget(QLabel(' '))
 		awayLayout.addLayout(aasLayout)
 		awayLayout.addStretch()
 
@@ -4092,7 +4124,7 @@ class Dialog(QDialog):
 			<small>
 			These message types will still be displayed in <b>channel chat displays</b>, but will only be saved to the <b>log</b> if enabled below.
 			To prevent some of the <b>message types</b> from appearing at all, please see the <b>Channels</b> section of this dialog.
-			</small><br>
+			</small>
 			""")
 		self.logChanDescription.setWordWrap(True)
 		self.logChanDescription.setAlignment(Qt.AlignJustify)
@@ -4104,20 +4136,21 @@ class Dialog(QDialog):
 		logLayout.addWidget(QLabel(' '))
 		logLayout.addLayout(chanLayout)
 		logLayout.addLayout(privLayout)
-		logLayout.addStretch()
+		logLayout.addWidget(QLabel(' '))
 		logLayout.addWidget(widgets.textSeparatorLabel(self,"<b>channel log includes...</b>"))
 		logLayout.addWidget(self.logChanDescription)
+		logLayout.addWidget(QLabel(' '))
 		logLayout.addLayout(contLayout)
 		logLayout.addLayout(cont2Layout)
-		logLayout.addStretch()
+		logLayout.addWidget(QLabel(' '))
 		logLayout.addWidget(widgets.textSeparatorLabel(self,"<b>log display size</b>"))
 		logLayout.addWidget(self.logDescription)
 		logLayout.addWidget(QLabel(' '))
 		logLayout.addLayout(logsizeLayout)
-		logLayout.addStretch()
+		logLayout.addWidget(QLabel(' '))
 		logLayout.addWidget(widgets.textSeparatorLabel(self,"<b>log manager settings</b>"))
 		logLayout.addLayout(logViewLayout)
-		logLayout.addStretch()
+		logLayout.addWidget(QLabel(' '))
 		logLayout.addWidget(widgets.textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
 		logLayout.addWidget(self.markLog)
 		logLayout.addLayout(intervalBox)
@@ -4298,9 +4331,19 @@ class Dialog(QDialog):
 		qmLayout.addWidget(self.partMsg)
 		qmLayout.addLayout(pmoLayout)
 
+		self.quitMsgDescription = QLabel(f"""
+			<small>
+			This is the default <b>quit message</b> that will be used if one is not provided, or when <b>{APPLICATION_NAME}</b> exits.
+			</small>
+			""")
+		self.quitMsgDescription.setWordWrap(True)
+		self.quitMsgDescription.setAlignment(Qt.AlignJustify)
+
 		messageLayout = QVBoxLayout()
 		messageLayout.setSpacing(0)
 		messageLayout.addWidget(widgets.textSeparatorLabel(self,"<b>default quit message</b>"))
+		messageLayout.addWidget(self.quitMsgDescription)
+		messageLayout.addWidget(QLabel(' '))
 		messageLayout.addLayout(qmLayout)
 		messageLayout.addStretch()
 		messageLayout.addWidget(widgets.textSeparatorLabel(self,"<b>message settings</b>"))
@@ -4386,7 +4429,7 @@ class Dialog(QDialog):
 			<small>
 			<b>Dark mode</b> changes the application palette to darker colors.
 			<b><i>If dark mode is enabled or disabled, <u>the application must be restarted to use the
-			new palette</u>.</i></b><br>
+			new palette</u>.</i></b>
 			</small>
 			
 			""")
@@ -4578,6 +4621,7 @@ class Dialog(QDialog):
 		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(widgets.textSeparatorLabel(self,"<b>dark mode</b>"))
 		appearanceLayout.addWidget(self.darkDescription)
+		appearanceLayout.addWidget(QLabel(' '))
 		appearanceLayout.addLayout(app2Layout)
 		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(widgets.textSeparatorLabel(self,"<b>widget style</b>"))
@@ -4621,7 +4665,8 @@ class Dialog(QDialog):
 			The <b>menubar</b> is a toolbar widget that takes the place of the menus of a
 			"normal" application. The <b>menubar</b> can be moved to either the <b>top</b>
 			of the main window, the <b>bottom</b> of the main window, or can be optionally
-			<b>movable</b>.<br>
+			<b>movable</b>. If the <b>menubar</b> is disabled, "normal" application menus
+			will be used instead.
 			</small>
 			""")
 		self.menubarDescription.setWordWrap(True)
@@ -4792,7 +4837,7 @@ class Dialog(QDialog):
 			Here, you can set the names used to display the main application
 			<b>menus</b>. These are purely cosmetic, and don't change functionality at
 			all. These names will be displayed even if the <b>menubar</b> is disabled,
-			and normal menus are used.<br>
+			and normal menus are used.
 			</small>
 			""")
 		self.menuNameDescription.setWordWrap(True)
@@ -4889,6 +4934,7 @@ class Dialog(QDialog):
 		msLayout = QVBoxLayout()
 		msLayout.setSpacing(2)
 		msLayout.addWidget(self.menubarDescription)
+		msLayout.addWidget(QLabel(' '))
 		msLayout.addLayout(menu1Layout)
 		msLayout.addLayout(menu2Layout)
 		msLayout.addLayout(justRightLayout)
@@ -4899,11 +4945,12 @@ class Dialog(QDialog):
 		menuLayout.setSpacing(0)
 		menuLayout.addWidget(widgets.textSeparatorLabel(self,"<b>menubar settings</b>"))
 		menuLayout.addLayout(msLayout)
-		menuLayout.addStretch()
+		menuLayout.addWidget(QLabel(' '))
 		menuLayout.addWidget(widgets.textSeparatorLabel(self,"<b>menu display names</b>"))
 		menuLayout.addWidget(self.menuNameDescription)
+		menuLayout.addWidget(QLabel(' '))
 		menuLayout.addLayout(nameMenuEntries)
-		menuLayout.addStretch()
+		menuLayout.addWidget(QLabel(' '))
 		menuLayout.addWidget(widgets.textSeparatorLabel(self,f"<b>\"{config.MAIN_MENU_WINDOWS_NAME}\" menu includes...</b>"))
 		menuLayout.addLayout(menu6Layout)
 		menuLayout.addLayout(menu3Layout)
@@ -5493,7 +5540,7 @@ class Dialog(QDialog):
 			<small>
 			If enabled, any text typed into the text input widget is saved to the <b>command history</b>.
 			Use the <b>arrow keys</b> to move backwards (<b>&uarr;</b>) and forwards (<b>&darr;</b>) in the 
-			<b>command history</b> to issue any previously issued commands.<br>
+			<b>command history</b> to issue any previously issued commands.
 			</small>
 			""")
 		self.historyDescription.setWordWrap(True)
@@ -5504,7 +5551,7 @@ class Dialog(QDialog):
 			To use autocomplete, type the first few characters of a <b>command</b>,
 			<b>nickname</b>, <b>channel</b>, <b>ASCIImoji</b> or <b>emoji shortcode</b>, <b>filename</b>, <b>alias</b>,
 			<b>plugin method</b>, <b>setting</b>, <b>server</b>,
-			or <b>macro</b> and then hit <b>tab</b> to complete the entry.<br>
+			or <b>macro</b> and then hit <b>tab</b> to complete the entry.
 			</small>
 			""")
 		self.autocompleteDescription.setWordWrap(True)
@@ -5637,7 +5684,7 @@ class Dialog(QDialog):
 			If this option is enabled,
 			<b>input</b> that begins with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\" that is not followed
 			by a valid command will <i>not</i> be sent to server, and an error will be shown. To send a chat message that
-			starts with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\", start the message with \"<b>{config.ISSUE_COMMAND_SYMBOL*2}</b>\" instead.<br>
+			starts with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\", start the message with \"<b>{config.ISSUE_COMMAND_SYMBOL*2}</b>\" instead.
 			</small>
 			""")
 		self.badCommandDescription.setWordWrap(True)
@@ -5656,11 +5703,13 @@ class Dialog(QDialog):
 		inputLayout.setSpacing(0)
 		inputLayout.addWidget(widgets.textSeparatorLabel(self,"<b>command history</b>"))
 		inputLayout.addWidget(self.historyDescription)
+		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(historyMaster)
 		inputLayout.addLayout(historyLayout)
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(widgets.textSeparatorLabel(self,"<b>autocomplete</b>"))
 		inputLayout.addWidget(self.autocompleteDescription)
+		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(autoMaster)
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(widgets.textSeparatorLabel(self,"<b>autocomplete enabled for...</b>"))
@@ -5668,6 +5717,7 @@ class Dialog(QDialog):
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(widgets.textSeparatorLabel(self,"<b>\"bad\" input protection</b>"))
 		inputLayout.addWidget(self.badCommandDescription)
+		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(bcLayout)
 		inputLayout.addStretch()
 
@@ -5827,7 +5877,7 @@ class Dialog(QDialog):
 			colored underline</span></b>. <b>Right click</b> on a <b>marked word</b> to get <b>suggestions to replace
 			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">Levenshtein distance</a></b>
 			setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
-			longer words. The default distance is <b>1</b>.<br>
+			longer words. The default distance is <b>1</b>.
 			</small>
 			
 			""")
@@ -5863,7 +5913,7 @@ class Dialog(QDialog):
 			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
 			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
 			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
-			to the new selected <b>language</b>.<br>
+			to the new selected <b>language</b>.
 			</small>
 			
 			""")
@@ -5875,10 +5925,12 @@ class Dialog(QDialog):
 		spellcheckLayout.setSpacing(0)
 		spellcheckLayout.addWidget(widgets.textSeparatorLabel(self,"<b>spellcheck settings</b>"))
 		spellcheckLayout.addWidget(self.spellcheckDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
 		spellcheckLayout.addLayout(spellSet)
 		spellcheckLayout.addWidget(QLabel(' '))
 		spellcheckLayout.addWidget(widgets.textSeparatorLabel(self,"<b>default spellcheck language</b>"))
 		spellcheckLayout.addWidget(self.scLangDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
 		spellcheckLayout.addLayout(lanSubLayout)
 		spellcheckLayout.addWidget(QLabel(' '))
 		spellcheckLayout.addWidget(widgets.textSeparatorLabel(self,"<b>misspelled word appearance</b>"))
@@ -6069,6 +6121,16 @@ class Dialog(QDialog):
 		nsLayout.addWidget(self.listSystray)
 		nsLayout.addLayout(flashBox)
 
+		self.sysNotificationDescription = QLabel(f"""
+			<small>
+			The below <b>events</b> will cause the <b>system tray icon</b> to flash, with the triggering event appearing in the <b>icon's</b> tooltip.
+			Uncheck an <b>event</b> to prevent this behavior.
+			</small>
+			
+			""")
+		self.sysNotificationDescription.setWordWrap(True)
+		self.sysNotificationDescription.setAlignment(Qt.AlignJustify)
+
 		systrayLayout = QVBoxLayout()
 		systrayLayout.addWidget(widgets.textSeparatorLabel(self,"<b>system tray settings</b>"))
 		systrayLayout.addLayout(stLayout)
@@ -6080,6 +6142,7 @@ class Dialog(QDialog):
 		systrayLayout.addLayout(nsLayout)
 		systrayLayout.addWidget(QLabel(' '))
 		systrayLayout.addWidget(widgets.textSeparatorLabel(self,"<b>notification events</b>"))
+		systrayLayout.addWidget(self.sysNotificationDescription)
 		systrayLayout.addLayout(notiLayout)
 		systrayLayout.addStretch()
 
@@ -6103,6 +6166,7 @@ class Dialog(QDialog):
 				self.flashInterval.setEnabled(True)
 				self.doubleclickRestore.setEnabled(True)
 				self.systrayChannel.setEnabled(True)
+				self.sysNotificationDescription.setEnabled(True)
 			else:
 				self.systrayNotify.setEnabled(False)
 				self.listSystray.setEnabled(False)
@@ -6118,6 +6182,7 @@ class Dialog(QDialog):
 				self.flashInterval.setEnabled(False)
 				self.doubleclickRestore.setEnabled(False)
 				self.systrayChannel.setEnabled(False)
+				self.sysNotificationDescription.setEnabled(False)
 		else:
 			self.showSystrayMenu.setEnabled(False)
 			self.minSystray.setEnabled(False)
@@ -6139,6 +6204,7 @@ class Dialog(QDialog):
 			self.stmJoin.setEnabled(False)
 			self.stmAway.setEnabled(False)
 			self.systrayChannel.setEnabled(False)
+			self.sysNotificationDescription.setEnabled(False)
 
 		# Notifications
 
@@ -6191,7 +6257,6 @@ class Dialog(QDialog):
 			one of the listed <b>events</b> occur. Any file of any length can be used for the notification
 			sound; the only limitation is that the file <b><i>must</i> be a WAV file</b>.
 			</small>
-			<br>
 			""")
 		self.notifyDescription.setWordWrap(True)
 		self.notifyDescription.setAlignment(Qt.AlignJustify)
@@ -6269,15 +6334,27 @@ class Dialog(QDialog):
 		audioMaster.addWidget(self.audioNotifications)
 		audioMaster.addStretch()
 
+		self.notifDescription = QLabel(f"""
+			<small>
+			The <b>notification</b> sound will chime every time one of the below <b>events</b> occurs.
+			Uncheck an <b>event</b> to prevent this behavior.
+			</small>
+			""")
+		self.notifDescription.setWordWrap(True)
+		self.notifDescription.setAlignment(Qt.AlignJustify)
+
 		audioLayout = QVBoxLayout()
 		audioLayout.addWidget(widgets.textSeparatorLabel(self,"<b>audio notifications</b>"))
 		audioLayout.addWidget(self.notifyDescription)
+		audioLayout.addWidget(QLabel(' '))
 		audioLayout.addLayout(audioMaster)
 		audioLayout.addWidget(QLabel(' '))
 		audioLayout.addLayout(sbLayout)
 		audioLayout.addLayout(sbLayout2)
 		audioLayout.addWidget(QLabel(' '))
 		audioLayout.addWidget(widgets.textSeparatorLabel(self,"<b>notification events</b>"))
+		audioLayout.addWidget(self.notifDescription)
+		# audioLayout.addWidget(QLabel(' '))
 		audioLayout.addLayout(eventsLayout)
 		audioLayout.addStretch()
 
@@ -6340,7 +6417,7 @@ class Dialog(QDialog):
 			<small><b>Scripting</b> allows <b>{APPLICATION_NAME}</b> to automate commands upon connection, as well
 			as for multiple commands to be executed in sequence. Turning off <b>scripting</b> will
 			prevent scripts and connection scripts from being executed or edited in <b>{APPLICATION_NAME}</b>. For
-			more information, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.<br>
+			more information, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			
 			""")
@@ -6508,6 +6585,7 @@ class Dialog(QDialog):
 		scriptingLayout.setSpacing(0)
 		scriptingLayout.addWidget(widgets.textSeparatorLabel(self,"<b>commands and scripting settings</b>"))
 		scriptingLayout.addWidget(self.scriptingDescription)
+		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addLayout(seLayout)
 		scriptingLayout.addStretch()
 		scriptingLayout.addWidget(widgets.textSeparatorLabel(self,"<b>alias settings</b>"))
@@ -6910,7 +6988,7 @@ class Dialog(QDialog):
 
 		self.plugDescription = QLabel(f"""
 			<small>
-			For more information on plugins, how to install plugins, or how to write and use plugins, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
+			For more information on <b>plugins</b>, how to install <b>plugins</b>, or how to write and use <b>plugins</b>, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			""")
 		self.plugDescription.setWordWrap(True)
@@ -6919,7 +6997,8 @@ class Dialog(QDialog):
 
 		self.eventDescription = QLabel(f"""
 			<small>
-			<center>Events in <b>bold</b> are {APPLICATION_NAME} specific.</center>
+			<b>Events</b> in <b>bold</b> are <b>{APPLICATION_NAME}</b> specific, all others are <b>IRC</b> <b>events</b>.
+			Uncheck an <b>event</b> to disable it; disabled <b>events</b> will not trigger in <i>any</i> plugin.
 			</small>
 			""")
 		self.eventDescription.setWordWrap(True)
@@ -6949,7 +7028,7 @@ class Dialog(QDialog):
 
 		pBottom = QVBoxLayout()
 		pBottom.setSpacing(0)
-		pBottom.addWidget(widgets.textSeparatorLabel(self,"<b>enable or disable plugin events</b>"))
+		pBottom.addWidget(widgets.textSeparatorLabel(self,"<b>plugin events</b>"))
 		pBottom.addWidget(self.eventDescription)
 
 		plugLayout = QFormLayout()
@@ -7031,7 +7110,7 @@ class Dialog(QDialog):
 			all server and chat subwindows. They will use the same color and
 			format settings as the script highlighting. <b>Nicknames</b> from the
 			current chat and <b>emoji</b> and <b>ASCIImoji shortcodes</b> will be highlighted using the
-			colors and format settings below.<br>
+			colors and format settings below.
 			</small>
 			""")
 		self.syntaxInput.setWordWrap(True)
@@ -7147,10 +7226,29 @@ class Dialog(QDialog):
 
 		chLayout = QVBoxLayout()
 		chLayout.setSpacing(0)
-		chLayout.addLayout(nickHighlightLayout)
-		chLayout.addWidget(self.autoRerender)
 		chLayout.addWidget(self.highlightWords)
 		chLayout.addLayout(stHighLayout)
+
+		nickHighlight = QVBoxLayout()
+		nickHighlight.setSpacing(0)
+		nickHighlight.addLayout(nickHighlightLayout)
+		nickHighlight.addWidget(self.autoRerender)
+
+		self.wordHighlightDescription = QLabel(f"""
+			<small>
+			<b>Words</b> can be highlighted in chat with the <b>{config.ISSUE_COMMAND_SYMBOL}highlight</b> command.
+			</small>
+			""")
+		self.wordHighlightDescription.setWordWrap(True)
+		self.wordHighlightDescription.setAlignment(Qt.AlignJustify)
+
+		self.nickHighlightDescription = QLabel(f"""
+			<small>
+			<b>Nicknames</b> can be colored in chat or in <b>channel userlists</b> with the right-click <b>channel userlist menu</b>.
+			</small>
+			""")
+		self.nickHighlightDescription.setWordWrap(True)
+		self.nickHighlightDescription.setAlignment(Qt.AlignJustify)
 
 		syntaxLayout = QVBoxLayout()
 		syntaxLayout.setSpacing(0)
@@ -7160,10 +7258,16 @@ class Dialog(QDialog):
 		syntaxLayout.addStretch()
 		syntaxLayout.addWidget(widgets.textSeparatorLabel(self,"<b>input highlighting settings</b>"))
 		syntaxLayout.addWidget(self.syntaxInput)
+		syntaxLayout.addStretch()
 		syntaxLayout.addLayout(inputHigh)
 		syntaxLayout.addLayout(sbLay)
 		syntaxLayout.addStretch()
-		syntaxLayout.addWidget(widgets.textSeparatorLabel(self,"<b>chat highlighting settings</b>"))
+		syntaxLayout.addWidget(widgets.textSeparatorLabel(self,"<b>nickname highlighting</b>"))
+		syntaxLayout.addWidget(self.nickHighlightDescription)
+		syntaxLayout.addLayout(nickHighlight)
+		syntaxLayout.addStretch()
+		syntaxLayout.addWidget(widgets.textSeparatorLabel(self,"<b>word highlighting settings</b>"))
+		syntaxLayout.addWidget(self.wordHighlightDescription)
 		syntaxLayout.addLayout(chLayout)
 		syntaxLayout.addStretch()
 
@@ -7191,7 +7295,7 @@ class Dialog(QDialog):
 			If <b>shortcodes</b> are enabled, you can insert <b>emojis</b> and <b>ASCIImojis</b> into
 			your chat, quit, part, and away messages by using <a href="https://emojibase.dev/docs/shortcodes/"><b>shortcodes</b></a>.
 			A searchable online list of <b>emoji shortcodes</b> supported is <b><a href="https://carpedm20.github.io/emoji/all.html?enableList=enable_list_alias">here</a></b>.
-			You can find a complete list of supported <b>ASCIImoji shortcodes</b> <b><a href="https://asciimoji.com/">here</a></b>.<br>
+			You can find a complete list of supported <b>ASCIImoji shortcodes</b> <b><a href="https://asciimoji.com/">here</a></b>.
 			</small>
 			""")
 		self.emojiDescription.setWordWrap(True)
@@ -7232,8 +7336,13 @@ class Dialog(QDialog):
 		if not config.ENABLE_HOTKEYS:
 			self.hotkeyCmd.setEnabled(False)
 
+		self.ignoreCase = QCheckBox("Ignore case in channel list search",self)
+		if config.CASE_INSENSITIVE_LIST_SEARCH: self.ignoreCase.setChecked(True)
+		self.ignoreCase.stateChanged.connect(self.changedSetting)
+
 		setLayout = QFormLayout()
 		setLayout.setSpacing(0)
+		setLayout.addWidget(self.ignoreCase)
 		setLayout.addWidget(self.searchAllTerms)
 		setLayout.addWidget(self.examineTopic)
 
@@ -7252,7 +7361,7 @@ class Dialog(QDialog):
 			To use <a href="https://www.mirc.com/colors.html">IRC colors</a> in messages, open a color block with <b>&lt;NUMBER</b> to set the foreground color, and
 			<b>&lt;NUMBER,NUMBER</b> to set the foreground and background colors. Close the color block with <b>&gt;</b>.
 			Valid IRC color numbers are <b>0</b> to <b>15</b>.<br><br>
-			If IRC color display is turned off, neither of these will be displayed in the client, but will be sent to the server.<br>
+			If IRC color display is turned off, neither of these will be displayed in the client, but will be sent to the server.
 			</small>
 			""")
 		self.mdDescription.setWordWrap(True)
@@ -7289,6 +7398,7 @@ class Dialog(QDialog):
 		inputOptionsLayout = QVBoxLayout()
 		inputOptionsLayout.setSpacing(0)
 		inputOptionsLayout.addWidget(self.mdDescription)
+		inputOptionsLayout.addWidget(QLabel(' '))
 		inputOptionsLayout.addLayout(inoptLayout)
 
 		resButtons1 = QHBoxLayout()
@@ -7305,12 +7415,13 @@ class Dialog(QDialog):
 		miscLayout.setSpacing(0)
 		miscLayout.addWidget(widgets.textSeparatorLabel(self,"<b>asciimoji and emoji shortcodes</b>"))
 		miscLayout.addWidget(self.emojiDescription)
+		miscLayout.addWidget(QLabel(' '))
 		miscLayout.addLayout(escLayout)
 		miscLayout.addStretch()
 		miscLayout.addWidget(widgets.textSeparatorLabel(self,"<b>markdown and IRC color \"markup\"</b>"))
 		miscLayout.addLayout(inputOptionsLayout)
 		miscLayout.addStretch()
-		miscLayout.addWidget(widgets.textSeparatorLabel(self,"<b>channel list search settings</b>"))
+		miscLayout.addWidget(widgets.textSeparatorLabel(self,"<b>channel list search</b>"))
 		miscLayout.addLayout(setLayout)
 		miscLayout.addStretch()
 		miscLayout.addWidget(widgets.textSeparatorLabel(self,"<b>subwindow hotkey settings</b>"))
@@ -7356,7 +7467,7 @@ class Dialog(QDialog):
 			<b>{APPLICATION_NAME}</b> with the <b><code>--reset</code></b> command-line flag, which will reset all
 			settings to the default. Alternately, if you delete <b>settings.json</b> in the settings directory, <b>{APPLICATION_NAME}</b>
 			will recreate this file with all default settings. For more information,
-			please see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.<br>
+			please see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			
 			""")
@@ -7480,6 +7591,7 @@ class Dialog(QDialog):
 		advancedLayout = QVBoxLayout()
 		advancedLayout.setSpacing(0)
 		advancedLayout.addWidget(self.advancedDescription)
+		advancedLayout.addWidget(QLabel(' '))
 		advancedLayout.addLayout(aoLayout)
 		advancedLayout.addWidget(QLabel(' '))
 		advancedLayout.addLayout(asetLayout)
@@ -8018,6 +8130,7 @@ class Dialog(QDialog):
 		config.DO_NOT_RESPOND_TO_CTCP = self.noCTCP.isChecked()
 		config.PLUGIN_CTCP = self.plugCtcp.isChecked()
 		config.PLUGIN_INPUT = self.plugInput.isChecked()
+		config.CASE_INSENSITIVE_LIST_SEARCH = self.ignoreCase.isChecked()
 		
 		if config.DECODING_TYPE!=self.DECODING_TYPE:
 			changed_main_codec = True
