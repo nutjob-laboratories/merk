@@ -92,6 +92,17 @@ What's new:
 * Removed some of the spacing in the "informational" custom menu QActions.
 * All custom widgets have been moved the global "resource" module, making them
   universally available throughout the app.
+* When clients change their nickname, the change will become apparent
+  immediately in channel userlists, rather than waiting for them to update when
+  receiving a NAMES update from the server.
+* Added "input()" plugin event to the Python editor.
+* Bugfix: if a plugin file contained multiple plugins, uninstalling one plugin
+  from that plugin file could cause the client to crash.
+* Added an option to insert a new plugin stub to the Python editor. It will
+  prompt the user for enough information to start up a plugin (the plugin's
+  class name, name, author, version, and source) and insert enough code to
+  start up a new plugin. Users will still have to add in events/methods.
+* The "resumed" chat message is now in italics.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

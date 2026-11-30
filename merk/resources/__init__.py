@@ -38,6 +38,7 @@ import string
 import re
 import random
 import time
+import keyword
 
 import emoji
 
@@ -319,12 +320,12 @@ SYSTEM_TEMPLATE						= f"""
 MESSAGE_STYLE_TEMPLATE				= f"""<td style="text-align: left; vertical-align: top;"><div style="{MESSAGE_STYLE_TEMPLATE_TAG}">{MESSAGE_TEMPLATE_TAG}</div></td>"""
 MESSAGE_NO_STYLE_TEMPLATE			= f"""<td style="text-align: left; vertical-align: top;">{MESSAGE_TEMPLATE_TAG}</td>"""
 
-TEXT_HORIZONTAL_RULE_TEMPLATE		= f'''
+TEXT_HORIZONTAL_CHAT_TEMPLATE		= f'''
 <table width="100%" border="0">
 	<tbody>
 		<tr>
 			<td>&nbsp;</td>
-			<td><small><center>{MESSAGE_TEMPLATE_TAG}</center></small></td>
+			<td><small><i><center>{MESSAGE_TEMPLATE_TAG}</center></i></small></td>
 			<td>&nbsp;</td>
 		</tr>
 	</tbody>
@@ -533,7 +534,7 @@ CONNECT_SCRIPT_SHORT_DESCRIPTION	= f"""
 		"""
 
 CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
-		<center><b>Connection Script</b></center><br>
+		<center><b>Connection Script</b></center><small><br></small>
 		<small>
 		Execute these commands upon connection to <b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b>.
 		To insert a pause in between commands, use the <b>wait</b> command, passing the number
@@ -542,7 +543,7 @@ CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
 		"""
 
 CONNECT_USER_DESCRIPTION			= """
-		<center><b>User Information</b></center><br>
+		<center><b>User Information</b></center><small><br></small>
 		<small>
 		<b>Nickname</b> is the nickname you want to use, and <b>Alternate</b> is used
 		if your primary choice is taken. If both <b>Nickname</b> and <b>Alternate</b> are taken,
@@ -554,7 +555,7 @@ CONNECT_USER_DESCRIPTION			= """
 		"""
 
 CONNECT_SERVER_DESCRIPTION			= """
-		<center><b>IRC Server</b></center><br>
+		<center><b>IRC Server</b></center><small><br></small>
 		<small>
 		Select a server below, or enter connection information by hand. To automatically
 		reconnect on disconnection, check the <b>Reconnect</b> checkbox. To login
@@ -635,7 +636,7 @@ NOTICE_MESSAGE						= 5
 SERVER_MESSAGE						= 6
 PRIVATE_MESSAGE						= 7
 RAW_SYSTEM_MESSAGE					= 8
-TEXT_HORIZONTAL_RULE_MESSAGE		= 11
+TEXT_HORIZONTAL_MESSAGE				= 11
 WHOIS_MESSAGE						= 12
 DATE_MESSAGE						= 13
 
@@ -998,9 +999,9 @@ class SyntaxColor(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: black;
-			        color: white;
-			    }}
+					background-color: black;
+					color: white;
+				}}
 			"""
 		else:
 			buttonStyleSheet = f"""
@@ -1008,9 +1009,9 @@ class SyntaxColor(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: white;
-			        color: black;
-			    }}
+					background-color: white;
+					color: black;
+				}}
 			"""
 		self.setColor.setStyleSheet(buttonStyleSheet)
 		fm = QFontMetrics(self.font())
@@ -1095,9 +1096,9 @@ class SyntaxTextColor(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: black;
-			        color: white;
-			    }}
+					background-color: black;
+					color: white;
+				}}
 			"""
 		else:
 			buttonStyleSheet = f"""
@@ -1105,9 +1106,9 @@ class SyntaxTextColor(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: white;
-			        color: black;
-			    }}
+					background-color: white;
+					color: black;
+				}}
 			"""
 		self.setColor.setStyleSheet(buttonStyleSheet)
 		fm = QFontMetrics(self.font())
@@ -1230,9 +1231,9 @@ class MiniStyler(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: black;
-			        color: white;
-			    }}
+					background-color: black;
+					color: white;
+				}}
 			"""
 		else:
 			buttonStyleSheet = f"""
@@ -1240,9 +1241,9 @@ class MiniStyler(QWidget):
 					background-color: {self.color};
 				}}
 				QToolTip {{
-			        background-color: white;
-			        color: black;
-			    }}
+					background-color: white;
+					color: black;
+				}}
 			"""
 		self.setColor.setStyleSheet(buttonStyleSheet)
 		fm = QFontMetrics(self.font())
@@ -1647,6 +1648,32 @@ class QNumberEdit(QLineEdit):
 		pattern = r"^[0-9]+$"
 		self.validator = QRegExpValidator(QRegExp(pattern), self)
 		self.setValidator(self.validator)
+
+class QVersionEdit(QLineEdit):
+	def __init__(self, parent=None):
+		super().__init__(parent)
+
+		# Allow only digits, hyphens, and periods
+		pattern = r"^[0-9.-]*$"
+		self.validator = QRegExpValidator(QRegExp(pattern), self)
+		self.setValidator(self.validator)
+
+class ClassNameValidator(QValidator):
+	def validate(self, text, position):
+		if not text:
+			return (QValidator.Intermediate, text, position)
+
+		if text.isidentifier() and not keyword.iskeyword(text):
+			return (QValidator.Acceptable, text, position)
+
+		return (QValidator.Invalid, text, position)
+
+class QClassnameEdit(QLineEdit):
+	def __init__(self, parent=None):
+		super().__init__(parent)
+
+		# Only allow input that would be a valid Python class name
+		self.setValidator(ClassNameValidator(self))
 
 class ScrollableMenuStyle(QProxyStyle):
 	def styleHint(self, hint, option=None, widget=None, returnData=None):

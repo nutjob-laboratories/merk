@@ -198,6 +198,8 @@ class IRC_Connection(irc.IRCClient):
 				"multi-prefix",
 				"away-notify",
 			]
+		self.encoding = config.DECODING_TYPE
+		self.fallback = config.FALLBACK_DECODING_TYPE
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -208,6 +210,10 @@ class IRC_Connection(irc.IRCClient):
 			self.fingerReply = None
 		else:
 			self.fingerReply = user.FINGER
+
+	def refreshEncoding(self):
+		self.encoding = config.DECODING_TYPE
+		self.fallback = config.FALLBACK_DECODING_TYPE
 
 	def irc_RPL_TRACELINK(self, prefix, params):
 		self.gui.serverMessage(self,f"200 LINK: {' '.join(params[1:])}")
@@ -1127,9 +1133,6 @@ class IRC_Connection(irc.IRCClient):
 					# mode removed
 					self.gui.serverUnsetMode(self,target,m)
 
-	def nickChanged(self,nick):
-		self.nickname = nick
-
 	def userJoined(self, user, channel):
 		if user.split('!')[0] == self.nickname:
 			return
@@ -1171,9 +1174,10 @@ class IRC_Connection(irc.IRCClient):
 		self.gui.userLeft(self,user,channel)
 
 	def nickChanged(self,nick):
+		old_nickname = self.nickname
 		self.nickname = nick
 
-		self.gui.nickChanged(self)
+		self.gui.nickChanged(self,False,old_nickname)
 
 	def irc_ERR_ERRONEUSNICKNAME(self, prefix, params):
 		if self.registered==False:
@@ -1418,7 +1422,7 @@ class IRC_Connection(irc.IRCClient):
 	def irc_RPL_WHOISCHANNELS(self, prefix, params):
 		params.pop(0)
 		nick = params.pop(0)
-		channels = ", ".join(params)
+		channels = join_with_and(params)
 
 		if nick in self.request_whois: return
 
@@ -1653,10 +1657,10 @@ class IRC_Connection(irc.IRCClient):
 		# for lines, and this could cause problems.
 		# So, we try various methods to decode
 		try:
-			line2 = line.decode(config.DECODING_TYPE)
+			line2 = line.decode(self.encoding)
 		except:
 			try:
-				line2 = line.decode(config.FALLBACK_DECODING_TYPE)
+				line2 = line.decode(self.fallback)
 			except:
 				line2 = line.decode("CP1252", 'replace')
 
@@ -1993,6 +1997,10 @@ def regenerate_environment_variables():
 def reset_environment():
 	for c in CONNECTIONS:
 		CONNECTIONS[c].reset_environment()
+
+def refresh_encoding():
+	for c in CONNECTIONS:
+		CONNECTIONS[c].refreshEncoding()
 
 def new_error_nickname():
 	for c in CONNECTIONS:

@@ -40,6 +40,15 @@ from .set_ignore import Dialog as SetIgnore
 from .set_bind import Dialog as SetBind
 from .set_file import Dialog as SetFilename
 from .method_name import Dialog as SetMethodName
+from .get_stub import Dialog as SetStubInfo
+
+def SetStubDialog(obj):
+	x = SetStubInfo(obj)
+	info = x.get_stub_information(obj)
+	del x
+
+	if not info: return None
+	return info
 
 def SetFilenameDialog(obj):
 	x = SetFilename(obj)

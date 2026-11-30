@@ -902,7 +902,7 @@ class Window(QMainWindow):
 						pretty_timestamp = datetime.fromtimestamp(t,tz=timezone.utc).strftime('%A %m/%d/%Y, '+config.TIMESTAMP_FORMAT+' %p UTC')
 					else:
 						pretty_timestamp = datetime.fromtimestamp(t).strftime('%A %m/%d/%Y, '+config.TIMESTAMP_FORMAT+' %p')
-				self.log.append(Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Resumed on {pretty_timestamp}"))
+				self.log.append(Message(TEXT_HORIZONTAL_MESSAGE,'',f"Resumed on {pretty_timestamp}"))
 		# Now, rerender all text in the log, so that
 		# the loaded log data is displayed
 		self.rerenderChatLog()
@@ -2320,7 +2320,7 @@ class Window(QMainWindow):
 					line = Message(DATE_MESSAGE,'',cdate,line.timestamp)
 
 			# Adjust resume time for UTC if necessary
-			if line.type==TEXT_HORIZONTAL_RULE_MESSAGE and line.contents.startswith("Resumed on"):
+			if line.type==TEXT_HORIZONTAL_MESSAGE and line.contents.startswith("Resumed on"):
 				if config.TIMESTAMP_24_HOUR:
 					if config.SHOW_TIMESTAMPS_IN_UTC:
 						pretty_timestamp = datetime.fromtimestamp(line.timestamp,tz=timezone.utc).strftime('%A %m/%d/%Y, '+config.TIMESTAMP_FORMAT+' UTC')
@@ -2331,7 +2331,7 @@ class Window(QMainWindow):
 						pretty_timestamp = datetime.fromtimestamp(line.timestamp,tz=timezone.utc).strftime('%A %m/%d/%Y, '+config.TIMESTAMP_FORMAT+' %p UTC')
 					else:
 						pretty_timestamp = datetime.fromtimestamp(line.timestamp).strftime('%A %m/%d/%Y, '+config.TIMESTAMP_FORMAT+' %p')
-				line = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Resumed on {pretty_timestamp}",line.timestamp)
+				line = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Resumed on {pretty_timestamp}",line.timestamp)
 
 			if self.window_type==CHANNEL_WINDOW:
 
@@ -3772,7 +3772,7 @@ class Window(QMainWindow):
 			else:
 				self.client.join('#'+channel_info[0],channel_info[1])
 
-	def refreshNickDisplay(self):
+	def refreshNickDisplay(self,old_nickname=None):
 		if config.SHOW_AWAY_STATUS_IN_NICK_DISPLAY:
 			if self.client.is_away:
 				if config.SHOW_AWAY_NICKNAME_IN_ITALICS:
@@ -3789,6 +3789,12 @@ class Window(QMainWindow):
 		else:
 			self.nick_display.setText(f"<b>{self.client.nickname}&nbsp;</b>")
 			self.nick_display.setToolTip("")
+
+		if hasattr(self,"userlist") and old_nickname!=None:
+			for row in range(self.userlist.count()):
+				item = self.userlist.item(row)
+				if item.text()==old_nickname: item.setText(self.client.nickname)
+
 
 	def writeText(self,message,write_to_log=True):
 

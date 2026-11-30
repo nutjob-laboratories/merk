@@ -400,7 +400,16 @@ class Window(QMainWindow):
 			icon = obj._icon
 			uuid = obj._id
 			calls = obj._calls
-			size = convert_size(os.path.getsize(filename))
+
+			# If this call fails, the plugin has probably
+			# already been deleted. This may occur if a
+			# plugin that contains multiple plugins has
+			# been deleted. So: we just skip over displaying
+			# that entry, as it doesn't exist anymore
+			try:
+				size = convert_size(os.path.getsize(filename))
+			except:
+				continue
 
 			item = QListWidgetItem()
 			item.setToolTip(f"Filename: {basename} ({size})\nEvents: {events}\nMethods: {methods}\nCallable methods: {calls}")

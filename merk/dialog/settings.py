@@ -43,6 +43,7 @@ import os,sys,subprocess
 import encodings
 import pkgutil
 import fnmatch
+from pathlib import Path
 
 class EmojiQuitAutocomplete(QPlainTextEdit):
 
@@ -2489,6 +2490,7 @@ class Dialog(QDialog):
 
 	def encodeChanged(self, i):
 		self.changed_advanced_setting = True
+		self.encoding_changed = True
 		self.DECODING_TYPE = self.decType.itemText(i)
 		self.changed.show()
 		self.restart.show()
@@ -2497,6 +2499,7 @@ class Dialog(QDialog):
 
 	def fallbackChanged(self, i):
 		self.changed_advanced_setting = True
+		self.encoding_changed = True
 		self.FALLBACK_DECODING_TYPE = self.fallType.itemText(i)
 		self.changed.show()
 		self.restart.show()
@@ -2624,6 +2627,9 @@ class Dialog(QDialog):
 		self.FALLBACK_DECODING_TYPE = config.FALLBACK_DECODING_TYPE
 		self.MAX_LOG_DISPLAY_SIZE = config.MAX_LOG_DISPLAY_SIZE
 		self.changed_advanced_setting = False
+		self.encoding_changed = False
+
+		LINK_TO_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
 
 		self.setWindowTitle(f"Settings")
 		self.setWindowIcon(QIcon(SETTINGS_MENU_ICON))
@@ -2790,15 +2796,13 @@ class Dialog(QDialog):
 		logLayout.addLayout(verLayout)
 		logLayout.addStretch()
 
-		url = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
-
 		self.appDescription = QLabel(f"""
 			<small>
 			<b>{APPLICATION_NAME}</b> is a free, open source <b>IRC client</b> for <b>Windows</b>, <b>Linux</b>, and <b>macOS</b>.
 			Here, you can change <b>settings</b> that control almost all aspects of the application, including
 			how it <b>looks</b>, <b>behaves</b>, and <b>connects and communicates with servers</b>. For more information
-			on <b>settings</b>, and how they work, please see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>,
-			included in your installation. To open the <b><a href="{url}">User Guide</a></b>, click the link
+			on <b>settings</b>, and how they work, please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>,
+			included in your installation. To open the <b><a href="{LINK_TO_GUIDE}">User Guide</a></b>, click the link
 			or open it from the <b>{config.MAIN_MENU_HELP_NAME}</b> menu. Select a <b>topic</b> in the <b>left panel</b> to view
 			settings for that <b>topic</b>. Settings are not <b>saved</b> or <b>applied</b> until the <b>Apply</b> or <b>Apply & Restart</b> button is clicked.
 			</small>
@@ -3880,7 +3884,7 @@ class Dialog(QDialog):
 		self.awayDescription = QLabel(f"""
 			<small>
 			<b>{APPLICATION_NAME}</b> can be set to automatically go <b>away</b> after a period
-			of inactivity. The default <b>away</b> message will be used.
+			of inactivity. The default <b>away message</b> will be used.
 			</small>
 			""")
 		self.awayDescription.setWordWrap(True)
@@ -3888,7 +3892,7 @@ class Dialog(QDialog):
 
 		self.awayMessageDescription = QLabel(f"""
 			<small>
-			This is the <b>message</b> that will be used if <b>{config.ISSUE_COMMAND_SYMBOL}away</b>
+			This is the <b>away message</b> that will be used if <b>{config.ISSUE_COMMAND_SYMBOL}away</b>
 			is called without any arguments, or if <b>autoaway</b> is triggered.
 			</small>
 			""")
@@ -5247,6 +5251,7 @@ class Dialog(QDialog):
 
 		wbOpts = QVBoxLayout()
 		wbOpts.setSpacing(0)
+		wbOpts.addWidget(self.windowbarDescription)
 		wbOpts.addLayout(windowbar1Layout)
 		wbOpts.addLayout(windowbar2Layout)
 		wbOpts.addLayout(wbstuffOpts)
@@ -5269,7 +5274,6 @@ class Dialog(QDialog):
 
 		windowbarLayout = QVBoxLayout()
 		windowbarLayout.addWidget(textSeparatorLabel(self,"<b>windowbar settings</b>"))
-		windowbarLayout.addWidget(self.windowbarDescription)
 		windowbarLayout.addLayout(wbOpts)
 		windowbarLayout.addLayout(bottomWb)
 		windowbarLayout.addStretch()
@@ -5893,8 +5897,8 @@ class Dialog(QDialog):
 			<small>
 			Misspelled words in the input widget are marked with a <b><span style='text-decoration: underline; color: {self.SPELLCHECK_UNDERLINE_COLOR};'>
 			colored underline</span></b>. <b>Right click</b> on a <b>marked word</b> to get <b>suggestions to replace
-			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">Levenshtein distance</a></b>
-			setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
+			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
+			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
 			longer words. The default distance is <b>1</b>.
 			</small>
 			
@@ -5927,7 +5931,7 @@ class Dialog(QDialog):
 		self.scLangDescription = QLabel(f"""
 			<small>
 			This sets the <b>default spellcheck language</b> for all subwindows. Individual server and chat subwindows can set their
-			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from the menu
+			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from this menu
 			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
 			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
 			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
@@ -6149,8 +6153,20 @@ class Dialog(QDialog):
 		self.sysNotificationDescription.setWordWrap(True)
 		self.sysNotificationDescription.setAlignment(Qt.AlignJustify)
 
+		self.systrayDescription = QLabel(f"""
+			<small>
+			Here, you can toggle the appearance of <b>{APPLICATION_NAME}</b>'s <b>system tray icon</b>, and how it works. Most features
+			of the <b>system tray icon</b> can be enabled or disabled, including the <b>system tray right-click menu</b>, and
+			minimizing the application to the <b>system tray</b>.
+			</small>
+			
+			""")
+		self.systrayDescription.setWordWrap(True)
+		self.systrayDescription.setAlignment(Qt.AlignJustify)
+
 		systrayLayout = QVBoxLayout()
 		systrayLayout.addWidget(textSeparatorLabel(self,"<b>system tray settings</b>"))
+		systrayLayout.addWidget(self.systrayDescription)
 		systrayLayout.addLayout(stLayout)
 		systrayLayout.addWidget(QLabel(' '))
 		systrayLayout.addWidget(textSeparatorLabel(self,"<b>system tray menu includes...</b>"))
@@ -6429,13 +6445,11 @@ class Dialog(QDialog):
 		aliasLayout.addWidget(self.alias_symbol_label)
 		aliasLayout.addStretch()
 
-		url = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
-
 		self.scriptingDescription = QLabel(f"""
 			<small><b>Scripting</b> allows <b>{APPLICATION_NAME}</b> to automate commands upon connection, as well
 			as for multiple commands to be executed in sequence. Turning off <b>scripting</b> will
 			prevent scripts and connection scripts from being executed or edited in <b>{APPLICATION_NAME}</b>. For
-			more information, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
+			more information, see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			
 			""")
@@ -7002,11 +7016,9 @@ class Dialog(QDialog):
 		row15Layout.addWidget(self.plugUnpause)
 		row15Layout.addWidget(self.plugUptime)
 
-		url = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
-
 		self.plugDescription = QLabel(f"""
 			<small>
-			For more information on <b>plugins</b>, how to install <b>plugins</b>, or how to write and use <b>plugins</b>, see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
+			For more information on <b>plugins</b>, how to install <b>plugins</b>, or how to write and use <b>plugins</b>, see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			""")
 		self.plugDescription.setWordWrap(True)
@@ -7253,7 +7265,7 @@ class Dialog(QDialog):
 
 		self.wordHighlightDescription = QLabel(f"""
 			<small>
-			<b>Words</b> can be highlighted in chat with the <b>{config.ISSUE_COMMAND_SYMBOL}highlight</b> command.
+			<b>Words</b> can be highlighted in <b>chat</b> with the <b>{config.ISSUE_COMMAND_SYMBOL}highlight</b> command.
 			</small>
 			""")
 		self.wordHighlightDescription.setWordWrap(True)
@@ -7261,7 +7273,7 @@ class Dialog(QDialog):
 
 		self.nickHighlightDescription = QLabel(f"""
 			<small>
-			<b>Nicknames</b> can be colored in chat or in <b>channel userlists</b> with the right-click <b>channel userlist menu</b>.
+			<b>Nicknames</b> can be colored in <b>chat</b> or in <b>channel userlists</b> with the right-click <b>channel userlist menu</b>.
 			</small>
 			""")
 		self.nickHighlightDescription.setWordWrap(True)
@@ -7309,8 +7321,8 @@ class Dialog(QDialog):
 
 		self.emojiDescription = QLabel(f"""
 			<small>
-			If <b>shortcodes</b> are enabled, you can insert <b>emojis</b> and <b>ASCIImojis</b> into
-			your chat, quit, part, and away messages by using <a href="https://emojibase.dev/docs/shortcodes/"><b>shortcodes</b></a>.
+			You can insert <b>emoji</b> and <b>ASCIImoji</b> <a href="https://emojibase.dev/docs/shortcodes/"><b>shortcodes</b></a> into
+			your <b>chat</b>, <b>quit</b>, <b>part</b>, and <b>away messages</b>.
 			A searchable online list of <b>emoji shortcodes</b> supported is <b><a href="https://carpedm20.github.io/emoji/all.html?enableList=enable_list_alias">here</a></b>.
 			You can find a complete list of supported <b>ASCIImoji shortcodes</b> <b><a href="https://asciimoji.com/">here</a></b>.
 			</small>
@@ -7368,16 +7380,19 @@ class Dialog(QDialog):
 		hkLayout.addWidget(self.enableHotkeys)
 		hkLayout.addWidget(self.hotkeyCmd)
 
-		self.mdDescription = QLabel("""
+		self.mdDescription = QLabel(f"""
 			<small>
 			Use markdown to format messages in <i>italics</i> (input <b>*</b> before and after text), <b>bold</b> (<b>**</b>), <s>strikethrough</s> (<b>~</b>),
 			or <u>underline</u> (<b>__</b>).
 			Not all clients support the <s>strikethrough</s> display.
-			To escape a markdown character so it's not used for formatting, place a <b>forward slash</b> (<b>\\</b>) before it.
+			To escape a markdown character so it's not used for formatting, place a <b>forward slash</b> (<b>\\</b>) before it. Tags can be nested.
 			<br><br>
-			To use <a href="https://www.mirc.com/colors.html">IRC colors</a> in messages, open a color block with <b>&lt;NUMBER</b> to set the foreground color, and
+
+			To use <b><a href="https://www.mirc.com/colors.html">IRC colors</a></b> in messages, open a color block with <b>&lt;NUMBER</b> to set the foreground color, and
 			<b>&lt;NUMBER,NUMBER</b> to set the foreground and background colors. Close the color block with <b>&gt;</b>.
-			Valid IRC color numbers are <b>0</b> to <b>15</b>.<br><br>
+			Valid IRC color numbers are <b>0</b> to <b>15</b>. A more detailed guide to <b>{APPLICATION_NAME}</b> "Markdown" can be found in
+			the <a href="{LINK_TO_GUIDE}"><b>{APPLICATION_NAME} User Guide</b></a> or the <b>README</b> (both available in the <b>{config.MAIN_MENU_HELP_NAME}</b> menu).<br><br>
+
 			If IRC color display is turned off, neither of these will be displayed in the client, but will be sent to the server.
 			</small>
 			""")
@@ -7470,8 +7485,6 @@ class Dialog(QDialog):
 		self.logEverything.stateChanged.connect(self.changedSettingAdvanced)
 		self.logEverything.setEnabled(False)
 
-		url = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
-
 		if config.DARK_MODE:
 			tcolor = HTML_RED_COLOR_DARK_MODE
 		else:
@@ -7482,9 +7495,9 @@ class Dialog(QDialog):
 			prevent connection to servers, or fill up your hard drive! Edit these settings with caution!</b><br><br>
 			<small>If changing these settings causes the application to no longer function, please run
 			<b>{APPLICATION_NAME}</b> with the <b><code>--reset</code></b> command-line flag, which will reset all
-			settings to the default. Alternately, if you delete <b>settings.json</b> in the settings directory, <b>{APPLICATION_NAME}</b>
-			will recreate this file with all default settings. For more information,
-			please see the <b><a href="{url}">{APPLICATION_NAME} User Guide</a></b>.
+			settings to the default. Alternately, if you delete <b>{config.CONFIG_FILE}</b>, <b>{APPLICATION_NAME}</b>
+			will recreate this file with all default settings the next time it launches. For more information,
+			please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
 			
 			""")
@@ -8363,6 +8376,9 @@ class Dialog(QDialog):
 
 			# Refresh the erroneous nickname
 			irc.new_error_nickname()
+
+			# Refresh incoming decoding codecs
+			if self.encoding_changed: irc.refresh_encoding()
 
 			self.parent.buildSettingsMenu()
 			self.parent.buildWindowsMenu()

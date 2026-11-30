@@ -1510,11 +1510,11 @@ def math(statement):
 		return [e,True]
 
 def dumpAllConfig(window,count,results):
-	t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} config settings")
+	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} config settings")
 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 	for t in results:
 		window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-	t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End config search results")
+	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End config search results")
 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 def display_find_files(window,target):
@@ -1525,12 +1525,12 @@ def display_find_files(window,target):
 		if fnmatch.fnmatch(b, f"{target}"): found.append(b)
 
 	count = len(found)
-	t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} files")
+	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} files")
 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 	for f in found:
 		t = Message(SYSTEM_MESSAGE,'',f"{f}")
 		window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-	t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End file search results")
+	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End file search results")
 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 	if config.SEARCH_INSTALL_DIRECTORY_FOR_FILES: QApplication.restoreOverrideCursor()
 
@@ -2275,12 +2275,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(SYSTEM_MESSAGE,'',f"No words are highlighted")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} highlighted words")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} highlighted words")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				for word in config.HIGHLIGHTED_WORDS:
 					t = Message(SYSTEM_MESSAGE,'',f"{word} - <span style=\"color:{config.HIGHLIGHTED_WORDS[word]};\">{config.HIGHLIGHTED_WORDS[word]}</span>")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End highlighted words")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End highlighted words")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -2383,12 +2383,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(SYSTEM_MESSAGE,'',f"No words are highlighted")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} highlighted words")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} highlighted words")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				for word in config.HIGHLIGHTED_WORDS:
 					t = Message(SYSTEM_MESSAGE,'',f"{word} - <span style=\"color:{config.HIGHLIGHTED_WORDS[word]};\">{config.HIGHLIGHTED_WORDS[word]}</span>")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End highlighted words")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End highlighted words")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -3499,12 +3499,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'bind' and len(tokens)==1:
 			r = gui.list_all_shortcuts()
 			if len(r)>0:
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(r)} binds")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(r)} binds")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				for i in r:
 					t = Message(SYSTEM_MESSAGE,'',f"{i}")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End binds")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End binds")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				t = Message(SYSTEM_MESSAGE,'',f"No binds found")
@@ -3564,12 +3564,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(tokens)==1:
 			r = list_all_macros()
 			if len(r)>0:
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(r)} macros")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(r)} macros")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				for i in r:
 					t = Message(SYSTEM_MESSAGE,'',f"{i}")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End macros")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End macros")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				t = Message(SYSTEM_MESSAGE,'',f"No macros found")
@@ -3875,11 +3875,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					dtype = "unknown"
 				t = Message(SYSTEM_MESSAGE,'',f"{s} = \"{settings[s]}\" ({dtype})")
 				results.append(t)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} user settings")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} user settings")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			for t in results:
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End user search results")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End user search results")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -3900,16 +3900,16 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					return True
 
 				if len(USER.SASL)>1:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(USER.SASL)} SASL accounts")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(USER.SASL)} SASL accounts")
 				else:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(USER.SASL)} SASL account")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(USER.SASL)} SASL account")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 				for hostid in USER.SASL:
 					t = Message(SYSTEM_MESSAGE,'',f"{hostid} - {USER.SASL[hostid][0]}")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End SASL accounts")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End SASL accounts")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
@@ -3922,9 +3922,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if my_setting in settings:
 				if type(settings[my_setting]) is list or type(settings[my_setting]) is dict:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found 0 user settings containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found 0 user settings containing \"{my_setting}\"")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',"End user search results")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',"End user search results")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 
@@ -3959,9 +3959,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					return True
 
 				if len(results)>1:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} user settings containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} user settings containing \"{my_setting}\"")
 				else:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} user setting containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} user setting containing \"{my_setting}\"")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 				for r in results:
@@ -3976,7 +3976,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					t = Message(SYSTEM_MESSAGE,'',f"{r} = \"{settings[r]}\" ({dtype})")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End user search results")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End user search results")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -5355,9 +5355,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			results = sorted(results, key=lambda x: x.lstrip("#&!+"))
 
 			if len(results)>1:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} subwindows")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindows")
 			else:
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} subwindow")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindow")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			mdi_viewport = gui.MDI.viewport()
@@ -5380,7 +5380,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(SYSTEM_MESSAGE,'',f"{r}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End subwindow list")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End subwindow list")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			return True
@@ -5601,7 +5601,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					return True
 
 				if len(plugins.PLUGINS)>0:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(plugins.PLUGINS)} plugins")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(plugins.PLUGINS)} plugins")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					for p in plugins.PLUGINS:
 						if plugins.paused(p):
@@ -5610,7 +5610,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							t = Message(SYSTEM_MESSAGE,'',f"{p._class} - {p.NAME} {p.VERSION} ({p._basename})")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',"End plugin list")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',"End plugin list")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				else:
 					t = Message(SYSTEM_MESSAGE,'',f"No plugins installed")
@@ -5681,12 +5681,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					return True
 				p = plugins.list_all_plugins()
 				if len(p)>0:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(p)} plugins")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(p)} plugins")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					for plug in p:
 						t = Message(SYSTEM_MESSAGE,'',f"{plug} ({p[plug]})")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End plugin list")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End plugin list")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				else:
 					t = Message(SYSTEM_MESSAGE,'',f"No plugins installed")
@@ -6627,12 +6627,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			flist = list_files()
 
 			count = len(flist)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} files")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} files")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			for f in flist:
 				t = Message(SYSTEM_MESSAGE,'',f"{f}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End file results")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End file results")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			if config.SEARCH_INSTALL_DIRECTORY_FOR_FILES: QApplication.restoreOverrideCursor()
 			return True
@@ -6905,9 +6905,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				my_setting=="hotkeys" or \
 				my_setting=="application_font" or \
 				my_setting=="default_python_indentation":
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found 0 config settings containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found 0 config settings containing \"{my_setting}\"")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',"End config search results")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',"End config search results")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 
@@ -6946,9 +6946,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 				# Display the search results
 				if len(results)>1:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} config settings containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} config settings containing \"{my_setting}\"")
 				else:
-					t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {len(results)} config setting containing \"{my_setting}\"")
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} config setting containing \"{my_setting}\"")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 				# Sort results so that they appear alphabetically
@@ -6966,7 +6966,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					t = Message(SYSTEM_MESSAGE,'',f"{r} = \"{settings[r]}\" ({dtype})")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End config search results")
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End config search results")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -7380,7 +7380,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 			count = len(TEMPORARY_ALIAS) + len(ALIAS)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"Found {count} aliases")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} aliases")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			for a in TEMPORARY_ALIAS:
 				t = Message(SYSTEM_MESSAGE,'',config.ALIAS_INTERPOLATION_SYMBOL+a+" = \""+TEMPORARY_ALIAS[a]+"\"")
@@ -7388,7 +7388,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			for a in ALIAS:
 				t = Message(SYSTEM_MESSAGE,'',config.ALIAS_INTERPOLATION_SYMBOL+a+" = \""+ALIAS[a]+"\"")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-			t = Message(TEXT_HORIZONTAL_RULE_MESSAGE,'',f"End aliases")
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"End aliases")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 

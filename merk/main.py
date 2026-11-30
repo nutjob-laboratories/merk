@@ -2102,7 +2102,7 @@ class Merk(QMainWindow):
 				if hasattr(c,"toggleServNicks"):
 					c.toggleServNicks()
 
-	def nickChanged(self,client,initial=False):
+	def nickChanged(self,client,initial=False,old_nickname=None):
 		if initial==False:
 			plugins.call(self,"nick",client=client,nickname=client.nickname)
 
@@ -2114,7 +2114,7 @@ class Merk(QMainWindow):
 			c = window.widget()
 			if hasattr(c,"client"):
 				if c.client.client_id == client.client_id:
-					c.refreshNickDisplay()
+					c.refreshNickDisplay(old_nickname)
 				if c.window_type==CHANNEL_WINDOW:
 					c.client.sendLine(f"NAMES {c.name}")
 
@@ -6631,8 +6631,7 @@ class Merk(QMainWindow):
 				else:
 					conns.append(f"<b>{client.hostname}</b>")
 
-			last = conns.pop()
-			cstr = ", ".join(conns)+" and "+last
+			cstr = join_with_and(conns)
 		else:
 			c = list_of_client.pop(0)
 			no_hostname = False

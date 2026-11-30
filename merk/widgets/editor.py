@@ -744,10 +744,38 @@ class Window(QMainWindow):
 				self.editor.insertPlainText(f"{v} = arguments[\"{v}\"]")
 			self.insert_raw_indent()
 
+	def doInsertPluginStub(self):
+
+		info = dialog.SetStubDialog(self)
+		if info:
+			if not "from merk import Plugin" in self.editor.toPlainText():
+				self.editor.insertPlainText(f"from merk import Plugin\n\n")
+			self.editor.insertPlainText(f"class {info[0]}(Plugin):")
+			self.insert_raw_indent()
+			self.editor.insertPlainText("")
+			self.insert_raw_indent()
+			self.editor.insertPlainText(f"NAME    = \"{info[1]}\"")
+			self.insert_raw_indent()
+			self.editor.insertPlainText(f"AUTHOR  = \"{info[2]}\"")
+			self.insert_raw_indent()
+			self.editor.insertPlainText(f"VERSION = \"{info[3]}\"")
+			self.insert_raw_indent()
+			self.editor.insertPlainText(f"SOURCE  = \"{info[4]}\"")
+			self.insert_raw_indent()
+			self.editor.insertPlainText("")
+			self.insert_raw_indent()
+			self.updateApplicationTitle()
+
 	def doInsertInitMethod(self):
 		self.editor.insertPlainText(f"def init(self):")
 		self.insert_raw_indent()
 		self.editor.insertPlainText(f"pass")
+		self.updateApplicationTitle()
+
+	def doInsertInputMethod(self):
+		self.editor.insertPlainText(f"def input(self,window,user_input):")
+		self.insert_raw_indent()
+		self.editor.insertPlainText(f"return user_input")
 		self.updateApplicationTitle()
 
 	def doInsertUninstallMethod(self):
@@ -1078,6 +1106,10 @@ class Window(QMainWindow):
 			entry.triggered.connect(self.doInsertInitMethod)
 			self.menv.addAction(entry)
 
+			entry = QAction(QIcon(CURSOR_ICON),"input",self)
+			entry.triggered.connect(self.doInsertInputMethod)
+			self.menv.addAction(entry)
+
 			entry = QAction(QIcon(APPLICATION_MENU_ICON),"uninstall",self)
 			entry.triggered.connect(self.doInsertUninstallMethod)
 			self.menv.addAction(entry)
@@ -1137,7 +1169,7 @@ class Window(QMainWindow):
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"ctcp",self)
-			entry.triggered.connect(lambda state,u="ctcp",v=["client","user","ctype","data"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="ctcp",v=["client","user","ctype","request","data"]: self.doInsertEventMethod(u,v))
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"message",self)
@@ -1259,6 +1291,10 @@ class Window(QMainWindow):
 			self.chanenv.addAction(entry)
 
 			self.pInsertMenu.addSeparator()
+
+			entry = QAction(QIcon(PYTHON_ICON),"Plugin stub",self)
+			entry.triggered.connect(self.doInsertPluginStub)
+			self.pInsertMenu.addAction(entry)
 
 			entry = QAction(QIcon(PYTHON_ICON),"Callable method",self)
 			entry.triggered.connect(self.doInsertCallMethod)
