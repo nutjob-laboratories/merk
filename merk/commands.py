@@ -1298,6 +1298,59 @@ def exit_from_command(gui):
 
 def check_for_sane_values(setting,value):
 
+	if type(value)==type(1):
+		if value<0: return INVALID_NEGATIVE
+
+	if setting==("chat_message_max_length"):
+		if value<MINIMUM_CHAT_LENGTH_TRIGGER:
+			return INVALID_TOO_SMALL
+
+	if setting==("minimum_application_font_point_size"):
+		if value<MINIMUM_FONT_POINT_SIZE:
+			return INVALID_TOO_SMALL
+
+	if setting==("userlist_width_in_characters"):
+		if value<MINIMUM_USERLIST_WIDTH:
+			return INVALID_TOO_SMALL
+		
+	if setting in (
+		"channel_list_refresh_interval",
+		"systray_notification_speed",
+		"intermittent_log_save_interval",
+		"autoaway_time",
+		"twisted_irc_client_heartbeat",
+		"windowbar_unread_message_animation_length",
+		"cursor_blink_rate",
+		"script_thread_quit_timeout",
+		"connection_timeout",
+		"maximum_loaded_log_size",
+		"levenshtein_distance",
+		"maximum_insert_file_depth",
+		"input_widget_cursor_width",
+		"fetch_user_data_frequency",
+		"nick_attempts_during_registration",
+		"subwindow_snap_distance",
+		"subwindow_snap_drag_distance_trigger",
+		"subwindow_resize_edge_margin",
+		"maximum_log_view_size",
+		"large_log_warning_size",
+		"command_history_length",
+	):
+		if value == 0:
+			return INVALID_ZERO
+
+	if setting==("maximum_log_view_size"):
+		if value>MAXIMUM_LOG_VIEW_SIZE:
+			return INVALID_TOO_BIG
+
+	if setting==("levenshtein_distance"):
+		if value>MAXIMUM_LEVENSHTEIN:
+			return INVALID_TOO_BIG
+
+	if setting==("nick_attempts_during_registration"):
+		if value>MAXIMUM_NICK_ATTEMPTS:
+			return INVALID_TOO_BIG
+
 	if setting=="fallback_decoding_type_for_incoming_data":
 		v = "hello world"
 		try:
@@ -7067,6 +7120,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						reason = "must be \"creation\", \"reverse\", \"alpha\", or \"ralpha\""
 					elif check==INVALID_CODEC:
 						reason = "invalid string encoding codec"
+					elif check==INVALID_ZERO:
+						reason = "must be greater than zero"
+					elif check==INVALID_TOO_SMALL:
+						reason = "value is too small"
+					elif check==INVALID_TOO_BIG:
+						reason = "value is too big"
+					elif check==INVALID_NEGATIVE:
+						reason = "value cannot be less than zero"
 					elif check==INVALID_IMAGE:
 						supported_formats = QImageReader.supportedImageFormats()
 						all_filetypes = []

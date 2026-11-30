@@ -39,6 +39,8 @@ import re
 import random
 import time
 import keyword
+import pkgutil
+import encodings
 
 import emoji
 
@@ -274,6 +276,13 @@ BUNDLED_FONT_SIZE					= 10
 
 QT_STYLES = QStyleFactory.keys()
 if "gtk2" in QT_STYLES: QT_STYLES.remove("gtk2")
+
+encodings_list						= sorted({
+		name.replace('_', '-') for _, name, ispkg in pkgutil.iter_modules(encodings.__path__)
+		if not ispkg
+	})
+extra_encodings						= {"utf-8", "utf-16", "utf-16le", "utf-16be", "ascii", "latin-1", "iso-8859-1"}
+STRING_ENCODING_LIST				= sorted(set(encodings_list) | extra_encodings)
 
 LOG_AND_STYLE_FILENAME_DELIMITER	= "-"
 
@@ -664,7 +673,19 @@ INVALID_NICK						= 13
 INVALID_NICK_NUMBER					= 14
 INVALID_SORTING						= 15
 INVALID_CODEC						= 16
+INVALID_ZERO						= 17
+INVALID_TOO_SMALL					= 18
+INVALID_TOO_BIG						= 19
+INVALID_NEGATIVE					= 20
 ALL_VALID_SETTINGS					= 0
+
+MINIMUM_CHAT_LENGTH_TRIGGER			= 50
+MINIMUM_FONT_POINT_SIZE				= 8
+MINIMUM_USERLIST_WIDTH				= 5
+
+MAXIMUM_LEVENSHTEIN					= 5
+MAXIMUM_NICK_ATTEMPTS				= 10
+MAXIMUM_LOG_VIEW_SIZE				= 10000
 
 # Plugin method error codes
 

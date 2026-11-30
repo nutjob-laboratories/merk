@@ -15,6 +15,7 @@ What's new:
 - **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
 - **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
 - **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
+- **The default `Levenshtein distance` has been set to `2`**. This should speed up the spellchecker on slower machines without sacrificing too much accuracy.
 - **Major code cleanup**. The code has been cleaned up considerably.
 - **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
 
@@ -103,6 +104,15 @@ What's new:
   class name, name, author, version, and source) and insert enough code to
   start up a new plugin. Users will still have to add in events/methods.
 * The "resumed" chat message is now in italics.
+* Bugfix: the "mark end of loaded log" setting wasn't being saved in the
+  "settings" dialog.
+* Added more "save log" intervals to the "settings" dialog and "settings" menu.
+* Changed the default "Levenshtein distance" to "2" (from "1"), to make spell-
+  checking a little bit faster.
+* Added checks to "/config"'s sanity checker to prevent many settings from being
+  set to improper values. Many settings are now prevented from being set to
+  zero, and the maximum chat length (that triggers flood protection/message
+  cutoff) now has a minimum of 50 characters.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

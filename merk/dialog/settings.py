@@ -40,8 +40,6 @@ from .. import plugins
 import emoji
 
 import os,sys,subprocess
-import encodings
-import pkgutil
 import fnmatch
 from pathlib import Path
 
@@ -1196,7 +1194,7 @@ class Dialog(QDialog):
 		self.boldApply()
 		self.selector.setFocus()
 
-	def setDarkMode(self,state):
+	def settingForceRestart(self,state):
 		if self.darkMode.isChecked():
 			self.saveButton.setEnabled(False)
 		else:
@@ -1870,12 +1868,14 @@ class Dialog(QDialog):
 	def intervalChange(self,i):
 		newInterval = self.logInterval.itemText(i)
 		if newInterval=="30 minutes": self.interval = 1800000
-		if newInterval=="hour": self.interval = 3600000
+		if newInterval=="1 hour": self.interval = 3600000
 		if newInterval=="15 minutes": self.interval = 900000
 		if newInterval=="2 hours": self.interval = 7200000
 		if newInterval=="3 hours": self.interval = 10800000
 		if newInterval=="4 hours": self.interval = 14400000
-
+		if newInterval=="6 hours": self.interval = 21600000
+		if newInterval=="8 hours": self.interval = 28800000
+		if newInterval=="24 hours": self.interval = 86400000
 		self.selector.setFocus()
 		self.changed.show()
 		self.boldApply()
@@ -2403,6 +2403,7 @@ class Dialog(QDialog):
 		if newInterval=="3 hours": self.REFRESH_CHANNEL_LIST = 180
 		if newInterval=="2 hours": self.REFRESH_CHANNEL_LIST = 120
 		if newInterval=="1 hour": self.REFRESH_CHANNEL_LIST = 60
+		if newInterval=="8 hours": self.REFRESH_CHANNEL_LIST = 480
 
 		self.selector.setFocus()
 		self.changed.show()
@@ -2501,6 +2502,12 @@ class Dialog(QDialog):
 		self.changed_advanced_setting = True
 		self.encoding_changed = True
 		self.FALLBACK_DECODING_TYPE = self.fallType.itemText(i)
+		self.changed.show()
+		self.restart.show()
+		self.boldApply()
+		self.selector.setFocus()
+
+	def changedSettingRestart(self, i):
 		self.changed.show()
 		self.restart.show()
 		self.boldApply()
@@ -3125,11 +3132,15 @@ class Dialog(QDialog):
 		if config.REFRESH_CHANNEL_LIST==240:
 			self.listInterval.addItem("4 hours")
 			added = True
+		if config.REFRESH_CHANNEL_LIST==480:
+			self.listInterval.addItem("8 hours")
+			added = True
 		if added==False: self.listInterval.addItem(f"{config.REFRESH_CHANNEL_LIST} minutes")
 		if config.REFRESH_CHANNEL_LIST!=60: self.listInterval.addItem("1 hour")
 		if config.REFRESH_CHANNEL_LIST!=120: self.listInterval.addItem("2 hours")
 		if config.REFRESH_CHANNEL_LIST!=180: self.listInterval.addItem("3 hours")
 		if config.REFRESH_CHANNEL_LIST!=240: self.listInterval.addItem("4 hours")
+		if config.REFRESH_CHANNEL_LIST!=480: self.listInterval.addItem("8 hours")
 		self.listInterval.currentIndexChanged.connect(self.intervalList)
 
 		refreshLayout = QHBoxLayout()
@@ -3185,7 +3196,7 @@ class Dialog(QDialog):
 		self.maxChatLabel = QLabel("Maximum message length: ")
 		self.maxChatLabelSpec = QLabel(" characters")
 		self.maxChat = QSpinBox()
-		self.maxChat.setRange(1,450)
+		self.maxChat.setRange(MINIMUM_CHAT_LENGTH_TRIGGER,450)
 		self.maxChat.setValue(self.IRC_MAX_PAYLOAD_LENGTH)
 		self.maxChat.valueChanged.connect(self.updateMaxChat)
 
@@ -3405,7 +3416,7 @@ class Dialog(QDialog):
 
 		self.ulistWidthLabel = QLabel("Base userlist width: ")
 		self.ulistWidthBox = QSpinBox()
-		self.ulistWidthBox.setRange(1,100)
+		self.ulistWidthBox.setRange(MINIMUM_USERLIST_WIDTH,100)
 		self.ulistWidthBox.setValue(self.USERLIST_WIDTH_IN_CHARACTERS)
 		self.ulistWidthBox.valueChanged.connect(self.setUlistWidth)
 		self.ulistWidthLabel2 = QLabel(" characters")
@@ -3684,7 +3695,6 @@ class Dialog(QDialog):
 		tsLayout.addWidget(QLabel(' '))
 		tsLayout.addLayout(stsLayout)
 		
-
 		upLayout = QVBoxLayout()
 		upLayout.setSpacing(0)
 		upLayout.addWidget(self.uptimeDescription)
@@ -3950,9 +3960,9 @@ class Dialog(QDialog):
 		if config.LOAD_PRIVATE_LOGS: self.loadPrivLogs.setChecked(True)
 		self.loadPrivLogs.stateChanged.connect(self.changedLoadLogs)
 
-		self.markLog = QCheckBox("Mark end of loaded log",self)
+		self.markLog = QCheckBox("Mark end of loaded log (requires restart)",self)
 		if config.MARK_END_OF_LOADED_LOG: self.markLog.setChecked(True)
-		self.markLog.stateChanged.connect(self.changedSetting)
+		self.markLog.stateChanged.connect(self.changedSettingRestart)
 
 		self.intermittentLog = QCheckBox("Save logs every",self)
 		if config.DO_INTERMITTENT_LOG_SAVES: self.intermittentLog.setChecked(True)
@@ -3967,7 +3977,7 @@ class Dialog(QDialog):
 			self.logInterval.addItem("30 minutes")
 			added = True
 		if config.LOG_SAVE_INTERVAL==3600000:
-			self.logInterval.addItem("hour")
+			self.logInterval.addItem("1 hour")
 			added = True
 		if config.LOG_SAVE_INTERVAL==7200000:
 			self.logInterval.addItem("2 hours")
@@ -3978,13 +3988,22 @@ class Dialog(QDialog):
 		if config.LOG_SAVE_INTERVAL==14400000:
 			self.logInterval.addItem("4 hours")
 			added = True
+		if config.LOG_SAVE_INTERVAL==21600000:
+			self.logInterval.addItem("6 hours")
+			added = True
+		if config.LOG_SAVE_INTERVAL==28800000:
+			self.logInterval.addItem("8 hours")
+			added = True
 		if added==False: self.logInterval.addItem(f"{config.LOG_SAVE_INTERVAL} ms")
 		if config.LOG_SAVE_INTERVAL!=900000: self.logInterval.addItem("15 minutes")
 		if config.LOG_SAVE_INTERVAL!=1800000: self.logInterval.addItem("30 minutes")
-		if config.LOG_SAVE_INTERVAL!=3600000: self.logInterval.addItem("hour")
+		if config.LOG_SAVE_INTERVAL!=3600000: self.logInterval.addItem("1 hour")
 		if config.LOG_SAVE_INTERVAL!=7200000: self.logInterval.addItem("2 hours")
 		if config.LOG_SAVE_INTERVAL!=10800000: self.logInterval.addItem("3 hours")
 		if config.LOG_SAVE_INTERVAL!=14400000: self.logInterval.addItem("4 hours")
+		if config.LOG_SAVE_INTERVAL!=21600000: self.logInterval.addItem("6 hours")
+		if config.LOG_SAVE_INTERVAL!=28800000: self.logInterval.addItem("8 hours")
+		if config.LOG_SAVE_INTERVAL!=86400000: self.logInterval.addItem("24 hours")
 		self.logInterval.currentIndexChanged.connect(self.intervalChange)
 
 		if not config.DO_INTERMITTENT_LOG_SAVES:
@@ -4095,7 +4114,7 @@ class Dialog(QDialog):
 
 		self.logViewLimitLabelSpec = QLabel(" lines")
 		self.logViewLimit = QSpinBox()
-		self.logViewLimit.setRange(1,99999)
+		self.logViewLimit.setRange(1,MAXIMUM_LOG_VIEW_SIZE)
 		self.logViewLimit.setValue(self.MAX_LOG_DISPLAY_SIZE)
 		self.logViewLimit.valueChanged.connect(self.updateLogLimit)
 
@@ -4460,7 +4479,7 @@ class Dialog(QDialog):
 
 		self.darkMode = QCheckBox("Enable dark mode",self)
 		if config.DARK_MODE: self.darkMode.setChecked(True)
-		self.darkMode.stateChanged.connect(self.setDarkMode)
+		self.darkMode.stateChanged.connect(self.settingForceRestart)
 
 		self.forceDefault = QCheckBox("Chat displays",self)
 		if config.FORCE_DEFAULT_STYLE: self.forceDefault.setChecked(True)
@@ -5899,7 +5918,7 @@ class Dialog(QDialog):
 			colored underline</span></b>. <b>Right click</b> on a <b>marked word</b> to get <b>suggestions to replace
 			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
 			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
-			longer words. The default distance is <b>1</b>.
+			longer words. The default distance is <b>2</b>.
 			</small>
 			
 			""")
@@ -7545,19 +7564,12 @@ class Dialog(QDialog):
 		self.presSpaces.stateChanged.connect(self.changedSettingAdvancedRerender)
 		self.presSpaces.setEnabled(False)
 
-		encodings_list = sorted({
-			name.replace('_', '-') for _, name, ispkg in pkgutil.iter_modules(encodings.__path__)
-			if not ispkg
-		})
-
-		# Add some common canonical names that aren't separate modules
-		extra = {"utf-8", "utf-16", "utf-16le", "utf-16be", "ascii", "latin-1", "iso-8859-1"}
-		encodings_list = sorted(set(encodings_list) | extra)
-
 		self.decodingTypeLabel = QLabel("Incoming decoding codec: ")
 		self.decType = QComboBox(self)
 		self.decType.addItem(config.DECODING_TYPE)
-		for e in encodings_list:
+		# Build the contents of the encoding list from the
+		# list of encodings set in the resource module
+		for e in STRING_ENCODING_LIST:
 			if e==config.DECODING_TYPE: continue
 			self.decType.addItem(e)
 		self.decType.currentIndexChanged.connect(self.encodeChanged)
@@ -7573,6 +7585,8 @@ class Dialog(QDialog):
 		self.fallbackTypeLabel = QLabel("Fallback decoding codec: ")
 		self.fallType = QComboBox(self)
 		self.fallType.addItem(config.FALLBACK_DECODING_TYPE)
+		# Build the contents of the encoding list from the
+		# list of encodings set in the resource module
 		for e in encodings_list:
 			if e==config.FALLBACK_DECODING_TYPE: continue
 			self.fallType.addItem(e)
@@ -8161,6 +8175,7 @@ class Dialog(QDialog):
 		config.PLUGIN_CTCP = self.plugCtcp.isChecked()
 		config.PLUGIN_INPUT = self.plugInput.isChecked()
 		config.CASE_INSENSITIVE_LIST_SEARCH = self.ignoreCase.isChecked()
+		config.MARK_END_OF_LOADED_LOG = self.markLog.isChecked()
 		
 		if config.DECODING_TYPE!=self.DECODING_TYPE:
 			changed_main_codec = True

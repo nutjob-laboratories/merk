@@ -5584,9 +5584,13 @@ class Merk(QMainWindow):
 		if config.DO_INTERMITTENT_LOG_SAVES:
 			if config.LOG_SAVE_INTERVAL==900000: interval = "15 minutes"
 			if config.LOG_SAVE_INTERVAL==1800000: interval = "30 minutes"
-			if config.LOG_SAVE_INTERVAL==3600000: interval = "hour"
+			if config.LOG_SAVE_INTERVAL==3600000: interval = "1 hour"
 			if config.LOG_SAVE_INTERVAL==7200000: interval = "2 hours"
 			if config.LOG_SAVE_INTERVAL==10800000: interval = "3 hours"
+			if config.LOG_SAVE_INTERVAL==14400000: interval = "4 hours"
+			if config.LOG_SAVE_INTERVAL==21600000: interval = "6 hours"
+			if config.LOG_SAVE_INTERVAL==28800000: interval = "8 hours"
+			if config.LOG_SAVE_INTERVAL==86400000: interval = "24 hours"
 			entry = QAction(QIcon(self.checked_icon),f"Save logs every {interval}", self)
 		else:
 			entry = QAction(QIcon(self.unchecked_icon),f"Save logs every {interval}", self)

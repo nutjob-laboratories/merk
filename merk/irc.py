@@ -200,6 +200,7 @@ class IRC_Connection(irc.IRCClient):
 			]
 		self.encoding = config.DECODING_TYPE
 		self.fallback = config.FALLBACK_DECODING_TYPE
+		self.last_list_request = 0
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -470,11 +471,23 @@ class IRC_Connection(irc.IRCClient):
 
 		# Automatically refresh channel lists
 		if config.AUTOMATICALLY_REFRESH_CHANNEL_LIST:
-			if self.uptime >= (config.REFRESH_CHANNEL_LIST*60):
-				now = datetime.now()
-				last_list_time = datetime.fromtimestamp(self.last_list_timestamp)
-				if now - last_list_time >= timedelta(minutes=config.REFRESH_CHANNEL_LIST):
+			if config.REQUEST_CHANNEL_LIST_ON_CONNECTION:
+				if (
+					(
+						not self.did_first_delayed_channel_list_retrieval
+						and not self.did_second_delayed_channel_list_retrieval
+					)
+					and len(self.server_channel_list) >= 1
+				) or len(self.server_channel_list) >= 1:
+					interval_seconds = config.REFRESH_CHANNEL_LIST * 60
+
+					if time.time() - self.last_list_request >= interval_seconds:
+						self.sendLine("LIST")
+						self.last_list_request = time.time()
+			else:
+				if self.uptime % (config.REFRESH_CHANNEL_LIST*60) == 0:
 					self.sendLine("LIST")
+					self.last_list_request = time.time()
 
 		# Request the channel list on connection
 		if config.REQUEST_CHANNEL_LIST_ON_CONNECTION:
@@ -482,11 +495,13 @@ class IRC_Connection(irc.IRCClient):
 				if len(self.server_channel_list)==0 and not self.did_first_delayed_channel_list_retrieval:
 					self.did_first_delayed_channel_list_retrieval = True
 					self.sendLine(f"LIST")
+					self.last_list_request = time.time()
 
 			if self.uptime>=DELAYED_CHANNELLIST_PAUSE:
 				if len(self.server_channel_list)==0 and not self.did_second_delayed_channel_list_retrieval:
 					self.did_second_delayed_channel_list_retrieval = True
 					self.sendLine(f"LIST")
+					self.last_list_request = time.time()
 
 		# Send WHOIS requests for hostmask retrieval or bot identification
 		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN or config.GET_BOTS_ON_CHANNEL_JOIN:

@@ -210,7 +210,7 @@ LOG_CHANNEL_JOIN = True
 LOG_CHANNEL_PART = True
 LOG_CHANNEL_QUIT = True
 TWISTED_CLIENT_HEARTBEAT = 120
-SPELLCHECKER_DISTANCE = 1
+SPELLCHECKER_DISTANCE = 2
 LOG_CHANNEL_NICKNAME_CHANGE = True
 ENABLE_COMMAND_INPUT_HISTORY = True
 EMOJI_LANGUAGE = 'alias'
@@ -581,7 +581,7 @@ def build_settings():
 		"prevent_illegal_channel_input": PREVENT_ILLEGAL_CHANNELS,
 		"nick_attempts_during_registration": REGISTRATION_NICK_ERROR_LIMIT,
 		"prevent_illegal_nickname_input": PREVENT_ILLEGAL_NICKNAMES,
-		"channel_list_staleness_in_minutes": REFRESH_CHANNEL_LIST,
+		"channel_list_refresh_interval": REFRESH_CHANNEL_LIST,
 		"automatically_refresh_channel_list": AUTOMATICALLY_REFRESH_CHANNEL_LIST,
 		"autocomplete_servers": AUTOCOMPLETE_SERVERS,
 		"highlight_nicknames_in_chat": HIGHLIGHT_NICKS_IN_CHAT,
@@ -773,7 +773,7 @@ def build_settings():
 		"emoji_shortcode_language": EMOJI_LANGUAGE,
 		"enable_command_history": ENABLE_COMMAND_INPUT_HISTORY,
 		"log_channel_nickname_changes": LOG_CHANNEL_NICKNAME_CHANGE,
-		"spellchecker_distance": SPELLCHECKER_DISTANCE,
+		"levenshtein_distance": SPELLCHECKER_DISTANCE,
 		"twisted_irc_client_heartbeat": TWISTED_CLIENT_HEARTBEAT,
 		"log_channel_quits": LOG_CHANNEL_QUIT,
 		"log_channel_joins": LOG_CHANNEL_JOIN,
@@ -1120,8 +1120,8 @@ def patch_settings(settings):
 		settings["prevent_illegal_nickname_input"] = PREVENT_ILLEGAL_NICKNAMES
 	if not "automatically_refresh_channel_list" in settings:
 		settings["automatically_refresh_channel_list"] = AUTOMATICALLY_REFRESH_CHANNEL_LIST
-	if not "channel_list_staleness_in_minutes" in settings:
-		settings["channel_list_staleness_in_minutes"] = REFRESH_CHANNEL_LIST
+	if not "channel_list_refresh_interval" in settings:
+		settings["channel_list_refresh_interval"] = REFRESH_CHANNEL_LIST
 	if not "autocomplete_servers" in settings:
 		settings["autocomplete_servers"] = AUTOCOMPLETE_SERVERS
 	if not "highlight_nicknames_in_chat" in settings:
@@ -1502,8 +1502,8 @@ def patch_settings(settings):
 		settings["enable_command_history"] = ENABLE_COMMAND_INPUT_HISTORY
 	if not "log_channel_nickname_changes" in settings:
 		settings["log_channel_nickname_changes"] = LOG_CHANNEL_NICKNAME_CHANGE
-	if not "spellchecker_distance" in settings:
-		settings["spellchecker_distance"] = SPELLCHECKER_DISTANCE
+	if not "levenshtein_distance" in settings:
+		settings["levenshtein_distance"] = SPELLCHECKER_DISTANCE
 	if not "twisted_irc_client_heartbeat" in settings:
 		settings["twisted_irc_client_heartbeat"] = TWISTED_CLIENT_HEARTBEAT
 	if not "log_channel_quits" in settings:
@@ -2380,7 +2380,7 @@ def load_settings(filename):
 		REGISTRATION_NICK_ERROR_LIMIT = settings["nick_attempts_during_registration"]
 		PREVENT_ILLEGAL_NICKNAMES = settings["prevent_illegal_nickname_input"]
 		AUTOMATICALLY_REFRESH_CHANNEL_LIST = settings["automatically_refresh_channel_list"]
-		REFRESH_CHANNEL_LIST = settings["channel_list_staleness_in_minutes"]
+		REFRESH_CHANNEL_LIST = settings["channel_list_refresh_interval"]
 		AUTOCOMPLETE_SERVERS = settings["autocomplete_servers"]
 		HIGHLIGHT_NICKS_IN_CHAT = settings["highlight_nicknames_in_chat"]
 		MDI_BACKGROUND_IMAGE_STYLE = settings["mdi_background_image_style"]
@@ -2571,7 +2571,7 @@ def load_settings(filename):
 		EMOJI_LANGUAGE = settings["emoji_shortcode_language"]
 		ENABLE_COMMAND_INPUT_HISTORY = settings["enable_command_history"]
 		LOG_CHANNEL_NICKNAME_CHANGE = settings["log_channel_nickname_changes"]
-		SPELLCHECKER_DISTANCE = settings["spellchecker_distance"]
+		SPELLCHECKER_DISTANCE = settings["levenshtein_distance"]
 		TWISTED_CLIENT_HEARTBEAT = settings["twisted_irc_client_heartbeat"]
 		LOG_CHANNEL_QUIT = settings["log_channel_quits"]
 		LOG_CHANNEL_JOIN = settings["log_channel_joins"]
