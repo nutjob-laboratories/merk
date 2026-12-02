@@ -134,7 +134,7 @@ class Window(QMainWindow):
 				self.buildUserColors()
 				self.parent.rerenderUserlistsNetwork(self.client)
 
-	def setNicknameColor(self,nick,hostmask):
+	def setNicknameColor(self,nick,hostmask,color=None):
 		network = self.encodeNetwork()
 
 		if hostmask==None:
@@ -151,7 +151,10 @@ class Window(QMainWindow):
 		if oldcolor==None:
 			background,oldcolor = styles.parseBackgroundAndForegroundColor(self.style["all"])
 
-		newcolor = QColorDialog.getColor(QColor(oldcolor))
+		if color==None:
+			newcolor = QColorDialog.getColor(QColor(oldcolor))
+		else:
+			newcolor = QColor(color)
 
 		if newcolor.isValid():
 			ncolor = newcolor.name()
@@ -2668,7 +2671,7 @@ class Window(QMainWindow):
 				user = user.replace('!','')
 			user_nick = user
 
-			user_nick = self.clean_nick(user_nick)
+			user_nick = clean_nick(user_nick)
 
 			if user_nick in self.hostmasks:
 				user_hostmask = self.hostmasks[user_nick]
@@ -2768,7 +2771,7 @@ class Window(QMainWindow):
 						status_text = CHANNEL_VOICE_TITLE
 					elif user_is_protected:
 						status_text = CHANNEL_PROTECTED_TITLE
-					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text = status_text + " (Bot)"
+					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
 					if status_text!='':
 						entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
@@ -2814,7 +2817,7 @@ class Window(QMainWindow):
 						status_text = CHANNEL_VOICE_TITLE
 					elif user_is_protected:
 						status_text = CHANNEL_PROTECTED_TITLE
-					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text = status_text + " (Bot)"
+					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
 					if status_text!='':
 						entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
@@ -2863,7 +2866,7 @@ class Window(QMainWindow):
 					status_text = CHANNEL_VOICE_TITLE
 				elif user_is_protected:
 					status_text = CHANNEL_PROTECTED_TITLE
-				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text = status_text + " (Bot)"
+				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
 				if status_text!='':
 					entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
@@ -3117,7 +3120,7 @@ class Window(QMainWindow):
 		commands.executeGlobalScript(self.parent,self,script,filename,args)
 
 	def generateStylesheet(self,obj,fore,back):
-		return obj+"{ background-color:"+back+"; color: "+fore +"; }";
+		return f"{obj}{{ background-color: {back}; color: {fore}; }}"
 
 	def pressedStyleButton(self):
 		if config.SIMPLIFIED_DIALOGS:
@@ -3248,15 +3251,6 @@ class Window(QMainWindow):
 
 		self.rerenderUserlist()
 
-	def clean_nick(self,nick):
-		nick = nick.replace('@','')
-		nick = nick.replace('+','')
-		nick = nick.replace('~','')
-		nick = nick.replace('&','')
-		nick = nick.replace('%','')
-		nick = nick.replace('!','')
-		return nick
-
 	def is_ignored(self,nick,hostmask):
 
 		if not config.ENABLE_IGNORE: return False
@@ -3319,35 +3313,35 @@ class Window(QMainWindow):
 			if len(p)==2:
 				nickname = p[0]
 				hostmask = p[1]
-				self.hostmasks[self.clean_nick(nickname)] = hostmask
+				self.hostmasks[clean_nick(nickname)] = hostmask
 				raw_nickname = p[0]
 			else:
 				nickname = u
 				hostmask = None
 				raw_nickname = u
 
-			if self.is_ignored(self.clean_nick(nickname),hostmask): ignored.append(self.clean_nick(nickname))
+			if self.is_ignored(clean_nick(nickname),hostmask): ignored.append(clean_nick(nickname))
 
 			self.user_count = self.user_count + 1
 
 			if '&' in nickname:
-				admins.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.admin = True
+				admins.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.admin = True
 			elif '~' in nickname:
-				owners.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.owner = True
+				owners.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.owner = True
 			elif '@' in nickname:
-				ops.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.operator = True
+				ops.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.operator = True
 			elif '%' in nickname:
-				halfops.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.halfop = True
+				halfops.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.halfop = True
 			elif '+' in nickname:
-				voiced.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.voiced = True
+				voiced.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.voiced = True
 			elif '!' in nickname:
-				protected.append(self.clean_nick(nickname))
-				if self.clean_nick(nickname)==self.client.nickname: self.protected = True
+				protected.append(clean_nick(nickname))
+				if clean_nick(nickname)==self.client.nickname: self.protected = True
 			else:
 				normal.append(nickname)
 
@@ -4211,12 +4205,7 @@ class Window(QMainWindow):
 		if not config.DOUBLECLICK_TO_OPEN_PRIVATE_CHAT: return
 		item.setSelected(False)
 		user = item.text()
-		user = user.replace('@','')
-		user = user.replace('+','')
-		user = user.replace('~','')
-		user = user.replace('&','')
-		user = user.replace('%','')
-		user = user.replace('!','')
+		user = clean_nick(user)
 
 		if user!=self.client.nickname:
 			self.parent.openPrivate(self.client,user)
@@ -5565,10 +5554,10 @@ class ChatViewer(QTextBrowser):
 		pos_in_block = cursor.positionInBlock()
 		
 		for match in self.nick_pattern.finditer(text):
-			clean_nick = self._clean_nick(match.group())
-			clean_end = match.start() + len(clean_nick)
+			cleaner_nick = self._clean_nick(match.group())
+			clean_end = match.start() + len(cleaner_nick)
 			if match.start() <= pos_in_block <= clean_end:
-				nick = clean_nick
+				nick = cleaner_nick
 
 				if self.parent.window_type==CHANNEL_WINDOW:
 					for n in self.parent.nicks:

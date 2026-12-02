@@ -502,7 +502,7 @@ class Window():
 		if self.wtype==CHANNEL_WINDOW:
 			output = []
 			for u in self._window.users:
-				output.append(self._window.clean_nick(u))
+				output.append(clean_nick(u))
 			return output
 		return []
 

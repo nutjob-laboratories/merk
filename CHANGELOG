@@ -14,6 +14,8 @@ What's new:
 - **Tabs now have a "title" in the connection dialog**. This will only be visible if "simplified dialogs" is turned off (the default).
 - **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
 - **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
+- **New command: `/color`**. This can be used to set the highlight color for nicknames in chat and channel userlists. This is network specific, stored in the configuration file. It works exactly the same as setting a nickname color in the channel right click menu, only now it can be done from a command or a script.
+- **New command: `/uncolor`**. This removes the highlight color for a nickname in chat and channel userlists.
 - **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
 - **The default `Levenshtein distance` has been set to `2`**. This should speed up the spellchecker on slower machines without sacrificing too much accuracy.
 - **Major code cleanup**. The code has been cleaned up considerably.
@@ -113,6 +115,12 @@ What's new:
   set to improper values. Many settings are now prevented from being set to
   zero, and the maximum chat length (that triggers flood protection/message
   cutoff) now has a minimum of 50 characters.
+* Rewrote the "color swap" algorithm for color highlighting; now ANY valid
+  color can be used, not just HTML hex colors. 
+* The "/highlight" command can now accept any color (in any format) that Qt can
+  display; so, hex colors in multiple formats, or even Qt color descriptors.
+* New commands: "/color" and "/uncolor". The two commands can be used to set the
+  highlight color for nicknames in chat and channel userlists.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |
@@ -123,6 +131,8 @@ What's new:
   how the event works now.
 * The "arguments" argument to the "mode()" and "unmode()" events are now lists,
   rather than tuples.
+* The plugin event "me()" now more accurately represents how very long messages
+  are broken up and sent.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.100                                 |

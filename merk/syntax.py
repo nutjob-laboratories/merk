@@ -312,6 +312,8 @@ class MerkScriptHighlighter (QSyntaxHighlighter):
 			cmdsymbol+"voice",
 			cmdsymbol+"devoice",
 			cmdsymbol+"ping",
+			cmdsymbol+"color",
+			cmdsymbol+"uncolor",
 		]
 
 		script_only = [
@@ -368,6 +370,10 @@ class MerkScriptHighlighter (QSyntaxHighlighter):
 			"\\(ne\\)",
 			"\\(nin\\)",
 		]
+
+		if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
+			merk.remove(cmdsymbol+"color")
+			merk.remove(cmdsymbol+"uncolor")
 
 		if not config.HIGHLIGHT_WORDS_IN_CHAT:
 			merk.remove(cmdsymbol+"highlight")

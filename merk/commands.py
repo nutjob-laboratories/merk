@@ -353,6 +353,8 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 			config.ISSUE_COMMAND_SYMBOL+"voice": config.ISSUE_COMMAND_SYMBOL+"voice ",
 			config.ISSUE_COMMAND_SYMBOL+"devoice": config.ISSUE_COMMAND_SYMBOL+"devoice ",
 			config.ISSUE_COMMAND_SYMBOL+"ping": config.ISSUE_COMMAND_SYMBOL+"ping ",
+			config.ISSUE_COMMAND_SYMBOL+"color": config.ISSUE_COMMAND_SYMBOL+"color ",
+			config.ISSUE_COMMAND_SYMBOL+"uncolor": config.ISSUE_COMMAND_SYMBOL+"uncolor ",
 		}
 
 	# Remove the style command if the style editor is turned off 
@@ -543,6 +545,8 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"voice [CHANNEL] NICKNAME [NICKNAME...]</b>", f"Sets voiced status on NICKNAME(s)" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"devoice [CHANNEL] NICKNAME [NICKNAME...]</b>", f"Removes voiced status from NICKNAME(s)" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"ping NICKNAME</b>", f"Sends a CTCP PING to NICKNAME" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"color NICKNAME [COLOR]</b>", f"Colors a nickname in chat and userlists" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"uncolor NICKNAME</b>", f"Removes a color from a nickname in chat and userlists" ],
 	]
 
 	if config.ENABLE_SCRIPTING_ENGINE:
@@ -562,6 +566,9 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 
 	COPY = []
 	for e in COMMAND_HELP_INFORMATION:
+		if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
+			if e[0]=="<b>"+config.ISSUE_COMMAND_SYMBOL+"color NICKNAME [COLOR]</b>": continue
+			if e[0]=="<b>"+config.ISSUE_COMMAND_SYMBOL+"uncolor NICKNAME</b>": continue
 		if not config.HIGHLIGHT_WORDS_IN_CHAT:
 			if e[0]=="<b>"+config.ISSUE_COMMAND_SYMBOL+"highlight WORD [COLOR]</b>": continue
 			if e[0]=="<b>"+config.ISSUE_COMMAND_SYMBOL+"unhighlight WORD</b>": continue
@@ -1878,6 +1885,157 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						user_input = f"{config.ISSUE_COMMAND_SYMBOL}script {a.script}"
 						tokens = user_input.split()
 
+	# |----------|
+	# | /uncolor |
+	# |----------|
+	if len(tokens)>=1:
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
+			if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Nickname colors have been disabled in settings")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Nickname colors have been disabled in settings")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor' and len(tokens)==2:
+			tokens.pop(0)
+			target = tokens.pop(0)
+
+			user_hostmask = None
+			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
+			if user_hostmask == None:
+				if window.client in gui.hostmasks:
+					for e in gui.hostmasks[window.client]:
+						if e[0]==target: user_hostmask = e[1]
+			window.clearNicknameColor(target,user_hostmask)
+
+			if config.AUTOMATICALLY_RERENDER_CHAT:
+				wins = window.parent.getAllConnectedChatWindows(window.client)
+				for w in wins:
+					c = w.widget()
+					if c.rerendered_chat!=False:
+						c.rerendered_chat = False
+						c.force_chat_log_rerender = c.uptime + random.randint(MIN_RERENDER_TIME_COLORCHANGE,MAX_RERENDER_TIME_COLORCHANGE)
+
+			if not is_script:
+				t = Message(SYSTEM_MESSAGE,'',f"\"{target}\"'s color has been removed")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
+			if is_script:
+				add_halt(script_id)
+				if config.DISPLAY_SCRIPT_ERRORS:
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"uncolor NICKNAME")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"uncolor NICKNAME")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
+
+	# |--------|
+	# | /color |
+	# |--------|
+	if len(tokens)>=1:
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color':
+			if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Nickname colors have been disabled in settings")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Nickname colors have been disabled in settings")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==2:
+			tokens.pop(0)
+			target = tokens.pop(0)
+
+			user_hostmask = None
+			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
+			if user_hostmask == None:
+				if window.client in gui.hostmasks:
+					for e in gui.hostmasks[window.client]:
+						if e[0]==target: user_hostmask = e[1]
+
+			color = window.getNicknameColor(target,user_hostmask)
+			if color!=None:
+				newcolor = QColorDialog.getColor(QColor(color))
+			else:
+				newcolor = QColorDialog.getColor(QColor(window.getForegroundColor()))
+
+			if newcolor.isValid():
+				window.setNicknameColor(target,user_hostmask,newcolor)
+
+				if config.AUTOMATICALLY_RERENDER_CHAT:
+					wins = window.parent.getAllConnectedChatWindows(window.client)
+					for w in wins:
+						c = w.widget()
+						if c.rerendered_chat!=False:
+							c.rerendered_chat = False
+							c.force_chat_log_rerender = c.uptime + random.randint(MIN_RERENDER_TIME_COLORCHANGE,MAX_RERENDER_TIME_COLORCHANGE)
+
+				if not is_script:
+					t = Message(SYSTEM_MESSAGE,'',f"\"{target}\" is now colored with \"{newcolor.name()}\"")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==3:
+			tokens.pop(0)
+			target = tokens.pop(0)
+			color = tokens.pop(0)
+
+			if not QColor(color).isValid():
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+f"color: \"{color}\" is not a valid color")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',f"\"{color}\" is not a valid color")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+
+			user_hostmask = None
+			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
+			if user_hostmask == None:
+				if window.client in gui.hostmasks:
+					for e in gui.hostmasks[window.client]:
+						if e[0]==target: user_hostmask = e[1]
+			window.setNicknameColor(target,user_hostmask,color)
+
+			if config.AUTOMATICALLY_RERENDER_CHAT:
+				wins = window.parent.getAllConnectedChatWindows(window.client)
+				for w in wins:
+					c = w.widget()
+					if c.rerendered_chat!=False:
+						c.rerendered_chat = False
+						c.force_chat_log_rerender = c.uptime + random.randint(MIN_RERENDER_TIME_COLORCHANGE,MAX_RERENDER_TIME_COLORCHANGE)
+
+			if not is_script:
+				t = Message(SYSTEM_MESSAGE,'',f"\"{target}\" is now colored with color \"{color}\"")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color':
+			if is_script:
+				add_halt(script_id)
+				if config.DISPLAY_SCRIPT_ERRORS:
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"color NICKNAME [COLOR]")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"color NICKNAME [COLOR]")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			return True
+
 	# |-------|
 	# | /ping |
 	# |-------|
@@ -2389,17 +2547,6 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			hword = tokens.pop(0)
 			color = tokens.pop(0)
 
-			if not is_hex_color(color):
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+f"highlight: \"{color}\" is not a valid color")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
-				t = Message(ERROR_MESSAGE,'',f"\"{color}\" is not a valid color")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				return True
-
 			if not QColor(color).isValid():
 				if is_script:
 					add_halt(script_id)
@@ -2426,7 +2573,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						c.force_chat_log_rerender = c.uptime + random.randint(MIN_RERENDER_TIME_COLORCHANGE,MAX_RERENDER_TIME_COLORCHANGE)
 
 			if not is_script:
-				t = Message(SYSTEM_MESSAGE,'',f"\"{hword}\" is now highlighted with \"{color}\"")
+				t = Message(SYSTEM_MESSAGE,'',f"\"{hword}\" is now highlighted with color \"{color}\"")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 

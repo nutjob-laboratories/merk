@@ -795,7 +795,7 @@ class Merk(QMainWindow):
 				if c.window_type==CHANNEL_WINDOW:
 					if config.WINDOWBAR_TOPIC_IN_TOOLTIP:
 						if c.channel_topic!='':
-							button.setToolTip('<div style="white-space:normal;">'+html.escape(strip_color(c.channel_topic))+"</div>")
+							button.setToolTip(f'<div style="white-space:normal;">{html.escape(strip_color(c.channel_topic))}</div>')
 						else:
 							button.setToolTip(serv_name)
 					else:
@@ -935,16 +935,16 @@ class Merk(QMainWindow):
 				if c.window_type==CHANNEL_WINDOW:
 					if config.WINDOWBAR_TOPIC_IN_TOOLTIP:
 						if c.channel_topic!='':
-							button.setToolTip('<div style="white-space:normal;">'+html.escape(strip_color(c.channel_topic))+"</div>")
+							button.setToolTip(f'<div style="white-space:normal;">{html.escape(strip_color(c.channel_topic))}</div>')
 						else:
-							button.setToolTip(c.name + "\n" + serv_name)
+							button.setToolTip(f"{c.name}\n{serv_name}")
 					else:
-						button.setToolTip(c.name + "\n" + serv_name)
+						button.setToolTip(f"{c.name}\n{serv_name}")
 				if c.window_type==PRIVATE_WINDOW:
 					button.setToolTip(serv_name)
-					button.setToolTip(c.name + "\n" + serv_name)
+					button.setToolTip(f"{c.name}\n{serv_name}")
 				if c.window_type==EDITOR_WINDOW:
-					button.setToolTip(c.name + "\n" + serv_name)
+					button.setToolTip(f"{c.name}\n{serv_name}")
 				if c.window_type==SERVER_WINDOW:
 					button.setToolTip(serv_name)
 				if c.window_type==EDITOR_WINDOW:
@@ -3177,9 +3177,10 @@ class Merk(QMainWindow):
 		w = self.MDI.activeSubWindow()
 		for window in self.MDI.subWindowList():
 			c = window.widget()
-			if c.client==client:
-				if hasattr(c,"userlist"):
-					c.rerenderUserlist()
+			if hasattr(c,"client"):
+				if c.client==client:
+					if hasattr(c,"userlist"):
+						c.rerenderUserlist()
 		if is_deleted(w)==False:
 			self.MDI.setActiveSubWindow(w)
 

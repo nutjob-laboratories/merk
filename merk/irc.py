@@ -928,6 +928,11 @@ class IRC_Connection(irc.IRCClient):
 									c = w.widget()
 									t = Message(SELF_MESSAGE,self.nickname,chunk)
 									c.writeText(t)
+				window = self.gui.getWindow(user,self)
+				if window:
+					plugins.call(self.gui,"me",target=user,message=chunk,window=window,client=self)
+				else:
+					plugins.call(self.gui,"me",target=user,message=chunk,window=None,client=self)
 				super().msg(user, chunk, length)
 			else:
 				# If flood protection is turned on, add the message
@@ -954,14 +959,12 @@ class IRC_Connection(irc.IRCClient):
 										c = w.widget()
 										t = Message(SELF_MESSAGE,self.nickname,chunk)
 										c.writeText(t)
+					window = self.gui.getWindow(user,self)
+					if window:
+						plugins.call(self.gui,"me",target=user,message=chunk,window=window,client=self)
+					else:
+						plugins.call(self.gui,"me",target=user,message=chunk,window=None,client=self)
 					super().msg(user, chunk, length)
-
-		window = self.gui.getWindow(user,self)
-		if window:
-			plugins.call(self.gui,"me",target=user,message=message,window=window,client=self)
-		else:
-			plugins.call(self.gui,"me",target=user,message=message,window=None,client=self)
-
 
 	def notice(self, user, message, length=None):
 
@@ -1315,12 +1318,7 @@ class IRC_Connection(irc.IRCClient):
 			for u in nicklist:
 				p = u.split('!')
 				if len(p)!=2:
-					u = u.replace('@','')
-					u = u.replace('+','')
-					u = u.replace('~','')
-					u = u.replace('&','')
-					u = u.replace('%','')
-					u = u.replace('!','')
+					u = clean_nick(u)
 					if not self.gui.doesChannelHaveHostmask(self,channel,u):
 						if u!=self.nickname:
 							self.do_whois.append(u)
@@ -1330,21 +1328,11 @@ class IRC_Connection(irc.IRCClient):
 				p = u.split('!')
 				if len(p)==2:
 					nick = p[0]
-					nick = nick.replace('@','')
-					nick = nick.replace('+','')
-					nick = nick.replace('~','')
-					nick = nick.replace('&','')
-					nick = nick.replace('%','')
-					nick = nick.replace('!','')
+					nick = clean_nick(nick)
 					if nick!=self.nickname:
 						self.do_whois.append(nick)
 				else:
-					u = u.replace('@','')
-					u = u.replace('+','')
-					u = u.replace('~','')
-					u = u.replace('&','')
-					u = u.replace('%','')
-					u = u.replace('!','')
+					u = clean_nick(u)
 					if u!=self.nickname:
 						self.do_whois.append(u)
 
@@ -1389,12 +1377,7 @@ class IRC_Connection(irc.IRCClient):
 					nick = n
 
 				# Strip status symbols
-				nick = nick.replace('@','')
-				nick = nick.replace('+','')
-				nick = nick.replace('~','')
-				nick = nick.replace('&','')
-				nick = nick.replace('%','')
-				nick = nick.replace('!','')
+				nick = clean_nick(nick)
 
 				# If the nickname is "us" or blank,
 				# don't add it to the list

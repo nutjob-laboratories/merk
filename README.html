@@ -1,4 +1,4 @@
-<h1>MERK 0.500.140</h1>
+<h1>MERK 0.500.145</h1>
 
 <p>
 <a href="https://github.com/nutjob-laboratories/merk">Official source code repository</a><br>
@@ -14,7 +14,7 @@
 <li><a href="#merkdown">MERK "Markdown"</a></li>
 </ul>
 <h1 id="summary">Summary</h1>
-<p><strong>MERK</strong> is a graphical <a href="https://www.gnu.org/licenses/gpl-3.0.en.html">open source</a> <a href="https://en.wikipedia.org/wiki/Internet_Relay_Chat">Internet relay chat</a> client. The current development version is <strong>0.500.140</strong>. It uses a <a href="https://en.wikipedia.org/wiki/Multiple-document_interface">multiple-document interface</a>, much like the popular Windows IRC client <a href="https://www.mirc.com/">mIRC</a>. <strong>MERK</strong> is written in Python 3, using the <a href="https://pypi.org/project/PyQt5/">PyQt5</a> and <a href="https://twistedmatrix.com/trac/">Twisted</a> libraries, and runs on both Windows and Linux. <strong>MERK</strong> is updated frequently with new features and bugfixes.</p>
+<p><strong>MERK</strong> is a graphical <a href="https://www.gnu.org/licenses/gpl-3.0.en.html">open source</a> <a href="https://en.wikipedia.org/wiki/Internet_Relay_Chat">Internet relay chat</a> client. The current development version is <strong>0.500.145</strong>. It uses a <a href="https://en.wikipedia.org/wiki/Multiple-document_interface">multiple-document interface</a>, much like the popular Windows IRC client <a href="https://www.mirc.com/">mIRC</a>. <strong>MERK</strong> is written in Python 3, using the <a href="https://pypi.org/project/PyQt5/">PyQt5</a> and <a href="https://twistedmatrix.com/trac/">Twisted</a> libraries, and runs on both Windows and Linux. <strong>MERK</strong> is updated frequently with new features and bugfixes.</p>
 <p><strong>MERK</strong> is still in development, but it works, and can be used for most IRC activities.</p>
 <p>Join me on the official <strong>MERK</strong> IRC channel, <strong>#merk</strong> on TheMansion network! Connect to TheMansion in the client as one of the built-in server suggestions, or at <strong>irc.inthemansion.com</strong>, port <strong>6697</strong> (via SSL). Honestly, I work a lot, so I'm almost always idle, but I pop in and chat a few times a day!</p>
 <p>If you'd like to help with <strong>MERK</strong>'s development, but don't write code, <a href="buymeacoffee.com/danhetrick">feel free to donate to <strong>MERK</strong></a>! Anyone who donates $50 or more will get their name immortalized on the "patrons" tab in the "About" dialog.</p>
@@ -140,6 +140,10 @@ Appearance:
 <td>Closes a subwindow. <code>SERVER</code> is optional if <code>WINDOW</code> belongs to the same context. Pass <code>&</code> as <code>WINDOW</code> to hide the server window</td>
 </tr>
 <tr>
+<td><code>/color NICKNAME [COLOR]</code></td>
+<td>Highlights <code>NICKNAME</code> with <code>COLOR</code> in chat and in channel userlists. <code>COLOR</code> can be a HTML hex color code or Qt color descriptor (such as an SVG color keyword name). If <code>COLOR</code> is omitted, a dialog will ask the user for a color</td>
+</tr>
+<tr>
 <td><code>/config [SETTING] [VALUE...]</code></td>
 <td>Changes a setting, or searches and displays one or all settings in the configuration file. <strong>*Caution*</strong>: use at your own risk!</td>
 </tr>
@@ -249,7 +253,7 @@ Appearance:
 </tr>
 <tr>
 <td><code>/highlight WORD [COLOR]</code></td>
-<td>Highlights <code>WORD</code> with <code>COLOR</code> in chat. <code>COLOR</code> must be a valid 6 digit web color. Call without any arguments to see a list of highlighted words. Call without a <code>COLOR</code> argument to select a color with the GUI</td>
+<td>Highlights <code>WORD</code> with <code>COLOR</code> in chat. <code>COLOR</code> can be a valid 6 digit web color, or a valid Qt color descriptor. Call without any arguments to see a list of highlighted words. Call without a <code>COLOR</code> argument to select a color with the GUI</td>
 </tr>
 <tr>
 <td><code>hostmask ALIAS NICKNAME</code></td>
@@ -510,6 +514,10 @@ Appearance:
 <tr>
 <td><code>/unbind SEQUENCE</code></td>
 <td>Removes a bind for <code>SEQUENCE</code>. To remove all binds, use <code>&</code> as the argument</td>
+</tr>
+<tr>
+<td><code>/uncolor NICKNAME</code></td>
+<td>Removes the color highlight for <code>NICKNAME</code> in chat and userlists</td>
 </tr>
 <tr>
 <td><code>/unhighlight WORD</code></td>

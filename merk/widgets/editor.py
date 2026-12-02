@@ -479,8 +479,7 @@ class Window(QMainWindow):
 			self.editMenu.addAction(mefind)
 
 	def generateStylesheet(self,obj,fore,back):
-
-		return obj+"{ background-color:"+back+"; color: "+fore +"; }";
+		return f"{obj}{{ background-color: {back}; color: {fore}; }}"
 
 	def refreshHighlighter(self):
 		reset = False

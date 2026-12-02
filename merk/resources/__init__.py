@@ -289,6 +289,8 @@ LOG_AND_STYLE_FILENAME_DELIMITER	= "-"
 PRIVATE_MESSAGE_INDICATOR			= "&rarr;"
 BLANK_OR_SERVER_WINDOW_SYMBOL		= '&'
 
+HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
+
 # |---------------------------|
 # | Message display templates |
 # |---------------------------|
@@ -823,6 +825,23 @@ LOG_VIEWER_NICK_COLOR				= "02"		# Blue
 LOG_VIEWER_SYSTEM_COLOR				= "04"		# Red
 HTML_BLACK_COLOR					= "#000000"
 HTML_WHITE_COLOR					= "#FFFFFF"
+
+QT5_COLOR_NAMES = [str(COLOR_NAME) for COLOR_NAME in QColor.colorNames()]
+QT5_COLOR_NAMES.append("transparent")
+
+ALL_AVAILABLE_COLOR_NAMES = "|".join(
+	re.escape(COLOR_NAME)
+	for COLOR_NAME in sorted(set(QT5_COLOR_NAMES), key=len, reverse=True)
+)
+
+COLOR_REPLACE_REGEX = re.compile(
+	rf"(?<![A-Za-z0-9_])"
+	rf"(?:\#(?:[0-9a-fA-F]{{12}}|[0-9a-fA-F]{{9}}|"
+	rf"[0-9a-fA-F]{{8}}|[0-9a-fA-F]{{6}}|[0-9a-fA-F]{{3}})"
+	rf"|(?:{ALL_AVAILABLE_COLOR_NAMES}))"
+	rf"(?![A-Za-z0-9_])",
+	re.IGNORECASE,
+)
 
 # Channel status names
 
@@ -2155,8 +2174,23 @@ def ignoreItemHtml(text):
 # | All other functions |
 # |---------------------|
 
+def is_hostmask(value: str) -> bool:
+    return bool(HOSTMASK_DETECTION_REGEX.fullmatch(value))
+
+def clean_nick(nick):
+	nick = nick.replace('@','')
+	nick = nick.replace('+','')
+	nick = nick.replace('~','')
+	nick = nick.replace('&','')
+	nick = nick.replace('%','')
+	nick = nick.replace('!','')
+	return nick
+
 def replace_first_style_color(style, new_color):
-	return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)
+	return COLOR_REPLACE_REGEX.sub(lambda _: new_color, style, count=1)
+
+# def replace_first_style_color(style, new_color):
+# 	return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)
 
 def get_network_link(network):
 	for ent in LIST_OF_NETWORK_LINKS:
@@ -2205,9 +2239,6 @@ def get_key_ignore_case(d, key):
 		if k.lower() == key.lower():
 			return k
 	return None
-
-def is_hex_color(value):
-	return bool(re.fullmatch(r'#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?', value))
 
 def is_hostid(s):
 	pattern = r'^[a-zA-Z0-9.-]+:\d+$'

@@ -158,7 +158,7 @@ class Window(QMainWindow):
 		self.rerenderChatLog()
 
 	def generateStylesheet(self,obj,fore,back):
-		return obj+"{ background-color:"+back+"; color: "+fore +"; }";
+		return f"{obj}{{ background-color: {back}; color: {fore}; }}"
 
 	def rerenderChatLog(self):
 
