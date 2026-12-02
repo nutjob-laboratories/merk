@@ -156,6 +156,7 @@ class Merk(QMainWindow):
 		self.multiple_servers = False
 		self.recently_kicked = []
 		self.initial_connections = 0
+		self.settings_dialog_open = False
 
 		self.resize_timer = QTimer(self)
 		self.resize_timer.timeout.connect(self.on_resize_complete)
@@ -6683,6 +6684,9 @@ class Merk(QMainWindow):
 		return do_disconnect
 
 	def openSettings(self):
+		if self.settings_dialog_open:
+			self.settingsMenu.close()
+			return
 		self.settingsDialog = SettingsDialog(self.app,self)
 		self.settingsDialog.show()
 

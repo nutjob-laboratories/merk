@@ -420,14 +420,21 @@ class Dialog(QDialog):
 			self.CONNECT_VIA_SSL = False
 
 	def clickExe(self,state):
+
+		host = self.host.text()
+		port = self.port.text()
+		hostid = f"{host}:{port}"
+
 		if state == Qt.Checked:
 			self.EXECUTE = True
 			if hasattr(self,"commands_tab"):
 				self.commands_tab.setEnabled(True)
+				self.commandHost.setText(self.exeTemplate.replace(CONNECT_SCRIPT_SERVER_TEMPLATE_TAG,hostid))
 		else:
 			self.EXECUTE = False
 			if hasattr(self,"commands_tab"):
 				self.commands_tab.setEnabled(False)
+				self.commandHost.setText(CONNECT_SCRIPT_OFF_DESCRIPTION)
 
 	def clickSave(self,state):
 		if state == Qt.Checked:
@@ -581,7 +588,10 @@ class Dialog(QDialog):
 		if not self.not_simplified:
 			self.exeTemplate = CONNECT_SCRIPT_SHORT_DESCRIPTION
 		else:
-			self.exeTemplate = CONNECT_SCRIPT_LONG_DESCRIPTION
+			if config.ENABLE_WAIT_COMMAND:
+				self.exeTemplate = CONNECT_SCRIPT_LONG_DESCRIPTION
+			else:
+				self.exeTemplate = CONNECT_SCRIPT_NOWAIT_DESCRIPTION
 
 		if self.initial:
 			self.setWindowTitle(f"{APPLICATION_NAME} {APPLICATION_VERSION}")
@@ -657,21 +667,22 @@ class Dialog(QDialog):
 		passl = QLabel("<b>Password</b>")
 		serverLayout.addRow(passl, self.password)
 
-		self.sasl = QCheckBox("Login with SASL",self)
+		self.sasl = HTMLCheckBox(self)
+		self.sasl.setHtml("Login with <b>SASL</b>")
 		self.sasl.stateChanged.connect(self.clickSASL)
 		self.sasl.setFont(less_smaller_font)
 
 		self.edit = QPushButton("Edit")
 		self.edit.clicked.connect(self.editSasl)
 		self.edit.setToolTip("Edit the SASL account for this server")
-		self.edit.setFixedHeight(self.sasl.sizeHint().height())
-		self.edit.setFont(less_smaller_font)
+		self.edit.setFixedHeight(self.sasl.sizeHint().height()+4)
+		self.edit.setFont(smaller_font)
 
 		self.clear = QPushButton("Clear")
 		self.clear.clicked.connect(self.clearSASL)
 		self.clear.setToolTip("Clear SASL account for this server")
-		self.clear.setFixedHeight(self.sasl.sizeHint().height())
-		self.clear.setFont(less_smaller_font)
+		self.clear.setFixedHeight(self.sasl.sizeHint().height()+4)
+		self.clear.setFont(smaller_font)
 
 		sasl_row = QWidget()
 		sLayout = QHBoxLayout()
@@ -683,14 +694,16 @@ class Dialog(QDialog):
 		sLayout.addWidget(self.clear)
 		sasl_row.setLayout(sLayout)
 
-		self.ssl = QCheckBox("Connect via SSL/TLS",self)
+		self.ssl = HTMLCheckBox(self)
+		self.ssl.setHtml("Connect via <b>SSL/TLS</b>")
 		self.ssl.stateChanged.connect(self.clickSSL)
 		self.ssl.setFont(less_smaller_font)
 
 		if not SSL_AVAILABLE: self.ssl.hide()
 
 		if config.ENABLE_SCRIPTING_ENGINE:
-			self.exe = QCheckBox("Execute connection script",self)
+			self.exe = HTMLCheckBox(self)
+			self.exe.setHtml("Execute connection script")
 			self.exe.stateChanged.connect(self.clickExe)
 			self.exe.toggle()
 			self.exe.setFont(less_smaller_font)
@@ -699,7 +712,8 @@ class Dialog(QDialog):
 
 		if user.LAST_SSL: self.ssl.toggle()
 
-		self.reconnect = QCheckBox("Reconnect",self)
+		self.reconnect = HTMLCheckBox(self)
+		self.reconnect.setHtml("Reconnect")
 		self.reconnect.stateChanged.connect(self.clickReconnect)
 		self.reconnect.setFont(less_smaller_font)
 
@@ -709,14 +723,21 @@ class Dialog(QDialog):
 		self.serverDescription.setWordWrap(True)
 		self.serverDescription.setAlignment(Qt.AlignJustify)
 
-		optionLayout = QFormLayout()
-
+		sslreconLayout = QHBoxLayout()
 		if not SSL_AVAILABLE:
-			optionLayout.addRow(self.reconnect,QLabel(''))
+			sslreconLayout.addWidget(self.reconnect)
+			sslreconLayout.addStretch()
 		else:
-			optionLayout.addRow(self.ssl,self.reconnect)
+			sslreconLayout.addWidget(self.ssl)
+			sslreconLayout.addStretch()
+			sslreconLayout.addWidget(self.reconnect)
 
-		optionLayout.addRow(sasl_row)
+		optionLayout = QVBoxLayout()
+		optionLayout.setSpacing(2)
+		optionLayout.addLayout(sslreconLayout)
+		optionLayout.addWidget(sasl_row)
+		if config.ENABLE_SCRIPTING_ENGINE:
+			optionLayout.addWidget(self.exe)
 
 		hostid = f"{user.LAST_HOST}:{user.LAST_PORT}"
 		if hostid in user.SASL and config.ALWAYS_USE_SASL_LOGINS:
@@ -729,10 +750,6 @@ class Dialog(QDialog):
 		if self.SASL_Username==None and self.SASL_Password==None:
 			self.clear.setEnabled(False)
 			self.edit.setEnabled(False)
-
-		if config.ENABLE_SCRIPTING_ENGINE:
-			optionLayout.addRow(self.exe,QLabel(''))
-		optionLayout.setVerticalSpacing(0)
 
 		serverInfoLayout = QVBoxLayout()
 		if self.not_simplified:

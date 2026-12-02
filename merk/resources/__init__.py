@@ -553,6 +553,22 @@ CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
 		</small>
 		"""
 
+CONNECT_SCRIPT_NOWAIT_DESCRIPTION	= f"""
+		<center><b>Connection Script</b></center><small><br></small>
+		<small>
+		Execute these commands upon connection to <b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b>.
+		Each command will be executed, one after the other, immediately after connection
+		completes.
+		</small>
+		"""
+
+CONNECT_SCRIPT_OFF_DESCRIPTION	= f"""
+		<center><b>Connection Script</b></center><small><br></small>
+		<small>
+		<center>Connection script has been disabled.</center>
+		</small>
+		"""
+
 CONNECT_USER_DESCRIPTION			= """
 		<center><b>User Information</b></center><small><br></small>
 		<small>
@@ -964,6 +980,131 @@ class MathEvaluator(ast.NodeVisitor):
 # |------------|
 # | Qt Widgets |
 # |------------|
+
+class NoScrollListWidget(QListWidget):
+	def __init__(self, parent=None):
+		super().__init__(parent)
+		self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+	def scrollTo(self, index, hint=QListWidget.EnsureVisible):
+		pass
+
+	def wheelEvent(self, event):
+		event.accept()
+
+	def scrollContentsBy(self, dx, dy):
+		pass
+
+class HTMLCheckBox(QCheckBox):
+	def __init__(self, html="", parent=None):
+		super().__init__(parent)
+		self._html = html
+		super().setText("")
+
+	def setHtml(self, html):
+		self._html = html
+		self.updateGeometry()
+		self.update()
+
+	def html(self):
+		return self._html
+
+	def _make_document(self, text_width=None):
+		doc = QTextDocument()
+		doc.setDefaultFont(self.font())
+		doc.setDocumentMargin(0)
+		doc.setHtml(self._html)
+
+		if text_width is None:
+			doc.setTextWidth(doc.idealWidth())
+		else:
+			doc.setTextWidth(max(0, text_width))
+
+		return doc
+
+	def sizeHint(self):
+		doc = self._make_document()
+		text_size = doc.size().toSize()
+
+		indicator_width = self.style().pixelMetric(
+			QStyle.PM_IndicatorWidth, None, self
+		)
+		spacing = self.style().pixelMetric(
+			QStyle.PM_CheckBoxLabelSpacing, None, self
+		)
+
+		return QSize(
+			indicator_width + spacing + text_size.width(),
+			max(indicator_width, text_size.height()),
+		)
+
+	def paintEvent(self, event):
+		painter = QPainter(self)
+
+		option = QStyleOptionButton()
+		self.initStyleOption(option)
+
+		option.text = ""
+		self.style().drawControl(
+			QStyle.CE_CheckBox, option, painter, self
+		)
+
+		indicator = self.style().subElementRect(
+			QStyle.SE_CheckBoxIndicator, option, self
+		)
+		spacing = self.style().pixelMetric(
+			QStyle.PM_CheckBoxLabelSpacing, option, self
+		)
+
+		label_x = indicator.right() + 1 + spacing
+		label_width = max(0, self.width() - label_x)
+		doc = self._make_document(label_width)
+
+		label_y = (self.height() - doc.size().height()) / 2
+		painter.save()
+		painter.translate(label_x, label_y)
+
+		context = QAbstractTextDocumentLayout.PaintContext()
+		context.palette.setColor(
+			QPalette.Text,
+			self.palette().color(self.foregroundRole()),
+		)
+		doc.documentLayout().draw(painter, context)
+
+		if option.state & QStyle.State_HasFocus:
+			focus_option = QStyleOptionFocusRect()
+			focus_option.initFrom(self)
+			focus_option.rect = self.rect().adjusted(
+				indicator.x(), 1, -1, -1
+			)
+			focus_option.backgroundColor = self.palette().color(QPalette.Window)
+
+			self.style().drawPrimitive(
+				QStyle.PE_FrameFocusRect, focus_option, painter, self
+			)
+
+		painter.restore()
+		painter.end()
+
+	def mousePressEvent(self, event):
+		if event.button() == Qt.LeftButton:
+			option = QStyleOptionButton()
+			self.initStyleOption(option)
+			indicator = self.style().subElementRect(
+				QStyle.SE_CheckBoxIndicator, option, self
+			)
+			spacing = self.style().pixelMetric(
+				QStyle.PM_CheckBoxLabelSpacing, option, self
+			)
+			label_start = indicator.right() + 1 + spacing
+
+			if event.pos().x() >= label_start:
+				self.click()
+				event.accept()
+				return
+
+		super().mousePressEvent(event)
 
 class SyntaxColor(QWidget):
 
@@ -2175,7 +2316,7 @@ def ignoreItemHtml(text):
 # |---------------------|
 
 def is_hostmask(value: str) -> bool:
-    return bool(HOSTMASK_DETECTION_REGEX.fullmatch(value))
+	return bool(HOSTMASK_DETECTION_REGEX.fullmatch(value))
 
 def clean_nick(nick):
 	nick = nick.replace('@','')

@@ -1906,14 +1906,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
+			# Try and find the target's hostmask, if we know it
 			user_hostmask = None
 			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
 			if user_hostmask == None:
 				if window.client in gui.hostmasks:
 					for e in gui.hostmasks[window.client]:
 						if e[0]==target: user_hostmask = e[1]
+
+			# Clean the target's color, if one is set
 			window.clearNicknameColor(target,user_hostmask)
 
+			# Re-render chats
 			if config.AUTOMATICALLY_RERENDER_CHAT:
 				wins = window.parent.getAllConnectedChatWindows(window.client)
 				for w in wins:
@@ -1959,6 +1963,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
+			# Try and find the target's hostmask, if we know it
 			user_hostmask = None
 			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
 			if user_hostmask == None:
@@ -1966,15 +1971,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					for e in gui.hostmasks[window.client]:
 						if e[0]==target: user_hostmask = e[1]
 
+			# Get the target's color, if one was not provided
 			color = window.getNicknameColor(target,user_hostmask)
 			if color!=None:
 				newcolor = QColorDialog.getColor(QColor(color))
 			else:
 				newcolor = QColorDialog.getColor(QColor(window.getForegroundColor()))
 
+			#  If it's a valid color, set it
 			if newcolor.isValid():
 				window.setNicknameColor(target,user_hostmask,newcolor)
 
+				# Re-render chats
 				if config.AUTOMATICALLY_RERENDER_CHAT:
 					wins = window.parent.getAllConnectedChatWindows(window.client)
 					for w in wins:
@@ -1993,6 +2001,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			color = tokens.pop(0)
 
+			# Make sure the provided color is valid
 			if not QColor(color).isValid():
 				if is_script:
 					add_halt(script_id)
@@ -2004,14 +2013,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			# Try and find the target's hostmask, if we know it
 			user_hostmask = None
 			if target in window.hostmasks: user_hostmask = window.hostmasks[target]
 			if user_hostmask == None:
 				if window.client in gui.hostmasks:
 					for e in gui.hostmasks[window.client]:
 						if e[0]==target: user_hostmask = e[1]
+
+			# Set the target's color
 			window.setNicknameColor(target,user_hostmask,color)
 
+			# Re-render chats
 			if config.AUTOMATICALLY_RERENDER_CHAT:
 				wins = window.parent.getAllConnectedChatWindows(window.client)
 				for w in wins:

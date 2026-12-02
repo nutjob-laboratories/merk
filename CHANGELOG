@@ -14,10 +14,11 @@ What's new:
 - **Tabs now have a "title" in the connection dialog**. This will only be visible if "simplified dialogs" is turned off (the default).
 - **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
 - **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
-- **New command: `/color`**. This can be used to set the highlight color for nicknames in chat and channel userlists. This is network specific, stored in the configuration file. It works exactly the same as setting a nickname color in the channel right click menu, only now it can be done from a command or a script.
+- **New command: `/color`**. This can be used to set the highlight color for nicknames in chat and channel userlists. This is network specific, stored in the configuration file. It works exactly the same as setting a nickname color in the channel userlist right click menu, only now it can be done from a command or a script.
 - **New command: `/uncolor`**. This removes the highlight color for a nickname in chat and channel userlists.
 - **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
 - **The default `Levenshtein distance` has been set to `2`**. This should speed up the spellchecker on slower machines without sacrificing too much accuracy.
+- **Autocomplete for all "visible" nicknames can now be enabled for channel windows**. This is disabled by default, and can be toggled in the settings dialog.
 - **Major code cleanup**. The code has been cleaned up considerably.
 - **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
 
@@ -121,6 +122,22 @@ What's new:
   display; so, hex colors in multiple formats, or even Qt color descriptors.
 * New commands: "/color" and "/uncolor". The two commands can be used to set the
   highlight color for nicknames in chat and channel userlists.
+* Bugfix: if the "wait" script-only command is disabled, instructions to use it
+  still appeared in the "connect" dialog's descriptive text.
+* Created a new widget so that QCheckBox can use HTML in their text display. To
+  use, create the qCheckBox without any text, and then use the .setHtml()
+  method to set the HTML text of the checkbox.
+* Added HTML text to several checkboxes on the "connect" dialog.
+* Re-wrote almost ALL of the layout in the "settings" dialog. The new dialog
+  layout is a lot cleaner and more compact, and the dialog is smaller. This
+  was done with the custom "HTMLCheckBox()" widget.
+* Bugfix: the settings dialog could be opened more than once at a time.
+* Bugfix: clicking on the "Advanced" section in the selector in the "settings"
+  dialog could cause the selector to scroll up and hide the "Application"
+  section.
+* New setting: autocomplete ALL visible nicknames on channel windows (this was
+  already turned on for private chat and server windows). The new setting has
+  been added to the "settings" dialog.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

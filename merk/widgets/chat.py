@@ -5095,8 +5095,11 @@ class TextInputWidget(QPlainTextEdit):
 						while left > 0 and re.match(r'[a-zA-Z0-9\[\]{}\|\\^\~\-_]', block_text[left - 1]):
 							left -= 1
 						text = block_text[left:end]
-						nicks = (self.parent.nicks if self.parent.window_type == CHANNEL_WINDOW 
-								 else self.parent.client.all_visible_nicknames)
+						if config.AUTOCOMPLETE_ALL_NICKNAMES:
+							nicks = self.parent.client.all_visible_nicknames
+						else:
+							nicks = (self.parent.nicks if self.parent.window_type == CHANNEL_WINDOW 
+									 else self.parent.client.all_visible_nicknames)
 						for nick in nicks:
 							if nick == self.parent.client.nickname:
 								continue
@@ -5389,7 +5392,7 @@ class Highlighter(QSyntaxHighlighter):
 			# Apply syntax style to nicknames
 			nickformat = syntax.format(config.SYNTAX_NICKNAME_COLOR,config.SYNTAX_NICKNAME_STYLE)
 			for word_object in re.finditer(self.NICKS, text):
-				if self.parent.window_type!=CHANNEL_WINDOW:
+				if self.parent.window_type!=CHANNEL_WINDOW or config.AUTOCOMPLETE_ALL_NICKNAMES:
 					hnicks = self.parent.client.all_visible_nicknames
 				else:
 					hnicks = self.parent.nicks

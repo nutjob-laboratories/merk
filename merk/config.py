@@ -491,9 +491,11 @@ DO_NOT_RESPOND_TO_CTCP = False
 PLUGIN_CTCP = True
 PLUGIN_INPUT = True
 CASE_INSENSITIVE_LIST_SEARCH = True
+AUTOCOMPLETE_ALL_NICKNAMES = False
 
 def build_settings():
 	settings = {
+		"autocomplete_all_visible_nicks": AUTOCOMPLETE_ALL_NICKNAMES,
 		"case_insensitive_channel_list_search": CASE_INSENSITIVE_LIST_SEARCH,
 		"enable_plugin_input_event": PLUGIN_INPUT,
 		"enable_plugin_ctcp_event": PLUGIN_CTCP,
@@ -944,6 +946,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "autocomplete_all_visible_nicks" in settings:
+		settings["autocomplete_all_visible_nicks"] = AUTOCOMPLETE_ALL_NICKNAMES
 	if not "case_insensitive_channel_list_search" in settings:
 		settings["case_insensitive_channel_list_search"] = CASE_INSENSITIVE_LIST_SEARCH
 	if not "enable_plugin_input_event" in settings:
@@ -2283,6 +2287,7 @@ def load_settings(filename):
 	global PLUGIN_CTCP
 	global PLUGIN_INPUT
 	global CASE_INSENSITIVE_LIST_SEARCH
+	global AUTOCOMPLETE_ALL_NICKNAMES
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2292,6 +2297,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		AUTOCOMPLETE_ALL_NICKNAMES = settings["autocomplete_all_visible_nicks"]
 		CASE_INSENSITIVE_LIST_SEARCH = settings["case_insensitive_channel_list_search"]
 		PLUGIN_INPUT = settings["enable_plugin_input_event"]
 		PLUGIN_CTCP = settings["enable_plugin_ctcp_event"]
