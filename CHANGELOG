@@ -19,6 +19,7 @@ What's new:
 - **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
 - **The default `Levenshtein distance` has been set to `2`**. This should speed up the spellchecker on slower machines without sacrificing too much accuracy.
 - **Autocomplete for all "visible" nicknames can now be enabled for channel windows**. This is disabled by default, and can be toggled in the settings dialog.
+- **Scripting error messages are now more verbose**.
 - **Major code cleanup**. The code has been cleaned up considerably.
 - **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
 
@@ -138,6 +139,26 @@ What's new:
 * New setting: autocomplete ALL visible nicknames on channel windows (this was
   already turned on for private chat and server windows). The new setting has
   been added to the "settings" dialog.
+* Bugfix: clicking on the "ASCIImoji" link in the "Help" menu could crash the
+  client.
+* Bugfix: fixed a bug in the measuring PING replies. Occasionally, PINGs would
+  display multiple times.
+* Bugfix: cleaning out old PING requests could crash the client.
+* If users have set the "do not respond to CTCP requests" AND have "notify on
+  CTCP requests" settings both turned on, the client now displays that a request
+  has been received and that the request was not responded to. This was already
+  occuring, the client just makes it explicit to the user now.
+* Results from "ping" are now displayed in precision to two decimal points
+  (rather than 4).
+* Results from math expressions in the "/alias" command are now cast to integers
+  if they can be (so, a division result, if it can be cast to a whole number
+  without changing that number, it will be changed to a whole number. For
+  example, 8/4 will no longer result in "2.0" as an answer, but "2". Results for
+  9/2 will result in "4.5").
+* Bugfix: calling many commands from the server subwindow could result in the
+  replies being displayed multiple times.
+* Error messages in scripting now ALWAYS displays what command caused the error,
+  not just the error message and the line number.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

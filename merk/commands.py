@@ -1556,18 +1556,18 @@ def list_files():
 	file_paths = list(set(file_paths))
 	return file_paths
 
-def mssleep(milliseconds):
-	time.sleep(milliseconds * 0.001)
+# def mssleep(milliseconds):
+# 	time.sleep(milliseconds * 0.001)
 
-def math(statement):
-	try:
-		# Parse the expression into an AST
-		tree = ast.parse(statement, mode='eval')
-		evaluator = MathEvaluator()
-		result = evaluator.visit(tree)
-		return [result,False]
-	except (SyntaxError, TypeError, ValueError) as e:
-		return [e,True]
+# def math(statement):
+# 	try:
+# 		# Parse the expression into an AST
+# 		tree = ast.parse(statement, mode='eval')
+# 		evaluator = MathEvaluator()
+# 		result = evaluator.visit(tree)
+# 		return [result,False]
+# 	except (SyntaxError, TypeError, ValueError) as e:
+# 		return [e,True]
 
 def dumpAllConfig(window,count,results):
 	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} config settings")
@@ -1679,7 +1679,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: You can't invite a user to a private chat")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}invite: You can't invite a user to a private chat")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"You can't invite a user to a private chat")
@@ -1788,7 +1788,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Can't set topic for a private chat")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}topic: Can't set topic for a private chat")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',"Can't set topic for a private message")
@@ -1847,16 +1847,26 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 
 def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_id=None):
 
+	# Build temporary aliases for interpolation
 	buildTemporaryAliases(gui,window)
+
+	# Interpolate aliases into input
 	if is_script==False:
 		if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
 			user_input = interpolateAliases(user_input)
 	else:
 		user_input = interpolateAliases(user_input)
 
+	# Strip leading and trailing whitespace from input
 	user_input = user_input.strip()
+
+	# Tokenize input
 	tokens = user_input.split()
 
+	# Set some variables for error message display. Error
+	# messages are different for commands running in scripts,
+	# compared to commands running as input from the text
+	# input widget.
 	if script_id!=None:
 		if hasattr(gui.scripts[script_id],"filename"):
 			if gui.scripts[script_id].filename==None:
@@ -1870,6 +1880,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |---------------|
 	# | Insert macros |
 	# |---------------|
+	#
+	# This is kind of a hack. It steps through the macro list, and
+	# every time it sees a "set" macro, it swaps out the macro'd
+	# command with a call to "/script" with the script set in the
+	# macro declaration.
+	#
 	if config.ENABLE_SCRIPTING_ENGINE:
 		for c in USER_MACROS:
 			a = USER_MACROS[c]
@@ -1895,7 +1911,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Nickname colors have been disabled in settings")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}uncolor: Nickname colors have been disabled in settings")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Nickname colors have been disabled in settings")
@@ -1913,6 +1929,19 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if window.client in gui.hostmasks:
 					for e in gui.hostmasks[window.client]:
 						if e[0]==target: user_hostmask = e[1]
+
+			# Make sure the nickname has a color set
+			color = window.getNicknameColor(target,user_hostmask)
+			if color==None:
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}color: \"{target}\" doesn't currently have a color")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Unrecognized nickname. Please use a \"visible\" nickname")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
 
 			# Clean the target's color, if one is set
 			window.clearNicknameColor(target,user_hostmask)
@@ -1952,7 +1981,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Nickname colors have been disabled in settings")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}color: Nickname colors have been disabled in settings")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Nickname colors have been disabled in settings")
@@ -1962,6 +1991,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			# Make sure we can "see" the nickname
+			if not target in window.client.all_visible_nicknames:
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}color: Unrecognized nickname. Please use a \"visible\" nickname")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Unrecognized nickname. Please use a \"visible\" nickname")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
 
 			# Try and find the target's hostmask, if we know it
 			user_hostmask = None
@@ -2000,6 +2041,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			color = tokens.pop(0)
+
+			# Make sure we can "see" the nickname
+			if not target in window.client.all_visible_nicknames:
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}color: Unrecognized nickname. Please use a \"visible\" nickname")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Unrecognized nickname. Please use a \"visible\" nickname")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
 
 			# Make sure the provided color is valid
 			if not QColor(color).isValid():
@@ -3110,7 +3163,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
-					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Server \""+server+"\" not found")
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}fade: Server \""+server+"\" not found")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				t = Message(ERROR_MESSAGE,'',"Server \""+server+"\" not found")
@@ -3191,7 +3244,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{dirs}\" is not a valid path")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}folder: \"{dirs}\" is not a valid path")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{dirs}\" is not a valid path")
@@ -3234,7 +3287,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" is not a valid URL")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}browser: \"{target}\" is not a valid URL")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid URL")
@@ -4033,7 +4086,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Macro \"{name}\" doesn't exist")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unmacro: Macro \"{name}\" doesn't exist")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"Macro \"{name}\" doesn't exist")
@@ -4105,7 +4158,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: No SASL accounts found")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl: No SASL accounts found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"No SASL accounts found")
@@ -4164,7 +4217,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: No settings found containing \"{my_setting}\"")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user: No settings found containing \"{my_setting}\"")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"No settings found containing \"{my_setting}\"")
@@ -4206,7 +4259,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a hostID")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl edit: \"{hostid}\" is not a hostID")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a hostID")
@@ -4220,7 +4273,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" doesn't exist in the SASL account list")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl edit: \"{hostid}\" doesn't exist in the SASL account list")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" doesn't exist in the SASL account list")
@@ -4247,7 +4300,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a hostID")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl add: \"{hostid}\" is not a hostID")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a hostID")
@@ -4261,7 +4314,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" already exists in the SASL account list")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl add: \"{hostid}\" already exists in the SASL account list")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" already exists in the SASL account list")
@@ -4288,7 +4341,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a hostID")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl edit: \"{hostid}\" is not a hostID")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a hostID")
@@ -4325,7 +4378,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a stored SASL account")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl edit: \"{hostid}\" is not a stored SASL account")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a stored SASL account")
@@ -4346,7 +4399,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a hostID")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl add: \"{hostid}\" is not a hostID")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a hostID")
@@ -4374,7 +4427,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: No username or password set for \"{hostid}\"")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl add: No username or password set for \"{hostid}\"")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"No username or password set for \"{hostid}\"")
@@ -4408,7 +4461,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not a hostID")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl remove: \"{hostid}\" is not a hostID")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not a hostID")
@@ -4425,7 +4478,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{hostid}\" is not an existing SASL account")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user sasl remove: \"{hostid}\" is not an existing SASL account")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{hostid}\" is not an existing SASL account")
@@ -4461,7 +4514,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_value}\" is not a valid value for {my_setting}")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user: \"{my_value}\" is not a valid value for {my_setting}")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_value}\" is not a valid value for {my_setting}")
@@ -4473,7 +4526,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}user command")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user: \"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}user command")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}user command")
@@ -4507,7 +4560,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}user: \"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
@@ -4523,7 +4576,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line: {line_number}: \"{my_setting}\" is not a valid user setting")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line: {line_number}: {config.ISSUE_COMMAND_SYMBOL}user: \"{my_setting}\" is not a valid user setting")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{my_setting}\" is not a valid user setting")
@@ -4897,7 +4950,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							if is_script:
 								add_halt(script_id)
 								if config.DISPLAY_SCRIPT_ERRORS:
-									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
+									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
 									window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 								return True
 							t = Message(ERROR_MESSAGE,'',"Not a valid subwindow position")
@@ -4921,7 +4974,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							if is_script:
 								add_halt(script_id)
 								if config.DISPLAY_SCRIPT_ERRORS:
-									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
+									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
 									window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 								return True
 							t = Message(ERROR_MESSAGE,'',"Not a valid subwindow position")
@@ -4983,7 +5036,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+"move: Not a valid subwindow position")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',"Not a valid subwindow position")
@@ -5748,7 +5801,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: On-top mode is turned on by command-line flag")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window ontop: On-top mode is turned on by command-line flag")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',"On-top mode is turned on by command-line flag")
@@ -5779,7 +5832,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Full screen mode is turned on by command-line flag")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window fullscreen: Full screen mode is turned on by command-line flag")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',"Full screen mode is turned on by command-line flag")
@@ -5939,7 +5992,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {e}")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window uninstall: {e}")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"{e}")
@@ -5953,7 +6006,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {e}")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window uninstall: {e}")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"{e}")
@@ -6021,7 +6074,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{file}\" not found")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{file}\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{file}\" not found")
@@ -6040,7 +6093,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							if is_script:
 								add_halt(script_id)
 								if config.DISPLAY_SCRIPT_ERRORS:
-									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{imported_file}\" already exists")
+									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{imported_file}\" already exists")
 									window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 								return True
 							t = Message(ERROR_MESSAGE,'',f" \"{imported_file}\" already exists")
@@ -6053,7 +6106,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{file}\" not found")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{file}\" not found")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"\"{file}\" not found")
@@ -6063,7 +6116,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {e}")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: {e}")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"{e}")
@@ -6080,7 +6133,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							if is_script:
 								add_halt(script_id)
 								if config.DISPLAY_SCRIPT_ERRORS:
-									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{plugin_icon}\" not found")
+									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{plugin_icon}\" not found")
 									window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 								return True
 							t = Message(ERROR_MESSAGE,'',f"\"{plugin_icon}\" not found")
@@ -6090,7 +6143,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							if is_script:
 								add_halt(script_id)
 								if config.DISPLAY_SCRIPT_ERRORS:
-									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {e}")
+									t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: {e}")
 									window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 								return True
 							t = Message(ERROR_MESSAGE,'',f"{e}")
@@ -6141,7 +6194,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{file}\" is not a valid ZIP file")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{file}\" is not a valid ZIP file")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"\"{file}\" is not a valid ZIP file")
@@ -6151,7 +6204,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{file}\" not found")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{file}\" not found")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"\"{file}\" not found")
@@ -6161,7 +6214,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {e}")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: {e}")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"{e}")
@@ -6172,7 +6225,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						if is_script:
 							add_halt(script_id)
 							if config.DISPLAY_SCRIPT_ERRORS:
-								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Files not overwritten: {', '.join(unextracted)}")
+								t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: Files not overwritten: {', '.join(unextracted)}")
 								window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 							return True
 						t = Message(ERROR_MESSAGE,'',f"Files not overwritten: {', '.join(unextracted)}")
@@ -6191,7 +6244,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{file}\" is not a Python file or ZIP")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}window install: \"{file}\" is not a Python file or ZIP")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"Usage: \"{file}\" is not a Python file or ZIP")
@@ -6685,7 +6738,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" appears to be a channel name and not a nickname")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" appears to be a channel name and not a nickname")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" appears to be a channel name and not a nickname")
@@ -6695,7 +6748,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" is not a valid nickname")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" is not a valid nickname")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid nickname")
@@ -6712,7 +6765,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: \"{target}\" appears to be a channel name and not a nickname")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" appears to be a channel name and not a nickname")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" appears to be a channel name and not a nickname")
@@ -6722,7 +6775,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" is not a valid nickname")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" is not a valid nickname")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid nickname")
@@ -6882,7 +6935,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script==True:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" is already in the ignore list")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}ignore: \"{target}\" is already in the ignore list")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{target}\" is already in the ignore list")
@@ -6942,7 +6995,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script==True:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{target}\" is not in the ignore list")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unignore: \"{target}\" is not in the ignore list")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not in the ignore list")
@@ -7028,7 +7081,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: \"{filename}\" not found or is not readable")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config import: \"{filename}\" not found or is not readable")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"{config.ISSUE_COMMAND_SYMBOL}config: \"{filename}\" not found or is not readable")
@@ -7150,7 +7203,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: No settings found containing \"{my_setting}\"")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: No settings found containing \"{my_setting}\"")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"No settings found containing \"{my_setting}\"")
@@ -7201,7 +7254,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}config command")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: \"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}config command")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_setting}\" cannot be changed with the {config.ISSUE_COMMAND_SYMBOL}config command")
@@ -7238,7 +7291,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: \"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_value}\" is not a valid value for \"{my_setting}\" (value is {itype}, requires {dtype})")
@@ -7306,7 +7359,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_value}\" is not a valid value for \"{my_setting}\" ({reason})")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: \"{my_value}\" is not a valid value for \"{my_setting}\" ({reason})")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{my_value}\" is not a valid value for \"{my_setting}\" ({reason})")
@@ -7324,7 +7377,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{my_setting}\" is not a valid configuration setting")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}config: \"{my_setting}\" is not a valid configuration setting")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{my_setting}\" is not a valid configuration setting")
@@ -7457,7 +7510,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Channel list is empty, please use "+config.ISSUE_COMMAND_SYMBOL+"refresh to populate it.")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}list: Channel list is empty, please use "+config.ISSUE_COMMAND_SYMBOL+"refresh to populate it.")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Channel list is empty, please use "+config.ISSUE_COMMAND_SYMBOL+"refresh to populate it.")
@@ -7516,7 +7569,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \""+filename+"\" is not a WAV file.")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}play: \""+filename+"\" is not a WAV file.")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',"\""+filename+"\" is not a WAV file.")
@@ -7525,7 +7578,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Audio file \""+filename+"\" cannot be found.")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}play: Audio file \""+filename+"\" cannot be found.")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Audio file \""+filename+"\" cannot be found.")
@@ -8002,7 +8055,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: File \""+filename+"\" doesn't exist or is not readable.")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}edit: File \""+filename+"\" doesn't exist or is not readable.")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"File \""+filename+"\" doesn't exist or is not readable.")
@@ -9088,7 +9141,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}whowas: Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
@@ -9107,7 +9160,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}whowas: Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Second argument for "+config.ISSUE_COMMAND_SYMBOL+"whowas must be numeric")
@@ -9143,7 +9196,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Improper argument for "+config.ISSUE_COMMAND_SYMBOL+"who")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}who: Improper argument for "+config.ISSUE_COMMAND_SYMBOL+"who")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"Improper argument for "+config.ISSUE_COMMAND_SYMBOL+"who")
@@ -9328,7 +9381,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
-					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Command "+cmd+" not found.")
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}help: Command "+cmd+" not found.")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 			t = Message(ERROR_MESSAGE,'',"Command "+cmd+" not found.")
@@ -9418,7 +9471,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{newnick}\" is not a valid nickname")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}nick: \"{newnick}\" is not a valid nickname")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{newnick}\" is not a valid nickname")
@@ -9504,7 +9557,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{channel}\" is not a valid channel name")
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: \"{channel}\" is not a valid channel name")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						return True
 					t = Message(ERROR_MESSAGE,'',f"\"{channel}\" is not a valid channel name")
@@ -9517,7 +9570,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: You have already joined "+window.name)
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: You have already joined "+window.name)
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"You have already joined "+window.name)
@@ -9547,7 +9600,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: \"{channel}\" is not a valid channel name")
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: \"{channel}\" is not a valid channel name")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{channel}\" is not a valid channel name")
@@ -9560,7 +9613,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: You have already joined "+window.name)
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: You have already joined "+window.name)
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',"You have already joined "+window.name)

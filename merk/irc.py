@@ -188,6 +188,7 @@ class IRC_Connection(irc.IRCClient):
 		self.batch = []
 		self.logged_in_via_sasl = False
 		self.pings = {}
+		self.received_pings = {}
 		self.sent_end = False
 		self.my_hostname = None
 		self.server_created = None
@@ -393,6 +394,20 @@ class IRC_Connection(irc.IRCClient):
 		except:
 			message_type = 'UNKNOWN'
 
+		if config.DO_NOT_RESPOND_TO_CTCP:
+			if config.NOTIFY_ON_CTCP_REQUESTS:
+				self.gui.systemMessage(self,f"Received CTCP {message_type} query from {user}, not responding")
+
+				if self.gui.current_window!=None:
+					if hasattr(self.gui.current_window,"client"):
+						if self.gui.current_window.client == self:
+							if self.gui.current_window.window_type==CHANNEL_WINDOW or self.gui.current_window.window_type==PRIVATE_WINDOW:
+								t = Message(SYSTEM_MESSAGE,"",f"Received CTCP {message_type} query from {user}, not responding")
+								self.gui.current_window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+			plugins.call(self,"ctcp",client=self,user=user,request=True,ctype=message_type,data='')
+			return
+
 		plugins.call(self,"ctcp",client=self,user=user,request=True,ctype=message_type,data='')
 
 		if config.NOTIFY_ON_CTCP_REQUESTS:
@@ -404,8 +419,6 @@ class IRC_Connection(irc.IRCClient):
 						if self.gui.current_window.window_type==CHANNEL_WINDOW or self.gui.current_window.window_type==PRIVATE_WINDOW:
 							t = Message(SYSTEM_MESSAGE,"",f"Received CTCP {message_type} query from {user}")
 							self.gui.current_window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-
-		if config.DO_NOT_RESPOND_TO_CTCP: return
 
 		return irc.IRCClient.ctcpQuery(self, user, channel, messages)
 
@@ -524,8 +537,19 @@ class IRC_Connection(irc.IRCClient):
 		self.gui.uptime(self,self.uptime)
 
 		# Remove ping requests that are 2 minutes or older
-		for p in self.pings:
-			if ((time.time() - self.pings[p]) * 1000)>=PING_REMOVAL_TIME_IN_MILLISECONDS: self.pings.pop(p,'')
+		# Sometimes the self.ping dictionary will change,
+		# and since it might change while we are "cleaning"
+		# the ping list, we wrap this in a try so it doesn't
+		# crash the client.
+		try:
+			for p in self.pings:
+				if ((time.time() - self.pings[p]) * 1000)>=PING_REMOVAL_TIME_IN_MILLISECONDS:
+					self.pings.pop(p,'')
+			for p in self.received_pings:
+				if ((time.time() - self.received_pings[p]) * 1000)>=PING_REMOVAL_TIME_IN_MILLISECONDS:
+					self.received_pings.pop(p,'')
+		except:
+			pass
 
 	def connectionMade(self):
 

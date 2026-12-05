@@ -1480,7 +1480,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1500,7 +1500,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1520,7 +1520,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1540,7 +1540,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1560,7 +1560,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1574,28 +1574,29 @@ class Merk(QMainWindow):
 			if len(p)==2:
 				user = p[0]
 
-		if data in client.pings:
+		if data in client.pings and not data in client.received_pings:
 			timestamp1 = client.pings[data]
 			timestamp2 = time.time()
 
 			difference_milliseconds = (timestamp2 - timestamp1) * 1000
+			difference_display = f"{difference_milliseconds:{PING_RESULT_PRECISION}}"
 
-			client.pings.pop(data,'')
+			client.received_pings[data] = time.time()
 
-			plugins.call(self,"ctcp",client=client,user=user,ctype="PING",request=False,data=f"{difference_milliseconds:.4f}")
+			plugins.call(self,"ctcp",client=client,user=user,ctype="PING",request=False,data=f"{difference_display}")
 
 			s = self.getServerWindow(client)
 			if data==None: data=''
 			if s:
-				t = Message(SYSTEM_MESSAGE,'',f"Received CTCP PING reply from {user}: {difference_milliseconds:.4f}ms")
+				t = Message(SYSTEM_MESSAGE,'',f"Received CTCP PING reply from {user}: {difference_display} ms")
 				s.writeText(t)
 
 			w = self.MDI.activeSubWindow()
-			if w:
+			if w and w!=self.getServerWindow(client):
 				c = w.widget()
 				if c==s: return
 				if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
-					t = Message(SYSTEM_MESSAGE,'',f"Received CTCP PING reply from {user}: {difference_milliseconds:.4f}ms")
+					t = Message(SYSTEM_MESSAGE,'',f"Received CTCP PING reply from {user}: {difference_display} ms")
 					c.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			return
@@ -1612,7 +1613,7 @@ class Merk(QMainWindow):
 			s.writeText(t)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c==s: return
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
@@ -1730,7 +1731,7 @@ class Merk(QMainWindow):
 					c.writeText(t)
 		
 		w = self.getServerWindow(client)
-		if w:
+		if w and w!=self.getServerWindow(client):
 			t = Message(SYSTEM_MESSAGE,'',f"{server} VERSION: {version}")
 			w.writeText(t)
 
@@ -2072,7 +2073,7 @@ class Merk(QMainWindow):
 					c.writeText(t)
 
 		w = self.getServerWindow(client)
-		if w:
+		if w and w!=self.getServerWindow(client):
 			t = Message(SYSTEM_MESSAGE,"",f"{server} reports time {time}")
 			w.writeText(t)
 
@@ -2561,8 +2562,9 @@ class Merk(QMainWindow):
 				e = f"{d[1]} ({d[0]}) - {d[2]}"
 				m = Message(SERVER_MESSAGE,'', e)
 				w.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!=self.getServerWindow(client):
 			c = w.widget()
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 				for d in data:
@@ -2577,9 +2579,10 @@ class Merk(QMainWindow):
 		w = self.getServerWindow(client)
 		if w:
 			w.writeText(m)
+
 		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW:
 			w = self.MDI.activeSubWindow()
-			if w:
+			if w and w!=self.getServerWindow(client):
 				c = w.widget()
 				if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 					c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2594,7 +2597,7 @@ class Merk(QMainWindow):
 					m = Message(SERVER_MESSAGE,'', d)
 					c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 		s = self.getServerWindow(client)
-		if s:
+		if s and s!=w:
 			for d in data:
 				m = Message(SERVER_MESSAGE,'', d)
 				s.writeText(m)
@@ -2606,8 +2609,8 @@ class Merk(QMainWindow):
 			c = w.widget()
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 				c.writeText(d,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-		w = self.getServerWindow(client)
-		if w:
+		
+		if w != self.MDI.activeSubWindow():
 			w.writeText(d)
 
 	def whois(self,client,whoisdata):
@@ -2645,7 +2648,7 @@ class Merk(QMainWindow):
 				w.writeText(msg,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!= self.getServerWindow(client):
 			c = w.widget()
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 				for msg in wd:
@@ -2660,7 +2663,7 @@ class Merk(QMainWindow):
 				w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!= self.getServerWindow(client):
 			c = w.widget()
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 				for entry in whodata:
@@ -2676,7 +2679,7 @@ class Merk(QMainWindow):
 				w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 		w = self.MDI.activeSubWindow()
-		if w:
+		if w and w!= self.getServerWindow(client):
 			c = w.widget()
 			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 				for entry in whodata:
@@ -2708,34 +2711,35 @@ class Merk(QMainWindow):
 			if config.SOUND_NOTIFICATION_INVITE:
 				QSound.play(config.SOUND_NOTIFICATION_FILE)
 
-		w = self.MDI.activeSubWindow()
-		if w:
-			c = w.widget()
-			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
-				t = Message(SYSTEM_MESSAGE,'', f"{user} invited you to {channel}")
-				c.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-
 		w = self.getServerWindow(client)
 		if w:
 			t = Message(SYSTEM_MESSAGE,'', f"{user} invited you to {channel}")
 			w.writeText(t)
+
+		w = self.MDI.activeSubWindow()
+		if w and w!= self.getServerWindow(client):
+			c = w.widget()
+			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
+				t = Message(SYSTEM_MESSAGE,'', f"{user} invited you to {channel}")
+				c.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 		# window.client.join(channel)
 		if config.JOIN_ON_INVITE:
 			client.join(channel)
 
 	def inviting(self,client,user,channel):
-		w = self.MDI.activeSubWindow()
-		if w:
-			c = w.widget()
-			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
-				t = Message(SYSTEM_MESSAGE,'', f"You invited {user} to {channel}")
-				c.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 		w = self.getServerWindow(client)
 		if w:
 			t = Message(SYSTEM_MESSAGE,'', f"You invited {user} to {channel}")
 			w.writeText(t)
+
+		w = self.MDI.activeSubWindow()
+		if w and w!= self.getServerWindow(client):
+			c = w.widget()
+			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
+				t = Message(SYSTEM_MESSAGE,'', f"You invited {user} to {channel}")
+				c.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 	def getHostmask(self,client,nick):
 		if client in self.hostmasks:
@@ -5810,7 +5814,7 @@ class Merk(QMainWindow):
 		entry = ExtendedMenuItem(self,LINK_MENU_ICON,"Emoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,self.openShortcodes)
 		self.helpMenu.addAction(entry)
 
-		entry = ExtendedMenuItem(self,LINK_MENU_ICON,"ASCIImoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,lambda state,u="https://asciimoji.com/": self.openLinkInBrowser(u))
+		entry = ExtendedMenuItem(self,LINK_MENU_ICON,"ASCIImoji list","Supported shortcodes",CUSTOM_MENU_ICON_SIZE,self.openASCIImoji)
 		self.helpMenu.addAction(entry)
 		
 		entry = ExtendedMenuItem(self,PDF_MENU_ICON,"RFC 1459","IRC documentation",CUSTOM_MENU_ICON_SIZE,self.open1459)
@@ -5914,6 +5918,10 @@ class Merk(QMainWindow):
 
 	def openShortcodes(self):
 		self.openLinkInBrowser("https://carpedm20.github.io/emoji/all.html?enableList=enable_list_alias")
+		self.helpMenu.close()
+
+	def openASCIImoji(self):
+		self.openLinkInBrowser("https://asciimoji.com/")
 		self.helpMenu.close()
 
 	def open1459(self):

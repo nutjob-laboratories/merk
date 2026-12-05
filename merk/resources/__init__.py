@@ -291,6 +291,8 @@ BLANK_OR_SERVER_WINDOW_SYMBOL		= '&'
 
 HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
 
+PING_RESULT_PRECISION				= ".2f"
+
 # |---------------------------|
 # | Message display templates |
 # |---------------------------|
@@ -2314,6 +2316,26 @@ def ignoreItemHtml(text):
 # |---------------------|
 # | All other functions |
 # |---------------------|
+
+def mssleep(milliseconds):
+	time.sleep(milliseconds * 0.001)
+
+def math(statement):
+	try:
+		# Parse the expression into an AST
+		tree = ast.parse(statement, mode='eval')
+		evaluator = MathEvaluator()
+		result = evaluator.visit(tree)
+		# Cast result as an integer
+		try:
+			iresult = int(result)
+			if iresult==result: result = iresult
+		except:
+			pass
+		# Return result
+		return [result,False]
+	except (SyntaxError, TypeError, ValueError) as e:
+		return [e,True]
 
 def is_hostmask(value: str) -> bool:
 	return bool(HOSTMASK_DETECTION_REGEX.fullmatch(value))
