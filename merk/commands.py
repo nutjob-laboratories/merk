@@ -1556,19 +1556,6 @@ def list_files():
 	file_paths = list(set(file_paths))
 	return file_paths
 
-# def mssleep(milliseconds):
-# 	time.sleep(milliseconds * 0.001)
-
-# def math(statement):
-# 	try:
-# 		# Parse the expression into an AST
-# 		tree = ast.parse(statement, mode='eval')
-# 		evaluator = MathEvaluator()
-# 		result = evaluator.visit(tree)
-# 		return [result,False]
-# 	except (SyntaxError, TypeError, ValueError) as e:
-# 		return [e,True]
-
 def dumpAllConfig(window,count,results):
 	t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {count} config settings")
 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -7640,7 +7627,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 			value = ' '.join(tokens)
-			result,error = math(value)
+			result,error = command_math(value)
 			if not error and result!=None: value = str(result)
 			addAlias(a,value,gui)
 			t = Message(SYSTEM_MESSAGE,'',"Alias "+config.ALIAS_INTERPOLATION_SYMBOL+a+" set to \""+value+"\"")
@@ -11498,7 +11485,7 @@ class ScriptThread(QThread):
 										value = ' '.join(tokens)
 										buildTemporaryAliases(self.gui,self.window)
 										value = self.interpolateAliases(value)
-										result,error = math(value)
+										result,error = self.math(value)
 										if not error and result!=None: value = str(result)
 										self.addAlias(a,value)
 										script_only_command = True
@@ -12004,7 +11991,7 @@ class ScriptThread(QThread):
 													value = ' '.join(stokens)
 													buildTemporaryAliases(self.gui,self.window)
 													value = self.interpolateAliases(value)
-													result,error = math(value)
+													result,error = self.math(value)
 													if not error and result!=None: value = str(result)
 													self.addAlias(a,value)
 											else:

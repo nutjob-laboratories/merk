@@ -159,6 +159,11 @@ What's new:
   replies being displayed multiple times.
 * Error messages in scripting now ALWAYS displays what command caused the error,
   not just the error message and the line number.
+* Bugfix: calculating the file size of a plugin could cause it to not be
+  displayed in the plugin manager. The file size display has been removed from
+  the plugin mouse-hover tooltip, as that was the only place it was used.
+* Bugfix: evaluating mathematical statements in scripts and aliases was broken
+  and causing the Log Manager to crash the client.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

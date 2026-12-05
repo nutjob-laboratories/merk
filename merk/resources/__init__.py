@@ -2320,7 +2320,7 @@ def ignoreItemHtml(text):
 def mssleep(milliseconds):
 	time.sleep(milliseconds * 0.001)
 
-def math(statement):
+def command_math(statement):
 	try:
 		# Parse the expression into an AST
 		tree = ast.parse(statement, mode='eval')
