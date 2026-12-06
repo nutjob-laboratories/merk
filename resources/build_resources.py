@@ -14,11 +14,6 @@ for file in glob.glob(target):
 	b = os.path.basename(file)
 	fl.append(f"<file alias=\"gui-{b}\">{file}</file>")
 
-target = os.path.join("gui", "*.gif")
-for file in glob.glob(target):
-	b = os.path.basename(file)
-	fl.append(f"<file alias=\"gui-{b}\">{file}</file>")
-
 target = os.path.join("fonts", "*.ttf")
 for file in glob.glob(target):
 	b = os.path.basename(file)

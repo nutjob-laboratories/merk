@@ -995,6 +995,11 @@ class Plugin():
 		else:
 			return []
 
+	def math(self,expression):
+		result,error = command_math(expression)
+		if not error and result!=None: return result
+		return None
+
 EVENTS = [
 	'message', 'notice', 'action', 'left', 'joined', 'part', 'join', 
 	'kick', 'kicked', 'tick', 'mode', 'unmode', 'quit', 'line_in', 'line_out', 
@@ -1015,7 +1020,7 @@ BUILT_IN = [
 	'connect', 'xconnect', 'markdown','color', 'strip', 'colored',
 	'browser', 'folder', 'current', 'uncolor', 'unmarkdown',
 	'markup','unmarkup','demojize','deasciimojize', 'location',
-	'fade', 'request', 'darkmode', 'scripts', 'styles',
+	'fade', 'request', 'darkmode', 'scripts', 'styles', 'math',
 ]
 
 def uninstall(obj):

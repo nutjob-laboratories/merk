@@ -138,7 +138,6 @@ class IRC_Connection(irc.IRCClient):
 		self.who = {}
 		self.whowas = {}
 		self.all_nicks = {}
-		self.maxnicklen = 0
 		self.maxchannels = 0
 		self.channellen = 0
 		self.topiclen = 0
@@ -202,6 +201,7 @@ class IRC_Connection(irc.IRCClient):
 		self.encoding = config.DECODING_TYPE
 		self.fallback = config.FALLBACK_DECODING_TYPE
 		self.last_list_request = 0
+		self.nicklen = 0
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -1224,17 +1224,13 @@ class IRC_Connection(irc.IRCClient):
 	def irc_ERR_ERRONEUSNICKNAME(self, prefix, params):
 		if self.registered==False:
 			# Pad out the erroneous nickname in config, and use that
-			padnick = generate_fallback_nickname(self.erroneousNickFallback)
+			padnick = generate_randomized_nickname(self.erroneousNickFallback)
 			self.setNick(padnick)
 			self.gui.receivedUsingErroneous(self,padnick)
 
 	def irc_ERR_NICKNAMEINUSE(self, prefix, params):
 
-		if self.registered:
-			# Since we're already registered, just
-			# let the user know that the desired nickname
-			# is already in use
-			return
+		if self.registered: return
 
 		oldnick = params[1]
 
@@ -1259,7 +1255,7 @@ class IRC_Connection(irc.IRCClient):
 		# so we're going to pad out the erroneous nickname
 		# fallback to a maximum of 9 characters and try that
 		if self.nick_attempts>=config.REGISTRATION_NICK_ERROR_LIMIT:
-			padnick = generate_fallback_nickname(self.erroneousNickFallback)
+			padnick = generate_randomized_nickname(self.erroneousNickFallback)
 			self.setNick(padnick)
 			self.gui.receivedUsingErroneous(self,padnick)
 			return
@@ -1776,8 +1772,6 @@ class IRC_Connection(irc.IRCClient):
 
 		supports = []
 		maxchannels = 0
-		maxnicklen = 0
-		nicklen = 0
 		channellen = 0
 		topiclen = 0
 		kicklen = 0
@@ -1789,14 +1783,13 @@ class IRC_Connection(irc.IRCClient):
 		prefix = []
 		cmds = []
 		casemapping = "none"
+		nicklen = 0
 
 		for o in options:
 			if "=" in o:
 				p = o.split("=")
 				if len(p)>1:
 					if p[0].lower() == "maxchannels": maxchannels = int(p[1])
-					if p[0].lower() == "maxnicklen": maxnicklen = int(p[1])
-					if p[0].lower() == "nicklen": nicklen = int(p[1])
 					if p[0].lower() == "channellen": channellen = int(p[1])
 					if p[0].lower() == "topiclen": topiclen = int(p[1])
 					if p[0].lower() == "kicklen": kicklen = int(p[1])
@@ -1804,6 +1797,7 @@ class IRC_Connection(irc.IRCClient):
 					if p[0].lower() == "maxtargets": maxtargets = int(p[1])
 					if p[0].lower() == "modes": modes = int(p[1])
 					if p[0].lower() == "casemapping": casemapping = p[1]
+					if p[0].lower() == "nicklen": nicklen = int(p[1])
 
 					if p[0].lower() == "cmds":
 						for c in p[1].split(","):
@@ -1832,7 +1826,6 @@ class IRC_Connection(irc.IRCClient):
 				supports.append(o)
 
 		if len(maxmodes)>0: self.maxmodes = maxmodes
-		if maxnicklen>0: self.maxnicklen = maxnicklen
 		if maxchannels > 0: self.maxchannels = maxchannels
 		if channellen > 0: self.channellen = channellen
 		if topiclen > 0: self.topiclen = topiclen
@@ -1841,6 +1834,7 @@ class IRC_Connection(irc.IRCClient):
 		if maxtargets > 0: self.maxtargets = maxtargets
 		if modes > 0: self.modes = modes
 		if casemapping != "": self.casemapping = casemapping
+		if nicklen>0: self.nicklen = nicklen
 
 		if len(cmds)>0:
 			for c in cmds:

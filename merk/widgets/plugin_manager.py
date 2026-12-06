@@ -452,7 +452,7 @@ class Window(QMainWindow):
 			item.dummy = True
 			item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
 
-			widget = ignoreItem("No plugins installed")
+			widget = ignoreItem("No plugins loaded")
 			item.setSizeHint(widget.sizeHint())
 			self.plugin_list.addItem(item)
 			self.plugin_list.setItemWidget(item, widget)
@@ -637,6 +637,11 @@ class Window(QMainWindow):
 		self.pluginMenu.addAction(self.menuImport)
 
 		self.pluginMenu.addSeparator()
+
+		if config.ENABLE_PLUGIN_EDITOR:
+			entry = QAction(QIcon(PYTHON_ICON),"Python editor",self)
+			entry.triggered.connect((lambda : self.parent.newEditorPluginFileBlank(None)))
+			self.pluginMenu.addAction(entry)
 
 		entry = QAction(QIcon(FOLDER_ICON),"Plugins directory",self)
 		entry.triggered.connect((lambda : QDesktopServices.openUrl(QUrl("file:"+plugins.PLUGIN_DIRECTORY))))

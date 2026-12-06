@@ -4427,7 +4427,6 @@ def buildServerSettingsMenu(self,client):
 
 	supports = client.supports # list
 	maxchannels = client.maxchannels
-	maxnicklen = client.maxnicklen
 	channellen = client.channellen
 	topiclen = client.topiclen
 	kicklen = client.kicklen
@@ -4440,6 +4439,7 @@ def buildServerSettingsMenu(self,client):
 	casemapping = client.casemapping
 	maxmodes = client.maxmodes
 	ircv3 = client.ircv3
+	nicklen = client.nicklen
 
 	optionsMenu = QMenu("Server information")
 
@@ -4512,17 +4512,18 @@ def buildServerSettingsMenu(self,client):
 	if client.max_user_count!=0:
 		maxcount = f"<b>{client.max_user_count:,}</b>"
 
+	if maxchannels==0: maxchannels = "Unlimited"
+	if maxtargets==0: maxtargets = "Unlimited"
+
 	text_settings = [
-		"Channels",
+		"Channels on server",
 		chancount,
-		"Users",
+		"Users on server",
 		usercount,
 		"All-time maximum users",
 		maxcount,
-		"Maximum channels",
-		f"<b>{maxchannels}</b>",
 		"Maximum nickname length",
-		f"<b>{maxnicklen}</b>",
+		f"<b>{nicklen}</b>",
 		"Maximum channel length",
 		f"<b>{channellen}</b>",
 		"Maximum topic length",
@@ -4531,10 +4532,12 @@ def buildServerSettingsMenu(self,client):
 		f"<b>{kicklen}</b>",
 		"Maximum away length",
 		f"<b>{awaylen}</b>",
-		"Maximum message targets",
-		f"<b>{maxtargets}</b>",
 		"Maximum modes per user",
 		f"<b>{modes}</b>",
+		"Maximum channels",
+		f"<b>{maxchannels}</b>",
+		"Maximum message targets",
+		f"<b>{maxtargets}</b>",
 	]
 
 	numMenu = QMenu("User && Limit Data",self)
@@ -4548,21 +4551,14 @@ def buildServerSettingsMenu(self,client):
 		for c in prefix:
 			m = c[0]
 			s = c[1]
-			if m=="a": e = PlainIconTextAction(QIcon(ADMIN_USER), f"<b>{s}</b> (Administrator)", self)
-			if m=="q": e = PlainIconTextAction(QIcon(OWNER_USER), f"<b>{s}</b> (Owner)", self)
-			if m=="o": e = PlainIconTextAction(QIcon(OP_USER), f"<b>{s}</b> (Operator)", self)
-			if m=="h": e = PlainIconTextAction(QIcon(HALFOP_USER), f"<b>{s}</b> (Half-Operator)", self)
-			if m=="Y": e = PlainIconTextAction(QIcon(PROTECTED_USER), f"<b>{s}</b> (Protected)", self)
-			if m=="v": e = PlainIconTextAction(QIcon(VOICE_USER), f"<b>{s}</b> (Voiced)", self)
+			if m=="a": e = PlainIconTextAction(QIcon(ADMIN_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Administrator</i>", self)
+			if m=="q": e = PlainIconTextAction(QIcon(OWNER_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Owner</i>", self)
+			if m=="o": e = PlainIconTextAction(QIcon(OP_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Operator</i>", self)
+			if m=="h": e = PlainIconTextAction(QIcon(HALFOP_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Half-Operator</i>", self)
+			if m=="Y": e = PlainIconTextAction(QIcon(PROTECTED_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Protected</i>", self)
+			if m=="v": e = PlainIconTextAction(QIcon(VOICE_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Voiced</i>", self)
 			prefixmenu.addAction(e)
 		optionsMenu.addMenu(prefixmenu)
-
-	if len(maxmodes)>0:
-		maxmodesmenu = QMenu("Maximum modes",self)
-		for c in maxmodes:
-			e = plainTextAction(self,f"<b>{c[0]}</b>: {c[1]}")
-			maxmodesmenu.addAction(e)
-		optionsMenu.addMenu(maxmodesmenu)
 
 	if len(cmds)>0:
 		cmdmenu = QMenu("Commands",self)
@@ -4577,17 +4573,24 @@ def buildServerSettingsMenu(self,client):
 		ct = 0
 		for c in chanmodes:
 			if ct==0:
-				ctype = "A"
+				ctype = "List modes"
 			elif ct==1:
-				ctype = "B"
+				ctype = "Always needs a parameter"
 			elif ct==2:
-				ctype = "C"
+				ctype = "Parameter only when setting"
 			elif ct==3:
-				ctype = "D"
+				ctype = "No parameter"
 			e = plainTextAction(self,f"<b>{ctype}</b>: {c}")
 			chanmodemenu.addAction(e)
 			ct = ct + 1
 		optionsMenu.addMenu(chanmodemenu)
+
+	if len(maxmodes)>0:
+		maxmodesmenu = QMenu("Channel mode limits",self)
+		for c in maxmodes:
+			e = plainTextAction(self,f"<b>{c[0]}</b>: {c[1]} entries")
+			maxmodesmenu.addAction(e)
+		optionsMenu.addMenu(maxmodesmenu)
 
 	if len(supports)>0:
 		supportsmenu = QMenu("Supports",self)

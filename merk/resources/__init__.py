@@ -57,11 +57,15 @@ from .asciimoji import *
 # | RESOURCE FILE DATA |
 # |====================|
 
-# |-----------------------|
-# | Load in resource file |
-# |-----------------------|
+# |--------------------------------|
+# | Load in compiled resource file |
+# |--------------------------------|
 
 globals()["merk.resources.resources"] = __import__("merk.resources.resources")
+
+# |------------------------------|
+# | BEGIN RESOURCE FILE CONTENTS |
+# |------------------------------|
 
 # |------------------------|
 # | Light mode 96x96 icons |
@@ -231,6 +235,10 @@ SPLASH_FULL_LOGO					= ":/gui-splash_full.png"
 # |----------------------------|
 
 BELL_NOTIFICATION					= ":/sound-notification.wav"
+
+# |----------------------------|
+# | END RESOURCE FILE CONTENTS |
+# |----------------------------|
 
 # |===========|
 # | CONSTANTS |
@@ -2420,10 +2428,10 @@ def is_allowed_nickname(s):
 	regex = re.compile(pattern)
 	return bool(regex.match(s))
 
-def generate_fallback_nickname(input_str):
-	remaining_length = MAXIMUM_ERRONEOUS_NICKNAME_LENGTH - len(input_str)
+def generate_randomized_nickname(input_str,max_len=MAXIMUM_ERRONEOUS_NICKNAME_LENGTH):
+	remaining_length = max_len - len(input_str)
 	if remaining_length <= 0:
-		return input_str[:MAXIMUM_ERRONEOUS_NICKNAME_LENGTH]
+		return input_str[:max_len]
 	random_digits = ''.join(random.choices('0123456789', k=remaining_length))
 	return input_str + random_digits
 

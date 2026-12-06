@@ -9443,6 +9443,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /nick |
 	# |-------|
 	if len(tokens)>=1:
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==1:
+			tokens.pop(0)
+
+			# Launch "get nickname" dialog
+			window.changeNick()
+			return True
+
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==2:
 			tokens.pop(0)
 			newnick = tokens.pop(0)
@@ -9454,6 +9462,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			# Check if nickname is valid
 			if not is_allowed_nickname(newnick) and config.PREVENT_ILLEGAL_NICKNAMES:
 				if is_script:
 					add_halt(script_id)
@@ -9464,6 +9473,19 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"\"{newnick}\" is not a valid nickname")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
+
+			# Check if nickname is too long
+			if window.client.nicklen>0:
+				if len(newnick)>window.client.nicklen:
+					if is_script:
+						add_halt(script_id)
+						if config.DISPLAY_SCRIPT_ERRORS:
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}nick: \"{newnick}\" ({len(newnick)} characters) is too long for this server (maximum {window.client.nicklen} characters)")
+							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+						return True
+					t = Message(ERROR_MESSAGE,'',f"\"{newnick}\" ({len(newnick)} characters) is too long for this server (maximum {window.client.nicklen} characters)")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
 
 			window.client.setNick(newnick)
 			return True
@@ -9535,6 +9557,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /join |
 	# |-------|
 	if len(tokens)>=1:
+
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==1:
+			tokens.pop(0)
+
+			# Raise "join channel" dialog
+			window.joinChannel()
+			return True
+
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==2:
 			tokens.pop(0)
 			channel = tokens.pop(0)
@@ -10740,6 +10770,11 @@ class ScriptThread(QThread):
 			tree = ast.parse(statement, mode='eval')
 			evaluator = MathEvaluator()
 			result = evaluator.visit(tree)
+			try:
+				iresult = int(result)
+				if iresult==result: result = iresult
+			except:
+				pass
 			return [result,False]
 		except (SyntaxError, TypeError, ValueError) as e:
 			return [e,True]

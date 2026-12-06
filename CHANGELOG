@@ -2,27 +2,6 @@
 |                                    0.500.150                                 |
 |------------------------------------------------------------------------------|
 
-What's new:
-
-- **The "write outgoing private messages to the server window" setting's default value has been changed to `false`**.
-- **The logo has been removed from the initial connection dialog**. The setting to toggle that display has also been removed.
-- **The layout of the connection dialog has been re-worked**. The dialog was getting a little too "big", and it has been "shrunk" considerably.
-- **New default notification sound**. Thanks to maximilianfeix for the new WAV file!
-- **The settings dialog no longer has a limit to the font size**. The settings dialog will now appear in whatever font size is set for the application.
-- **The "Server information" menu has been reworked**. Information about currently connected servers is now "prettier", and better organized. Which requested IRCv3 extensions were requested and acknowledged (that is, that are supported by the current server) are now displayed in this menu.
-- **Channel searches can now be case-insensitive**. Turned on by default. This setting can be turned off on the "channel list" dialog.
-- **Tabs now have a "title" in the connection dialog**. This will only be visible if "simplified dialogs" is turned off (the default).
-- **The `ctcp()` plugin event now triggers for CTCP requests as well as replies**.
-- **New command: `/ping`**. This sends a `CTCP PING` to a user, and displays the round trip time (in milliseconds).
-- **New command: `/color`**. This can be used to set the highlight color for nicknames in chat and channel userlists. This is network specific, stored in the configuration file. It works exactly the same as setting a nickname color in the channel userlist right click menu, only now it can be done from a command or a script.
-- **New command: `/uncolor`**. This removes the highlight color for a nickname in chat and channel userlists.
-- **The `mode()` and `unmode()` plugin events are now passed lists rather than tuples**.
-- **The default `Levenshtein distance` has been set to `2`**. This should speed up the spellchecker on slower machines without sacrificing too much accuracy.
-- **Autocomplete for all "visible" nicknames can now be enabled for channel windows**. This is disabled by default, and can be toggled in the settings dialog.
-- **Scripting error messages are now more verbose**.
-- **Major code cleanup**. The code has been cleaned up considerably.
-- **Many, many bugfixes**. More bugfixes than usual, thanks to the assistance from Brian Olliff and the people of the MansionNET IRC Network.
-
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
 |==============================================================================|
@@ -164,6 +143,16 @@ What's new:
   the plugin mouse-hover tooltip, as that was the only place it was used.
 * Bugfix: evaluating mathematical statements in scripts and aliases was broken
   and causing the Log Manager to crash the client.
+* Changed the "checked" checkbox icon for menus.
+* Bugfix: the maximum nickname length was not being properly retrieved from the
+  server.
+* The "/join" and "/nick" dialogs will now show the "join channel" and "change
+  nick" dialogs (respectively) when called with no arguments.
+* The "/nick" command now checks the entered nickname against the server
+  maximum nickname length, and rejects nicknames that are too long.
+* Added an option to open the Python editor to the Plugin Manager.
+* Information in the server information menu is now more specific, and explains
+  more about what specific entries mean.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |
@@ -176,6 +165,8 @@ What's new:
   rather than tuples.
 * The plugin event "me()" now more accurately represents how very long messages
   are broken up and sent.
+* New Plugin inherited method: "math()". This evaluates a mathematical statement
+  exactly the same way that "/alias" and "if" does, and returns the result.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.100                                 |
