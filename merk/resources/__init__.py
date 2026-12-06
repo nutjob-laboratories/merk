@@ -301,6 +301,8 @@ HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
 
 PING_RESULT_PRECISION				= ".2f"
 
+DEFAULT_FONT_KERNING				= 100
+
 # |---------------------------|
 # | Message display templates |
 # |---------------------------|
@@ -705,15 +707,18 @@ INVALID_ZERO						= 17
 INVALID_TOO_SMALL					= 18
 INVALID_TOO_BIG						= 19
 INVALID_NEGATIVE					= 20
+INVALID_KERN						= 21
 ALL_VALID_SETTINGS					= 0
 
 MINIMUM_CHAT_LENGTH_TRIGGER			= 50
 MINIMUM_FONT_POINT_SIZE				= 8
 MINIMUM_USERLIST_WIDTH				= 5
+MINIMUM_FONT_KERNING				= 1
 
 MAXIMUM_LEVENSHTEIN					= 5
 MAXIMUM_NICK_ATTEMPTS				= 10
 MAXIMUM_LOG_VIEW_SIZE				= 10000
+MAXIMUM_FONT_KERNING				= 500
 
 # Plugin method error codes
 
@@ -1024,6 +1029,13 @@ class HTMLCheckBox(QCheckBox):
 		doc = QTextDocument()
 		doc.setDefaultFont(self.font())
 		doc.setDocumentMargin(0)
+
+		# Make sure the HTML display never breaks
+		# up over multiple lines
+		option = QTextOption()
+		option.setWrapMode(QTextOption.NoWrap)
+		doc.setDefaultTextOption(option)
+
 		doc.setHtml(self._html)
 
 		if text_width is None:

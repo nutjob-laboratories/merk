@@ -5203,6 +5203,7 @@ class Merk(QMainWindow):
 		elif msgBox.clickedButton() == apply_button:
 			self.app.setStyle(newstyle)
 			font = self.app.font()
+			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
 			self.app.setFont(font)
 			self.setAllFont(font)
 			if config.QT_WINDOW_STYLE:
@@ -7135,6 +7136,9 @@ class Merk(QMainWindow):
 								self.setWindowTitle(' ')
 							else:
 								self.setWindowTitle(self.application_title_name)
+
+def percent_to_spacing(percent):
+	return (percent - 100) / 100
 
 class MerkSubwindow(QMdiSubWindow):
 	def __init__(self, parent=None):

@@ -1308,6 +1308,12 @@ def check_for_sane_values(setting,value):
 	if type(value)==type(1):
 		if value<0: return INVALID_NEGATIVE
 
+	if setting==("font_kerning_percentage"):
+		if value<MINIMUM_FONT_KERNING:
+			return INVALID_KERN
+		if value>MAXIMUM_FONT_KERNING:
+			return INVALID_KERN
+
 	if setting==("chat_message_max_length"):
 		if value<MINIMUM_CHAT_LENGTH_TRIGGER:
 			return INVALID_TOO_SMALL
@@ -7328,6 +7334,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						reason = "value is too big"
 					elif check==INVALID_NEGATIVE:
 						reason = "value cannot be less than zero"
+					elif check==INVALID_KERN:
+						reason = f"invalid font kerning, must be between {MINIMUM_FONT_KERNING} and {MAXIMUM_FONT_KERNING}; 100 is the default"
 					elif check==INVALID_IMAGE:
 						supported_formats = QImageReader.supportedImageFormats()
 						all_filetypes = []

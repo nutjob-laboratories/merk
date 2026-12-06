@@ -592,7 +592,7 @@ class Dialog(QDialog):
 
 		self.newfont = None
 		self.default_font = True
-		self.fontLabel.setText(f"&nbsp;Font: <b>{font_name}, {font_size} pt</b>")
+		self.fontLabel.setText(f"&nbsp;<b>{font_name}, {font_size} pt</b>")
 		self.changed.show()
 		self.boldApply()
 		self.restart.show()
@@ -614,7 +614,7 @@ class Dialog(QDialog):
 			font_name = pfs[0]
 			font_size = pfs[1]
 
-			self.fontLabel.setText(f"&nbsp;Font: <b>{font_name}, {font_size} pt</b>")
+			self.fontLabel.setText(f"&nbsp;<b>{font_name}, {font_size} pt</b>")
 			self.changed.show()
 			self.boldApply()
 			self.restart.show()
@@ -1049,6 +1049,7 @@ class Dialog(QDialog):
 			self.autocompleteChans.setEnabled(True)
 			self.autocompleteServers.setEnabled(True)
 			self.autocompleteAllVis.setEnabled(True)
+			self.autocompleteMe.setEnabled(True)
 			if self.enableEmojis.isChecked() or self.enableAscii.isChecked():
 				self.autocompleteEmojis.setEnabled(True)
 			else:
@@ -1078,6 +1079,7 @@ class Dialog(QDialog):
 			self.autocompleteMethods.setEnabled(False)
 			self.autocompleteServers.setEnabled(False)
 			self.autocompleteAllVis.setEnabled(False)
+			self.autocompleteMe.setEnabled(False)
 
 		self.changed.show()
 		self.boldApply()
@@ -2535,6 +2537,20 @@ class Dialog(QDialog):
 		self.boldApply()
 		self.selector.setFocus()
 
+	def updateKern(self,state):
+		self.FONT_KERNING = self.fontKern.value()
+		self.changed.show()
+		self.restart.show()
+		self.boldApply()
+
+	def setKernDefault(self):
+		self.FONT_KERNING = DEFAULT_FONT_KERNING
+		self.fontKern.setValue(DEFAULT_FONT_KERNING)
+		if self.FONT_KERNING != config.FONT_KERNING:
+			self.changed.show()
+			self.restart.show()
+			self.boldApply()
+
 	def eventFilter(self, source, event):
 		if source == self.selector.viewport() and event.type() == QEvent.Wheel:
 			return True
@@ -2661,6 +2677,7 @@ class Dialog(QDialog):
 		self.MAX_LOG_DISPLAY_SIZE = config.MAX_LOG_DISPLAY_SIZE
 		self.changed_advanced_setting = False
 		self.encoding_changed = False
+		self.FONT_KERNING = config.FONT_KERNING
 
 		self.parent.settings_dialog_open = True
 
@@ -4607,7 +4624,7 @@ class Dialog(QDialog):
 		font_name = pfs[0]
 		font_size = pfs[1]
 
-		self.fontLabel = QLabel(f"&nbsp;Font: <b>{font_name}, {font_size} pt</b>",self)
+		self.fontLabel = QLabel(f"&nbsp;<b>{font_name}, {font_size} pt</b>",self)
 
 		fontButton = QPushButton("")
 		fontButton.clicked.connect(self.menuFont)
@@ -4632,17 +4649,6 @@ class Dialog(QDialog):
 		fontLayout.addStretch()
 		fontLayout.addWidget(fontDefault)
 
-		self.styleDescription = QLabel("""
-			<small>
-			This setting controls how <b>subwindows</b> and <b>widgets</b> look. Different <b>styles</b>
-			use different sets of <b>widgets</b>. <a href='https://www.qt.io/'><b>Qt</b></a> comes with a number of them
-			pre-installed, and you can select which one to use here.
-			</small>
-			""")
-		self.styleDescription.setWordWrap(True)
-		self.styleDescription.setAlignment(Qt.AlignJustify)
-		self.styleDescription.setOpenExternalLinks(True)
-
 		self.qtStyle = QComboBox(self)
 		self.qtStyle.addItem(config.QT_WINDOW_STYLE)
 		for s in QT_STYLES:
@@ -4656,11 +4662,9 @@ class Dialog(QDialog):
 		styleLayout.addStretch()
 
 		self.darkDescription = QLabel("""
-			<small>
-			<b>Dark mode</b> changes the application palette to darker colors.
-			<b><i>If dark mode is enabled or disabled, <u>the application must be restarted to use the
-			new palette</u>.</i></b>
-			</small>
+			<small><center>
+			Enabling <b>dark mode</b> requires a <b>restart</b> of the application.
+			</center></small>
 			""")
 		self.darkDescription.setWordWrap(True)
 		self.darkDescription.setAlignment(Qt.AlignJustify)
@@ -4840,6 +4844,28 @@ class Dialog(QDialog):
 			self.centerMDI.setEnabled(False)
 			self.tileMDI.setEnabled(False)
 
+		self.fontKernLabel = QLabel("<b><a href=\"https://en.wikipedia.org/wiki/Kerning\">Kerning</a></b> at ")
+		self.fontKernLabel.setOpenExternalLinks(True)
+		self.fontKernLabelSpec = QLabel("% of normal")
+		self.fontKern = QSpinBox()
+		self.fontKern.setRange(MINIMUM_FONT_KERNING,MAXIMUM_FONT_KERNING)
+		self.fontKern.setValue(self.FONT_KERNING)
+		self.fontKern.valueChanged.connect(self.updateKern)
+
+		kernDefault = QPushButton("Reset to default")
+		kernDefault.clicked.connect(self.setKernDefault)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		kernDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		kernDefault.setAutoDefault(False)
+
+		kernLayout = QHBoxLayout()
+		kernLayout.addWidget(self.fontKernLabel)
+		kernLayout.addWidget(self.fontKern)
+		kernLayout.addWidget(self.fontKernLabelSpec)
+		kernLayout.addStretch()
+		kernLayout.addWidget(kernDefault)
+
 		mdiOpts = QHBoxLayout()
 		mdiOpts.addStretch()
 		mdiOpts.addWidget(self.scaleMDI)
@@ -4848,20 +4874,22 @@ class Dialog(QDialog):
 		mdiOpts.addStretch()
 		appearanceLayout = QVBoxLayout()
 		appearanceLayout.setSpacing(0)
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>dark mode</b>"))
-		appearanceLayout.addWidget(self.darkDescription)
-		appearanceLayout.addWidget(QLabel(' '))
-		appearanceLayout.addLayout(app2Layout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font</b>"))
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font settings</b>"))
 		appearanceLayout.addLayout(fontLayout)
 		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(kernLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>dark mode</b>"))
+		appearanceLayout.addWidget(self.darkDescription)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(app2Layout)
+		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>widget style</b>"))
-		appearanceLayout.addWidget(self.styleDescription)
 		appearanceLayout.addLayout(app1Layout)
 		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>workspace background image</b>"))
 		appearanceLayout.addLayout(backgroundLayout)
+		appearanceLayout.addStretch()
 		appearanceLayout.addLayout(mdiOpts)
 		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>force default text style on...</b>"))
@@ -5960,6 +5988,11 @@ class Dialog(QDialog):
 		if config.AUTOCOMPLETE_ALL_NICKNAMES: self.autocompleteAllVis.setChecked(True)
 		self.autocompleteAllVis.stateChanged.connect(self.changedSetting)
 
+		self.autocompleteMe = HTMLCheckBox(self)
+		self.autocompleteMe.setHtml(f"My nickname")
+		if config.INCLUDE_SELF_IN_AUTOCOMPLETE: self.autocompleteMe.setChecked(True)
+		self.autocompleteMe.stateChanged.connect(self.changedSetting)
+
 		if not config.ENABLE_AUTOCOMPLETE:
 			self.autocompleteCommands.setEnabled(False)
 			self.autocompleteNicks.setEnabled(False)
@@ -5973,6 +6006,7 @@ class Dialog(QDialog):
 			self.autocompleteMethods.setEnabled(False)
 			self.autocompleteServers.setEnabled(False)
 			self.autocompleteAllVis.setEnabled(False)
+			self.autocompleteMe.setEnabled(False)
 
 		if not config.ENABLE_ALIASES:
 			self.autocompleteAlias.setEnabled(False)
@@ -6025,9 +6059,15 @@ class Dialog(QDialog):
 		asL6.addWidget(self.autocompleteAllVis)
 		asL6.addStretch()
 
+		asL7 = QHBoxLayout()
+		asL7.addStretch()
+		asL7.addWidget(self.autocompleteMe)
+		asL7.addStretch()
+
 		autoSetCenter = QVBoxLayout()
 		autoSetCenter.addLayout(asL5)
 		autoSetCenter.addLayout(asL6)
+		autoSetCenter.addLayout(asL7)
 		autoSetCenter.addWidget(QLabel(' '))
 		autoSetCenter.addLayout(asL1)
 		autoSetCenter.addLayout(asL2)
@@ -8657,6 +8697,7 @@ class Dialog(QDialog):
 		config.CASE_INSENSITIVE_LIST_SEARCH = self.ignoreCase.isChecked()
 		config.MARK_END_OF_LOADED_LOG = self.markLog.isChecked()
 		config.AUTOCOMPLETE_ALL_NICKNAMES = self.autocompleteAllVis.isChecked()
+		config.INCLUDE_SELF_IN_AUTOCOMPLETE = self.autocompleteMe.isChecked()
 		
 		if config.DECODING_TYPE!=self.DECODING_TYPE:
 			changed_main_codec = True
@@ -8833,6 +8874,7 @@ class Dialog(QDialog):
 
 		if self.newfont!=None:
 			config.APPLICATION_FONT = self.newfont.toString()
+			self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
 			self.setFont(self.newfont)
 			self.parent.app.setFont(self.newfont)
 			self.parent.setFont(self.newfont)
@@ -8845,9 +8887,17 @@ class Dialog(QDialog):
 					QFontDatabase.addApplicationFont(f)
 				_fontstr = QFontDatabase.applicationFontFamilies(fid)[0]
 				font = QFont(_fontstr,BUNDLED_FONT_SIZE)
+				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
 				self.setFont(font)
 				self.parent.app.setFont(font)
 				self.parent.setAllFont(font)
+
+		if self.FONT_KERNING!=config.FONT_KERNING:
+			config.FONT_KERNING = self.FONT_KERNING
+			font = self.parent.app.font()
+			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(self.FONT_KERNING))
+			self.parent.app.setFont(font)
+			self.parent.setAllFont(font)
 
 		# Set the font height for rendering
 		f = self.parent.app.font()
@@ -9062,3 +9112,6 @@ class Dialog(QDialog):
 
 		# Close the dialog
 		self.close()
+
+def percent_to_spacing(percent):
+	return (percent - 100) / 100

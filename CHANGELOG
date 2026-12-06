@@ -1,4 +1,31 @@
 |------------------------------------------------------------------------------|
+|                                    0.500.200                                 |
+|------------------------------------------------------------------------------|
+
+What's new:
+
+- **Users can now change the application font [kerning](https://en.wikipedia.org/wiki/Kerning)**. Users can set the application font kerning by percentage, from 1% of normal kerning to 500% of normal kerning, with 100% being the default. This setting can be changed instantly in the "settings" dialog, or by using the `/config` command (which requires a restart).
+- **The user's own nickname can be autocompleted**. This option is disabled by default.
+- **The user's own nickname is now highlighted in input, if the "highlight input" option is turned on**.
+
+|==============================================================================|
+|                              APPLICATION CHANGES                             |
+|==============================================================================|
+
+* The nickname the client is using is now included in nickname highlighting in
+  input.
+* Added an option to autocomplete the user's own nickname. This is turned off
+  by default.
+* Users can now set the application's font kerning. The application's font
+  kerning has been a long-standing complaint from some users (they thought the
+  kerning was too large). Now, users can change the font kerning via percentage:
+  1% of normal to 500% of normal, with the default being 100%. This can be
+  changed via the "settings" dialog (which will apply the settings instantly) or
+  via the "/config" command (which will require a restart).
+* Bugfix: the new HTML checkboxes introduced in the last version could break up
+  over multiple lines with font changes; this is now prevented.
+
+|------------------------------------------------------------------------------|
 |                                    0.500.150                                 |
 |------------------------------------------------------------------------------|
 

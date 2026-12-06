@@ -5104,7 +5104,7 @@ class TextInputWidget(QPlainTextEdit):
 							nicks = (self.parent.nicks if self.parent.window_type == CHANNEL_WINDOW 
 									 else self.parent.client.all_visible_nicknames)
 						for nick in nicks:
-							if nick == self.parent.client.nickname:
+							if nick == self.parent.client.nickname and config.INCLUDE_SELF_IN_AUTOCOMPLETE==False:
 								continue
 							if fnmatch.fnmatch(nick.lower(), f"{text.lower()}*"):
 								cursor.setPosition(block.position() + left)
@@ -5400,7 +5400,6 @@ class Highlighter(QSyntaxHighlighter):
 				else:
 					hnicks = self.parent.nicks
 				for nick in hnicks:
-					if nick==self.parent.client.nickname: continue
 					if nick==word_object.group():
 						do_not_spellcheck.append(nick)
 						self.setFormat(word_object.start(), word_object.end() - word_object.start(), nickformat)

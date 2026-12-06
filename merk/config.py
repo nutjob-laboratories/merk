@@ -492,9 +492,13 @@ PLUGIN_CTCP = True
 PLUGIN_INPUT = True
 CASE_INSENSITIVE_LIST_SEARCH = True
 AUTOCOMPLETE_ALL_NICKNAMES = False
+INCLUDE_SELF_IN_AUTOCOMPLETE = False
+FONT_KERNING = DEFAULT_FONT_KERNING
 
 def build_settings():
 	settings = {
+		"font_kerning_percentage": FONT_KERNING,
+		"autocomplete_my_nick": INCLUDE_SELF_IN_AUTOCOMPLETE,
 		"autocomplete_all_visible_nicks": AUTOCOMPLETE_ALL_NICKNAMES,
 		"case_insensitive_channel_list_search": CASE_INSENSITIVE_LIST_SEARCH,
 		"enable_plugin_input_event": PLUGIN_INPUT,
@@ -946,6 +950,10 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "font_kerning_percentage" in settings:
+		settings["font_kerning_percentage"] = FONT_KERNING
+	if not "autocomplete_my_nick" in settings:
+		settings["autocomplete_my_nick"] = INCLUDE_SELF_IN_AUTOCOMPLETE
 	if not "autocomplete_all_visible_nicks" in settings:
 		settings["autocomplete_all_visible_nicks"] = AUTOCOMPLETE_ALL_NICKNAMES
 	if not "case_insensitive_channel_list_search" in settings:
@@ -2288,6 +2296,8 @@ def load_settings(filename):
 	global PLUGIN_INPUT
 	global CASE_INSENSITIVE_LIST_SEARCH
 	global AUTOCOMPLETE_ALL_NICKNAMES
+	global INCLUDE_SELF_IN_AUTOCOMPLETE
+	global FONT_KERNING
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2297,6 +2307,8 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		FONT_KERNING = settings["font_kerning_percentage"]
+		INCLUDE_SELF_IN_AUTOCOMPLETE = settings["autocomplete_my_nick"]
 		AUTOCOMPLETE_ALL_NICKNAMES = settings["autocomplete_all_visible_nicks"]
 		CASE_INSENSITIVE_LIST_SEARCH = settings["case_insensitive_channel_list_search"]
 		PLUGIN_INPUT = settings["enable_plugin_input_event"]
