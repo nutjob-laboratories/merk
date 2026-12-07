@@ -494,9 +494,11 @@ CASE_INSENSITIVE_LIST_SEARCH = True
 AUTOCOMPLETE_ALL_NICKNAMES = False
 INCLUDE_SELF_IN_AUTOCOMPLETE = False
 FONT_KERNING = DEFAULT_FONT_KERNING
+ONLY_SET_KERNING_TO_CHAT = False
 
 def build_settings():
 	settings = {
+		"font_kerning_only_for_chat": ONLY_SET_KERNING_TO_CHAT,
 		"font_kerning_percentage": FONT_KERNING,
 		"autocomplete_my_nick": INCLUDE_SELF_IN_AUTOCOMPLETE,
 		"autocomplete_all_visible_nicks": AUTOCOMPLETE_ALL_NICKNAMES,
@@ -950,6 +952,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "font_kerning_only_for_chat" in settings:
+		settings["font_kerning_only_for_chat"] = ONLY_SET_KERNING_TO_CHAT
 	if not "font_kerning_percentage" in settings:
 		settings["font_kerning_percentage"] = FONT_KERNING
 	if not "autocomplete_my_nick" in settings:
@@ -2298,6 +2302,7 @@ def load_settings(filename):
 	global AUTOCOMPLETE_ALL_NICKNAMES
 	global INCLUDE_SELF_IN_AUTOCOMPLETE
 	global FONT_KERNING
+	global ONLY_SET_KERNING_TO_CHAT
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2307,6 +2312,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		ONLY_SET_KERNING_TO_CHAT = settings["font_kerning_only_for_chat"]
 		FONT_KERNING = settings["font_kerning_percentage"]
 		INCLUDE_SELF_IN_AUTOCOMPLETE = settings["autocomplete_my_nick"]
 		AUTOCOMPLETE_ALL_NICKNAMES = settings["autocomplete_all_visible_nicks"]

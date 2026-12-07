@@ -308,16 +308,17 @@ class Dialog(QDialog):
 		self.credits_tab.setLayout(credLayout)
 
 		patron_list = QLabel(f"""
-			<small><center>
-				   Ilmari Lauhakangas, Boris, Michael, Jim Kost,<br>
-				   Brian, Harry Oxnard, Vincent, Wayne Windsor,<br>
-				   Brian, Nancy Hetrick, Nancy Golumbia, Toni<br>
-				   Dewees, Drew Diller, Allison L Perrine, Dust<br>
-				   Machine, Ray Hatfield, Nick Peters, Michael<br>
-				   Clemens, Tommy Olsen, Necrosand, Harry Oxnard,<br>
-				   dustmachine, photoplasia, robotmachine,<br>
-				   Terrence de Kat (raphidae@EFnet), cipher
-			</small></center>
+			<center><b>
+				   Ilmari Lauhakangas, Boris, Michael,<br>
+				   Jim Kost, Brian, Harry Oxnard, Vincent,<br>
+				   Wayne Windsor, Brian, Nancy Hetrick, Nancy<br>
+				   Golumbia, Toni Dewees, Drew Diller, Allison<br>
+				   L Perrine, Ray Hatfield, Nick Peters,<br>
+				   Michael Clemens, Tommy Olsen, Necrosand,<br>
+				   Harry Oxnard, dustmachine, photoplasia,<br>
+				   robotmachine, Terrence de Kat, cipher,<br>
+				   phil
+			</b></center>
 			""")
 		patron_list.setAlignment(Qt.AlignJustify)
 		patron_list.setOpenExternalLinks(True)

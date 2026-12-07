@@ -651,7 +651,8 @@ if __name__ == '__main__':
 		f = font.pointSize()
 		if f<config.MINIMUM_FONT_SIZE:
 			font.setPointSize(config.MINIMUM_FONT_SIZE)
-		font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+		if not config.ONLY_SET_KERNING_TO_CHAT:
+			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
 		app.setFont(font)
 	else:
 		# Load in fonts from the resources 
@@ -661,7 +662,8 @@ if __name__ == '__main__':
 			QFontDatabase.addApplicationFont(f)
 		_fontstr = QFontDatabase.applicationFontFamilies(fid)[0]
 		font = QFont(_fontstr,BUNDLED_FONT_SIZE)
-		font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+		if not config.ONLY_SET_KERNING_TO_CHAT:
+			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
 		app.setFont(font)
 
 	# If a new Qt window style has been passed...

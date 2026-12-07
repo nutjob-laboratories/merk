@@ -101,7 +101,10 @@ def SizeDialog(obj):
 
 def SettingsDialog(app,obj):
 	x = Settings(app,obj)
-	return x
+	info = x.get_settings_information(app,obj)
+	del x
+	
+	return info
 
 def StylerDialog(client,chat,obj):
 	x = Styler(client,chat,obj,False)

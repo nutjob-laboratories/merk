@@ -690,20 +690,6 @@ class Dialog(QDialog):
 		separator.setFrameShape(QFrame.VLine)
 		separator.setFrameShadow(QFrame.Sunken)
 
-		# leftColumn = QVBoxLayout()
-		# leftColumn.setSpacing(0)
-		# leftColumn.addWidget(self.system_style)
-		# leftColumn.addWidget(self.link_style)
-		# leftColumn.addWidget(self.self_style)
-		# leftColumn.addWidget(self.action_style)
-
-		# rightColumn = QVBoxLayout()
-		# rightColumn.setSpacing(0)
-		# rightColumn.addWidget(self.error_style)
-		# rightColumn.addWidget(self.server_style)
-		# rightColumn.addWidget(self.user_style)
-		# rightColumn.addWidget(self.notice_style)
-
 		leftColumn = QVBoxLayout()
 		leftColumn.setSpacing(0)
 		leftColumn.addWidget(self.server_style)

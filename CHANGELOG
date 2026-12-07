@@ -5,8 +5,10 @@
 What's new:
 
 - **Users can now change the application font [kerning](https://en.wikipedia.org/wiki/Kerning)**. Users can set the application font kerning by percentage, from 1% of normal kerning to 500% of normal kerning, with 100% being the default. This setting can be changed instantly in the "settings" dialog, or by using the `/config` command (which requires a restart).
+- **Users can choose to set the font kerning *only* on chat displays**. This setting is disabled by default. Changing this setting requires a restart.
 - **The user's own nickname can be autocompleted**. This option is disabled by default.
 - **The user's own nickname is now highlighted in input, if the "highlight input" option is turned on**.
+- **The "Settings" dialog is now interstitial**. This means that the no other part of the application can be interacted with while the dialog is open. The application will still run and perform functions, but users can not do anything else in the application until the dialog is closed.
 - **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
 
 |==============================================================================|
@@ -29,6 +31,11 @@ What's new:
   distinguishing between the two could be a little difficult (especially at
   higher resolutions). The "admin" icon has been changed to a "purple" color
   from "magenta".
+* Added a setting to set the font kerning percentage ONLY for chat displays.
+  This setting is disabled by default, and requires a restart.
+* The "settings" dialog is now interstitial; that means that when the dialog is
+  open, no other part of the application can be interacted with until the
+  window is closed.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

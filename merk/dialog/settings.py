@@ -313,7 +313,7 @@ class Dialog(QDialog):
 
 	def backgroundDefault(self):
 		self.CUSTOM_MDI_BACKGROUND = ""
-		self.backgroundLabel.setText("&nbsp;<b>No background image</b>")
+		self.backgroundLabel.setText("&nbsp;<b>Default image</b>")
 		self.rerender_mdi = True
 		self.changed.show()
 		self.boldApply()
@@ -2556,10 +2556,6 @@ class Dialog(QDialog):
 			return True
 		return super().eventFilter(source, event)
 
-	def closeEvent(self, event):
-		self.parent.settings_dialog_open = False
-		event.accept()
-
 	def __init__(self,app=None,parent=None):
 		super(Dialog,self).__init__(parent)
 
@@ -2678,8 +2674,6 @@ class Dialog(QDialog):
 		self.changed_advanced_setting = False
 		self.encoding_changed = False
 		self.FONT_KERNING = config.FONT_KERNING
-
-		self.parent.settings_dialog_open = True
 
 		LINK_TO_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
 
@@ -3492,7 +3486,7 @@ class Dialog(QDialog):
 		self.showAwayStatus.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.dcPrivate = HTMLCheckBox(self)
-		self.dcPrivate.setHtml(f"Double click user for private chat")
+		self.dcPrivate.setHtml(f"Double-click user for private chat")
 		if config.DOUBLECLICK_TO_OPEN_PRIVATE_CHAT: self.dcPrivate.setChecked(True)
 		self.dcPrivate.stateChanged.connect(self.changedSetting)
 
@@ -4497,7 +4491,7 @@ class Dialog(QDialog):
 		self.autoJoin.stateChanged.connect(self.changedSetting)
 
 		self.dblNick = HTMLCheckBox(self)
-		self.dblNick.setHtml(f"Double click nicks in chat to message")
+		self.dblNick.setHtml(f"Double-click nicks in chat to private message")
 		if config.CLICK_NICK_IN_CHAT_FOR_PRIVATE: self.dblNick.setChecked(True)
 		self.dblNick.stateChanged.connect(self.changedSetting)
 
@@ -4521,6 +4515,7 @@ class Dialog(QDialog):
 		msLayout.addWidget(self.showColors)
 		msLayout.addWidget(self.showLinks)
 		msLayout.addWidget(self.undMention)
+		msLayout.addWidget(self.dblNick)
 		msLayout.addWidget(self.writeScroll)
 		msLayout.addWidget(self.showFullMode)
 		msLayout.addWidget(self.ignoreChannelNotice)
@@ -4539,7 +4534,6 @@ class Dialog(QDialog):
 		pmLayout.addWidget(self.writeMessageOut)
 		pmLayout.addWidget(self.writePrivate)
 		pmLayout.addWidget(self.ignoreCreateWindow)
-		pmLayout.addWidget(self.dblNick)
 
 		self.partMsg = EmojiQuitAutocomplete(self)
 		self.partMsg.setText(self.default_quit_part)
@@ -4630,12 +4624,13 @@ class Dialog(QDialog):
 		fontButton.clicked.connect(self.menuFont)
 		fontButton.setAutoDefault(False)
 
-		fontDefault = QPushButton("Reset to default")
+		fontDefault = QPushButton(" Default font ")
 		fontDefault.clicked.connect(self.setFontDefault)
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 		fontDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		fontDefault.setAutoDefault(False)
+		fontDefault.setToolTip("Reset to default")
 
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
@@ -4798,7 +4793,7 @@ class Dialog(QDialog):
 		self.backgroundLabel = QLabel(f" ",self)
 
 		if config.CUSTOM_MDI_BACKGROUND=="":
-			self.backgroundLabel.setText("&nbsp;<b>No background image</b>")
+			self.backgroundLabel.setText("&nbsp;<b>Default image</b>")
 		else:
 			lt = elide_text(os.path.basename(config.CUSTOM_MDI_BACKGROUND),20)
 			self.backgroundLabel.setText(f"&nbsp;<b>{lt}</b>")
@@ -4807,12 +4802,13 @@ class Dialog(QDialog):
 		backgroundButton.clicked.connect(self.getBackground)
 		backgroundButton.setAutoDefault(False)
 
-		backgroundDefault = QPushButton("Reset to default")
+		backgroundDefault = QPushButton(" Default image ")
 		backgroundDefault.clicked.connect(self.backgroundDefault)
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 		backgroundDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		backgroundDefault.setAutoDefault(False)
+		backgroundDefault.setToolTip("Reset to default")
 
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
@@ -4844,20 +4840,20 @@ class Dialog(QDialog):
 			self.centerMDI.setEnabled(False)
 			self.tileMDI.setEnabled(False)
 
-		self.fontKernLabel = QLabel("<b><a href=\"https://en.wikipedia.org/wiki/Kerning\">Kerning</a></b> at ")
-		self.fontKernLabel.setOpenExternalLinks(True)
+		self.fontKernLabel = QLabel("<b>Font kerning</b> at ")
 		self.fontKernLabelSpec = QLabel("% of normal")
 		self.fontKern = QSpinBox()
 		self.fontKern.setRange(MINIMUM_FONT_KERNING,MAXIMUM_FONT_KERNING)
 		self.fontKern.setValue(self.FONT_KERNING)
 		self.fontKern.valueChanged.connect(self.updateKern)
 
-		kernDefault = QPushButton("Reset to default")
+		kernDefault = QPushButton(" Default kerning ")
 		kernDefault.clicked.connect(self.setKernDefault)
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 		kernDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		kernDefault.setAutoDefault(False)
+		kernDefault.setToolTip("Reset to default")
 
 		kernLayout = QHBoxLayout()
 		kernLayout.addWidget(self.fontKernLabel)
@@ -4865,6 +4861,19 @@ class Dialog(QDialog):
 		kernLayout.addWidget(self.fontKernLabelSpec)
 		kernLayout.addStretch()
 		kernLayout.addWidget(kernDefault)
+
+		self.kernChat = HTMLCheckBox(self)
+		self.kernChat.setHtml(f"Set <b>font kerning</b> only for chat displays")
+		if config.ONLY_SET_KERNING_TO_CHAT: self.kernChat.setChecked(True)
+		self.kernChat.stateChanged.connect(self.changedSettingRestart)
+
+		kcLayout = QHBoxLayout()
+		kcLayout.addStretch()
+		kcLayout.addWidget(self.kernChat)
+		kcLayout.addStretch()
+
+		kernDesc = QLabel("<center><small>Changing <a href=\"https://en.wikipedia.org/wiki/Kerning\"><b>font kerning</b></a> may require a <b>restart</b>.</small></center>")
+		kernDesc.setOpenExternalLinks(True)
 
 		mdiOpts = QHBoxLayout()
 		mdiOpts.addStretch()
@@ -4877,7 +4886,11 @@ class Dialog(QDialog):
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font settings</b>"))
 		appearanceLayout.addLayout(fontLayout)
 		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(kernDesc)
+		appearanceLayout.addStretch()
 		appearanceLayout.addLayout(kernLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(kcLayout)
 		appearanceLayout.addStretch()
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>dark mode</b>"))
 		appearanceLayout.addWidget(self.darkDescription)
@@ -5291,7 +5304,7 @@ class Dialog(QDialog):
 		justifyLayout.addStretch()
 
 		self.windowbarClick = HTMLCheckBox(self)
-		self.windowbarClick.setHtml(f"Double click to maximize subwindow")
+		self.windowbarClick.setHtml(f"Double-click to maximize subwindow")
 		if config.WINDOWBAR_DOUBLECLICK_TO_SHOW_MAXIMIZED: self.windowbarClick.setChecked(True)
 		self.windowbarClick.stateChanged.connect(self.menuChange)
 
@@ -5754,7 +5767,7 @@ class Dialog(QDialog):
 		self.showLongMessage.stateChanged.connect(self.changedSetting)
 
 		self.enableNickClick = HTMLCheckBox(self)
-		self.enableNickClick.setHtml(f"Double click nick display to change nickname")
+		self.enableNickClick.setHtml(f"Double-click nick display to change nickname")
 		if config.DOUBLECLICK_NICK_DISPLAY: self.enableNickClick.setChecked(True)
 		self.enableNickClick.stateChanged.connect(self.changedSetting)
 
@@ -5817,12 +5830,13 @@ class Dialog(QDialog):
 		subwbackgroundButton.clicked.connect(self.getsubwBackground)
 		subwbackgroundButton.setAutoDefault(False)
 
-		swbackgroundDefault = QPushButton("Reset to default")
+		swbackgroundDefault = QPushButton(" No image ")
 		swbackgroundDefault.clicked.connect(self.subwbackgroundDefault)
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 		swbackgroundDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		swbackgroundDefault.setAutoDefault(False)
+		swbackgroundDefault.setToolTip("Reset to default")
 
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
@@ -6763,9 +6777,9 @@ class Dialog(QDialog):
 		self.playButton.clicked.connect(self.playSound)
 		self.playButton.setAutoDefault(False)
 		self.playButton.setIcon(QIcon(PLAY_ICON))
-		self.playButton.setToolTip("Play sound")
+		self.playButton.setToolTip(" Play sound ")
 
-		self.soundDefaultButton = QPushButton("Reset to default")
+		self.soundDefaultButton = QPushButton(" Default sound ")
 		self.soundDefaultButton.clicked.connect(self.soundDefault)
 		self.soundDefaultButton.setAutoDefault(False)
 		self.soundDefaultButton.setToolTip("Reset to default")
@@ -8235,6 +8249,21 @@ class Dialog(QDialog):
 
 		self.setFixedSize(self.finalLayout.sizeHint())
 
+		# This changes the mouse cursor outside the window for
+		# some reason, so until we figure that out, it's
+		# going to stay commented out
+		# self.setModal(True)
+
+	@staticmethod
+	def get_settings_information(app=None,parent=None):
+		dialog = Dialog(app,parent)
+		r = dialog.exec_()
+		if r:
+			return None
+		return None
+
+		self.close()
+
 	def save(self,restarting=False):
 
 		got_errors = False
@@ -8698,6 +8727,7 @@ class Dialog(QDialog):
 		config.MARK_END_OF_LOADED_LOG = self.markLog.isChecked()
 		config.AUTOCOMPLETE_ALL_NICKNAMES = self.autocompleteAllVis.isChecked()
 		config.INCLUDE_SELF_IN_AUTOCOMPLETE = self.autocompleteMe.isChecked()
+		config.ONLY_SET_KERNING_TO_CHAT = self.kernChat.isChecked()
 		
 		if config.DECODING_TYPE!=self.DECODING_TYPE:
 			changed_main_codec = True
@@ -8874,7 +8904,10 @@ class Dialog(QDialog):
 
 		if self.newfont!=None:
 			config.APPLICATION_FONT = self.newfont.toString()
-			self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			if not config.ONLY_SET_KERNING_TO_CHAT:
+				self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			else:
+				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
 			self.setFont(self.newfont)
 			self.parent.app.setFont(self.newfont)
 			self.parent.setFont(self.newfont)
@@ -8887,7 +8920,10 @@ class Dialog(QDialog):
 					QFontDatabase.addApplicationFont(f)
 				_fontstr = QFontDatabase.applicationFontFamilies(fid)[0]
 				font = QFont(_fontstr,BUNDLED_FONT_SIZE)
-				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+				if not config.ONLY_SET_KERNING_TO_CHAT:
+					font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+				else:
+					font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
 				self.setFont(font)
 				self.parent.app.setFont(font)
 				self.parent.setAllFont(font)
@@ -8895,7 +8931,11 @@ class Dialog(QDialog):
 		if self.FONT_KERNING!=config.FONT_KERNING:
 			config.FONT_KERNING = self.FONT_KERNING
 			font = self.parent.app.font()
-			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(self.FONT_KERNING))
+			if not config.ONLY_SET_KERNING_TO_CHAT:
+				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			else:
+				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
+			self.setFont(font)
 			self.parent.app.setFont(font)
 			self.parent.setAllFont(font)
 

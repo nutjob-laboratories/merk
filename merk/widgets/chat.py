@@ -539,6 +539,11 @@ class Window(QMainWindow):
 		# Set input language for spell checker
 		self.input.changeLanguage(self.language)
 
+		if config.ONLY_SET_KERNING_TO_CHAT:
+			font = self.chat.font()
+			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			self.chat.setFont(font)
+
 		# Nickname display
 		self.nick_display = QLabel(f"<b>{self.client.nickname}&nbsp;</b>")
 		self.mode_display = QLabel("")
@@ -5588,3 +5593,6 @@ class ChatViewer(QTextBrowser):
 								return
 
 		super().mouseDoubleClickEvent(event)
+
+def percent_to_spacing(percent):
+	return (percent - 100) / 100
