@@ -7,6 +7,7 @@ What's new:
 - **Users can now change the application font [kerning](https://en.wikipedia.org/wiki/Kerning)**. Users can set the application font kerning by percentage, from 1% of normal kerning to 500% of normal kerning, with 100% being the default. This setting can be changed instantly in the "settings" dialog, or by using the `/config` command (which requires a restart).
 - **The user's own nickname can be autocompleted**. This option is disabled by default.
 - **The user's own nickname is now highlighted in input, if the "highlight input" option is turned on**.
+- **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
 
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
@@ -24,6 +25,10 @@ What's new:
   via the "/config" command (which will require a restart).
 * Bugfix: the new HTML checkboxes introduced in the last version could break up
   over multiple lines with font changes; this is now prevented.
+* Users found the "owner" and "admin" userlist icons too similar in color, and
+  distinguishing between the two could be a little difficult (especially at
+  higher resolutions). The "admin" icon has been changed to a "purple" color
+  from "magenta".
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |
