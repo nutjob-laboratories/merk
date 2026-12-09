@@ -162,6 +162,8 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 				cursor.movePosition(QTextCursor.End)
 				self.setTextCursor(cursor)
 
+		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
+			pass
 		else:
 			return super().keyPressEvent(event)
 
@@ -291,6 +293,8 @@ class EmojiAwayAutocomplete(QPlainTextEdit):
 				cursor.movePosition(QTextCursor.End)
 				self.setTextCursor(cursor)
 
+		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
+			pass
 		else:
 			return super().keyPressEvent(event)
 
@@ -8905,9 +8909,9 @@ class Dialog(QDialog):
 		if self.newfont!=None:
 			config.APPLICATION_FONT = self.newfont.toString()
 			if not config.ONLY_SET_KERNING_TO_CHAT:
-				self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+				self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 			else:
-				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
+				font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(100))
 			self.setFont(self.newfont)
 			self.parent.app.setFont(self.newfont)
 			self.parent.setFont(self.newfont)
@@ -8921,9 +8925,9 @@ class Dialog(QDialog):
 				_fontstr = QFontDatabase.applicationFontFamilies(fid)[0]
 				font = QFont(_fontstr,BUNDLED_FONT_SIZE)
 				if not config.ONLY_SET_KERNING_TO_CHAT:
-					font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+					font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 				else:
-					font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
+					font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(100))
 				self.setFont(font)
 				self.parent.app.setFont(font)
 				self.parent.setAllFont(font)
@@ -8932,9 +8936,9 @@ class Dialog(QDialog):
 			config.FONT_KERNING = self.FONT_KERNING
 			font = self.parent.app.font()
 			if not config.ONLY_SET_KERNING_TO_CHAT:
-				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+				font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 			else:
-				font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(100))
+				font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(100))
 			self.setFont(font)
 			self.parent.app.setFont(font)
 			self.parent.setAllFont(font)
@@ -9152,6 +9156,3 @@ class Dialog(QDialog):
 
 		# Close the dialog
 		self.close()
-
-def percent_to_spacing(percent):
-	return (percent - 100) / 100

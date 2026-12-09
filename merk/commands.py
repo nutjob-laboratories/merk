@@ -1685,7 +1685,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	if len(tokens)>=1:
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'kick' and len(tokens)>=2:
 			tokens.pop(0)
-			if tokens[0][:1]=='#':
+			if tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+':
 				# It's a channel, so do nothing; this will be handled
 				# by handleCommonCommands()
 				pass

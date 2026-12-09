@@ -10,6 +10,9 @@ What's new:
 - **The user's own nickname is now highlighted in input, if the "highlight input" option is turned on**.
 - **The "Settings" dialog is now interstitial**. This means that the no other part of the application can be interacted with while the dialog is open. The application will still run and perform functions, but users can not do anything else in the application until the dialog is closed.
 - **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
+- **The default "workspace" background image has been changed to fix the "new" logo/icon**.
+- **Issuing a kick or kick/ban from the userlist menu now prompts the user for a kick message**. The "kick message" dialog can also kick users *without* a message.
+- **Many bugfixes**.
 
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
@@ -36,6 +39,20 @@ What's new:
 * The "settings" dialog is now interstitial; that means that when the dialog is
   open, no other part of the application can be interacted with until the
   window is closed.
+* The default "workspace" background image has been changed to fit the new
+  logo/icon.
+* Bugfix: toggling the "channel information display" and "userlist" could cause
+  the chat display to end up somewhere in the middle.
+* Reworked some of the layout for the "about" dialog.
+* Added Brian to the "contributors" tab in the "about" dialog.
+* Bugfix: pressing enter into the "set away message" dialog, and the entry boxes
+  for both the "away" and "quit" message in the "settings" dialog, could cause
+  a newline to be inserted into the message, as well as moving the cursor.
+* The application now prompts for a "kick" message when using the "kick" and
+  "kick & ban" entries from the "Channel administration" section of the userlist
+  menu.
+* Bugfix: away and quit messages could not properly interpolate aliases that
+  contained emojis or ASCIImoji shortcodes. 
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

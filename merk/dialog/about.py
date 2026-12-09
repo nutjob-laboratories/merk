@@ -308,17 +308,17 @@ class Dialog(QDialog):
 		self.credits_tab.setLayout(credLayout)
 
 		patron_list = QLabel(f"""
-			<center><b>
-				   Ilmari Lauhakangas, Boris, Michael,<br>
-				   Jim Kost, Brian, Harry Oxnard, Vincent,<br>
-				   Wayne Windsor, Brian, Nancy Hetrick, Nancy<br>
-				   Golumbia, Toni Dewees, Drew Diller, Allison<br>
-				   L Perrine, Ray Hatfield, Nick Peters,<br>
-				   Michael Clemens, Tommy Olsen, Necrosand,<br>
-				   Harry Oxnard, dustmachine, photoplasia,<br>
-				   robotmachine, Terrence de Kat, cipher,<br>
-				   phil
-			</b></center>
+			<p style="text-align: center; font-weight: bold;">
+				   Ilmari Lauhakangas, Boris, Michael, Jim<br>
+				   Kost, Terrence de Kat, Nick Peters, Ray<br>
+				   Hatfield, Brian, Harry Oxnard, Nancy<br>
+				   Hetrick, Nancy Golumbia, photoplasia,<br>
+				   Necrosand, Allison L Perrine, cipher,<br>
+				   robotmachine, Michael Clemens, phil,<br>
+				   Harry Oxnard, Tommy Olsen, Vincent,<br>
+				   Wayne Windsor, Drew Diller, dustmachine,<br>
+				   Toni Dewees, fox
+			</p>
 			""")
 		patron_list.setAlignment(Qt.AlignJustify)
 		patron_list.setOpenExternalLinks(True)
@@ -334,9 +334,10 @@ class Dialog(QDialog):
 		coffeeLayout.addStretch()
 
 		patronLayout = QVBoxLayout()
-		patronLayout.addStretch()
+		# patronLayout.addStretch()
 		patronLayout.addLayout(coffeeLayout)
-		patronLayout.addStretch()
+		patronLayout.addWidget(QLabel(f"<center><big><b>The {APPLICATION_NAME} Support Society</b></big></center>"))
+		# patronLayout.addStretch()
 		patronLayout.addLayout(patListLayout)
 		patronLayout.addStretch()
 
@@ -350,7 +351,8 @@ class Dialog(QDialog):
 			</big>Other contributions by<br><big>
 			<a href=\"https://github.com/robotmachine\">Brian Carter</a><br>
 			<a href=\"https://github.com/BreadcrumbPattie\">Stefan Petrovic</a><br>
-			<a href=\"https://github.com/GlobeDotters\">Ivan \"Avatar\" Todorov</a><br><br>
+			<a href=\"https://github.com/GlobeDotters\">Ivan \"Avatar\" Todorov</a><br>
+			<a href=\"https://github.com/CybeardSec\">Brian \"Cybeardsec\" Olliff</a><br><br>
 
 			</big>Other support from<big><br>
 			<a href=\"https://inthemansion.com/\">MansionNET IRC Network</a><br>

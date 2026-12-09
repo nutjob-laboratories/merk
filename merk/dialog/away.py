@@ -107,6 +107,8 @@ class EmojiAutocomplete(QPlainTextEdit):
 				cursor.movePosition(QTextCursor.End)
 				self.setTextCursor(cursor)
 
+		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
+			pass
 		else:
 			return super().keyPressEvent(event)
 
@@ -196,7 +198,6 @@ class Dialog(QDialog):
 
 		awayInfoBox = QGroupBox("",self)
 		awayInfoBox.setLayout(awayLayout)
-		awayInfoBox.setStyleSheet("QGroupBox { font: bold; } QGroupBox::title { subcontrol-position: top center; }")
 
 		finalLayout = QVBoxLayout()
 		finalLayout.addWidget(awayInfoBox)

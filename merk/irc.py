@@ -510,7 +510,7 @@ class IRC_Connection(irc.IRCClient):
 					self.sendLine(f"LIST")
 					self.last_list_request = time.time()
 
-			if self.uptime>=DELAYED_CHANNELLIST_PAUSE:
+			if self.uptime>=DELAYED_CHANNEL_LIST_PAUSE:
 				if len(self.server_channel_list)==0 and not self.did_second_delayed_channel_list_retrieval:
 					self.did_second_delayed_channel_list_retrieval = True
 					self.sendLine(f"LIST")

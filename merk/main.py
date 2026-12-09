@@ -2503,10 +2503,6 @@ class Merk(QMainWindow):
 				if client.last_interaction>config.AUTOAWAY_TIME:
 					if not client.is_away:
 						msg = config.DEFAULT_AWAY_MESSAGE
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 						if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 							w = self.getServerSubWindow(client)
 							if w:
@@ -2514,6 +2510,10 @@ class Merk(QMainWindow):
 								commands.buildTemporaryAliases(self,c)
 								msg = commands.interpolateAliases(msg)
 								commands.TEMPORARY_ALIAS = {}
+						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 						client.away(msg)
 						client.away_msg = msg
 						client.autoaway = True
@@ -3153,8 +3153,14 @@ class Merk(QMainWindow):
 			if hasattr(c,"chat"):
 				if config.ONLY_SET_KERNING_TO_CHAT:
 					f = c.chat.font()
-					f.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
-					c.setFont(f)
+					f.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
+					c.chat.setFont(f)
+
+			if hasattr(c,"input"):
+				if not config.ONLY_SET_KERNING_TO_CHAT:
+					f = c.input.font()
+					f.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
+					c.input.setFont(f)
 
 		if is_deleted(w)==False:
 			self.MDI.setActiveSubWindow(w)
@@ -3487,14 +3493,14 @@ class Merk(QMainWindow):
 			if hasattr(c,"client"):
 				if c.window_type==SERVER_WINDOW:
 					msg = config.DEFAULT_QUIT_MESSAGE
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 					if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 						commands.buildTemporaryAliases(self,c)
 						msg = commands.interpolateAliases(msg)
 						commands.TEMPORARY_ALIAS = {}
+					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 					c.client.quit(msg)
 			else:
 				if hasattr(c,"force_close"): c.force_close = True
@@ -5208,7 +5214,7 @@ class Merk(QMainWindow):
 		elif msgBox.clickedButton() == apply_button:
 			self.app.setStyle(newstyle)
 			font = self.app.font()
-			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 			self.app.setFont(font)
 			self.setAllFont(font)
 			if config.QT_WINDOW_STYLE:
@@ -6561,22 +6567,24 @@ class Merk(QMainWindow):
 						self.quitting[c.client.client_id] = 0
 						if disco_msg==None:
 							msg = config.DEFAULT_QUIT_MESSAGE
+							if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
+								commands.buildTemporaryAliases(self,c)
+								msg = commands.interpolateAliases(msg)
+								commands.TEMPORARY_ALIAS = {}
 							if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 							if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 							if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
 							if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 						else:
+							if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
+								commands.buildTemporaryAliases(self,c)
+								disco_msg = commands.interpolateAliases(disco_msg)
+								commands.TEMPORARY_ALIAS = {}
 							if config.ENABLE_MARKDOWN_MARKUP: disco_msg = markdown_to_irc(disco_msg)
 							if config.ENABLE_IRC_COLOR_MARKUP: disco_msg = inject_irc_colors(disco_msg)
 							if config.ENABLE_EMOJI_SHORTCODES: disco_msg = emojize(disco_msg,config.EMOJI_LANGUAGE)
 							if config.ENABLE_ASCIIMOJI_SHORTCODES: disco_msg = asciimojize(disco_msg)
 							msg = disco_msg
-
-						if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
-							commands.buildTemporaryAliases(self,c)
-							msg = commands.interpolateAliases(msg)
-							commands.TEMPORARY_ALIAS = {}
-
 						c.client.quit(msg)
 
 					self.buildWindowbar()
@@ -7137,9 +7145,6 @@ class Merk(QMainWindow):
 								self.setWindowTitle(' ')
 							else:
 								self.setWindowTitle(self.application_title_name)
-
-def percent_to_spacing(percent):
-	return (percent - 100) / 100
 
 class MerkSubwindow(QMdiSubWindow):
 	def __init__(self, parent=None):

@@ -41,6 +41,7 @@ from .set_bind import Dialog as SetBind
 from .set_file import Dialog as SetFilename
 from .method_name import Dialog as SetMethodName
 from .get_stub import Dialog as SetStubInfo
+from .get_kick import Dialog as Kick
 
 def SetStubDialog(obj):
 	x = SetStubInfo(obj)
@@ -189,6 +190,14 @@ def NewNickDialog(nick,obj):
 def AwayDialog(obj):
 	x = Away(obj)
 	info = x.get_away_information(obj)
+	del x
+
+	if not info: return None
+	return info
+
+def KickDialog(obj,user):
+	x = Kick(obj,user)
+	info = x.get_kick_information(obj,user)
 	del x
 
 	if not info: return None

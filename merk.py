@@ -437,9 +437,6 @@ if __name__ == '__main__':
 		else:
 			return True
 
-	def percent_to_spacing(percent):
-		return (percent - 100) / 100
-
 	if args.help:
 		if is_running_from_pyinstaller():
 			help_text = parser.format_help()
@@ -652,7 +649,7 @@ if __name__ == '__main__':
 		if f<config.MINIMUM_FONT_SIZE:
 			font.setPointSize(config.MINIMUM_FONT_SIZE)
 		if not config.ONLY_SET_KERNING_TO_CHAT:
-			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 		app.setFont(font)
 	else:
 		# Load in fonts from the resources 
@@ -663,7 +660,7 @@ if __name__ == '__main__':
 		_fontstr = QFontDatabase.applicationFontFamilies(fid)[0]
 		font = QFont(_fontstr,BUNDLED_FONT_SIZE)
 		if not config.ONLY_SET_KERNING_TO_CHAT:
-			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 		app.setFont(font)
 
 	# If a new Qt window style has been passed...

@@ -272,13 +272,13 @@ class Window(QMainWindow):
 			# Set the rerender timer to a random
 			# amount of seconds from 2 minutes to
 			# 3 minutes
-			self.force_chat_log_rerender = random.randint(MIN_RERENDER_TIME_W_HOSTMASK, MAX_RERENDER_TIME_W_HOSTMASK)
+			self.force_chat_log_rerender = random.randint(MIN_RERENDER_FETCH_HOSTMASK, MAX_RERENDER_FETCH_HOSTMASK)
 
 			# If the server supports hostmasks in NAMES
 			# replies, then set the rerender timer for a
 			# shorter time
 			if self.client.support_hostmasks_in_names:
-				self.force_chat_log_rerender = random.randint(MIN_RERENDER_TIME_WO_HOSTMASK, MAX_RERENDER_TIME_WO_HOSTMASK)
+				self.force_chat_log_rerender = random.randint(MIN_RERENDER_NOFETCH_HOSTMASK	, MAX_RERENDER_NOFETCH_HOSTMASK	)
 
 			# Turn off rerendering if the config file
 			# says to
@@ -541,8 +541,12 @@ class Window(QMainWindow):
 
 		if config.ONLY_SET_KERNING_TO_CHAT:
 			font = self.chat.font()
-			font.setLetterSpacing(QFont.AbsoluteSpacing, percent_to_spacing(config.FONT_KERNING))
+			font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 			self.chat.setFont(font)
+		else:
+			font = self.input.font()
+			font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
+			self.input.setFont(font)
 
 		# Nickname display
 		self.nick_display = QLabel(f"<b>{self.client.nickname}&nbsp;</b>")
@@ -2146,9 +2150,7 @@ class Window(QMainWindow):
 
 		self.repaint()
 
-
 	def showTopic(self):
-
 		self.channel_mode_display.show()
 		if config.SHOW_CHANNEL_NAME:
 			self.channel_mode_display.show()
@@ -2162,6 +2164,7 @@ class Window(QMainWindow):
 			self.channel_users_display.hide()
 			self.topic_spacer.hide()
 		self.updateTitle()
+		QTimer.singleShot(100, lambda: self.moveChatToBottom(True))
 
 	def tickUptime(self,uptime):
 
@@ -2236,10 +2239,10 @@ class Window(QMainWindow):
 		if (self.window_type==CHANNEL_WINDOW or self.window_type==PRIVATE_WINDOW) and config.AUTOMATICALLY_RERENDER_CHAT and config.HIGHLIGHT_NICKS_IN_CHAT:
 			if self.force_chat_log_rerender==0 or self.rerendered_chat==True:
 				self.rerendered_chat = False
-				self.force_chat_log_rerender = self.uptime + random.randint(MIN_RERENDER_TIME_W_HOSTMASK, MAX_RERENDER_TIME_W_HOSTMASK)
+				self.force_chat_log_rerender = self.uptime + random.randint(MIN_RERENDER_FETCH_HOSTMASK, MAX_RERENDER_FETCH_HOSTMASK)
 
 				if self.client.support_hostmasks_in_names:
-					self.force_chat_log_rerender = self.uptime + random.randint(MIN_RERENDER_TIME_WO_HOSTMASK, MAX_RERENDER_TIME_WO_HOSTMASK)
+					self.force_chat_log_rerender = self.uptime + random.randint(MIN_RERENDER_NOFETCH_HOSTMASK	, MAX_RERENDER_NOFETCH_HOSTMASK	)
 		else:
 			self.rerendered_chat = True
 			self.force_chat_log_rerender = 0
@@ -2480,8 +2483,38 @@ class Window(QMainWindow):
 			banmask = f"*@{h}"
 		else:
 			banmask = f"{nick}"
-		self.client.mode(self.name,True,"b",None,None,banmask)
-		self.client.kick(self.name,nick)
+		msg = dialog.KickDialog(self,nick)
+		if msg and msg!=False:
+			if msg and msg!=True:
+				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
+					commands.buildTemporaryAliases(self.parent,self)
+					msg = commands.interpolateAliases(msg)
+					commands.TEMPORARY_ALIAS = {}
+				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
+				self.client.mode(self.name,True,"b",None,None,banmask)
+				self.client.kick(self.name,nick,msg)
+			elif msg==True:
+				self.client.mode(self.name,True,"b",None,None,banmask)
+				self.client.kick(self.name,nick)
+
+	def menuKickUser(self,nick):
+		msg = dialog.KickDialog(self,nick)
+		if msg and msg!=False:
+			if msg and msg!=True:
+				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
+					commands.buildTemporaryAliases(self.parent,self)
+					msg = commands.interpolateAliases(msg)
+					commands.TEMPORARY_ALIAS = {}
+				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
+				self.client.kick(self.name,nick,msg)
+			elif msg==True:
+				self.client.kick(self.name,nick)
 
 	def menuDoColor(self,user_nick,user_hostmask):
 		c = self.getNicknameColor(user_nick,user_hostmask)
@@ -3071,7 +3104,7 @@ class Window(QMainWindow):
 			opMenu.addSeparator()
 
 			act = QAction(QIcon(KICK_ICON),f"Kick \"{user_nick}\"", self)
-			act.triggered.connect(lambda : self.client.kick(self.name,user_nick))
+			act.triggered.connect(lambda : self.menuKickUser(user_nick))
 			opMenu.addAction(act)
 
 			act = QAction(QIcon(BAN_ICON),f"Ban \"{user_nick}\"", self)
@@ -5593,6 +5626,3 @@ class ChatViewer(QTextBrowser):
 								return
 
 		super().mouseDoubleClickEvent(event)
-
-def percent_to_spacing(percent):
-	return (percent - 100) / 100
