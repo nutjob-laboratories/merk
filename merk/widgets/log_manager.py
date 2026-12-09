@@ -441,9 +441,13 @@ class Window(QMainWindow):
 		self.search.returnPressed.connect(self.on_search)
 		self.search.setPlaceholderText("Search terms...")
 
+		fm = QFontMetrics(self.search.font())
+		TOOLBAR_BUTTON_SIZE = fm.height()
+		TOOLBAR_BUTTON_ICON_SIZE = int(fm.height() * 0.95)
+
 		search_icon = QLabel()
 		pixmap = QPixmap(SEARCH_ICON)
-		pixmap = pixmap.scaled(INTERFACE_BUTTON_SIZE, INTERFACE_BUTTON_SIZE, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+		pixmap = pixmap.scaled(TOOLBAR_BUTTON_SIZE, TOOLBAR_BUTTON_SIZE, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 		search_icon.setPixmap(pixmap)
 		search_icon.setAlignment(Qt.AlignCenter)
 
@@ -451,8 +455,8 @@ class Window(QMainWindow):
 		self.forward.setIcon(QIcon(NEXT_ICON))
 		self.forward.setToolTip("Next result")
 		self.forward.clicked.connect(self.on_search)
-		self.forward.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-		self.forward.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+		self.forward.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+		self.forward.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 		self.forward.setFlat(True)
 		self.forward.setStyleSheet("QPushButton:focus { border: none; outline: none; }")
 
@@ -460,8 +464,8 @@ class Window(QMainWindow):
 		self.backward.setIcon(QIcon(PREVIOUS_ICON))
 		self.backward.setToolTip("Previous result")
 		self.backward.clicked.connect(self.on_back)
-		self.backward.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-		self.backward.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+		self.backward.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+		self.backward.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 		self.backward.setFlat(True)
 		self.backward.setStyleSheet("QPushButton:focus { border: none; outline: none; }")
 

@@ -41,6 +41,7 @@ import time
 import keyword
 import pkgutil
 import encodings
+import base64
 
 import emoji
 
@@ -153,31 +154,6 @@ PYQT_ICON							= ":/icon-pyqt.png"
 PLUS_ICON							= ":/icon-plus.png"
 MINUS_ICON							= ":/icon-minus.png"
 SORT_ICON							= ":/icon-sort.png"
-
-# |------------------------------|
-# | User list status 48x48 icons |
-# |------------------------------|
-
-ADMIN_USER							= ":/gui-admin.png"
-HALFOP_USER							= ":/gui-halfop.png"
-OP_USER								= ":/gui-op.png"
-OWNER_USER							= ":/gui-owner.png"
-VOICE_USER							= ":/gui-voice.png"
-NORMAL_USER							= ":/gui-normal.png"
-PROTECTED_USER						= ":/gui-protected.png"
-
-# |---------------------------------------|
-# | User list status 48x48 icons for bots |
-# |---------------------------------------|
-
-BOT_ADMIN_USER						= ":/gui-b_admin.png"
-BOT_HALFOP_USER						= ":/gui-b_halfop.png"
-BOT_OP_USER							= ":/gui-b_op.png"
-BOT_OWNER_USER						= ":/gui-b_owner.png"
-BOT_VOICE_USER						= ":/gui-b_voice.png"
-BOT_NORMAL_USER						= ":/gui-b_normal.png"
-BOT_NORMAL_USER_DARK				= ":/gui-b_normal_dark.png"
-BOT_PROTECTED_USER					= ":/gui-b_protected.png"
 
 # |-------------|
 # | 32x32 icons |
@@ -524,15 +500,6 @@ NO_SPACE_PLAIN_TEXT_ACTION 			= f'''
 	</tbody>
 </table>'''
 
-NO_SPACE_PLAIN_TEXT_ACTION_W_BORDER = f'''
-<table width="100%" border="0" cellspacing="1" cellpadding="1">
-	<tbody>
-		<tr>
-			<td><small>{WIDGET_TEXT_TEMPLATE_TAG}</small></td>
-		</tr>
-	</tbody>
-</table>'''
-
 TEXT_SEPARATOR						= f'''
 <table width="100%" border="0" cellspacing="2" cellpadding="0">
 	<tbody>
@@ -785,6 +752,9 @@ SYSTEM_PREPEND_OPTIONS = [
 
 # GUI constants
 
+KICK_DIALOG_TYPE					= 0
+KICKBAN_DIALOG_TYPE					= 1
+
 # Sizes and layout stuff
 
 CHAT_WINDOW_WIDGET_SPACING			= 5
@@ -794,8 +764,6 @@ MAXIMUM_ERRONEOUS_NICKNAME_LENGTH	= 9
 USERLIST_ICON_SIZE_ADDON			= 5
 STYLE_COLOR_BUTTON_ADDON_SIZE		= 0
 SETTINGS_BUTTON_ADDON_SIZE			= 6
-INTERFACE_BUTTON_SIZE				= 18
-INTERFACE_BUTTON_ICON_SIZE			= 18
 OPTION_BUTTON_ICON_SIZE				= 10
 OPTION_BUTTON_BUTTON_SIZE			= 15
 CHANNEL_STATUS_ICON_SIZE_PERCENT	= 0.75
@@ -874,7 +842,18 @@ COLOR_REPLACE_REGEX = re.compile(
 	re.IGNORECASE,
 )
 
-# Channel status names
+# Channel status
+
+OP_STATUS							= "#00b200"
+VOICE_STATUS						= "#007acc"
+OWN_STATUS							= "#e62e00"
+ADMIN_STATUS						= "#936fdd"
+HALFOP_STATUS						= "#cccc00"
+PROTECT_STATUS						= "#ed5fed"
+
+BOT_ID_COLOR_DARK					= "black"
+BOT_ID_COLOR_LIGHT					= "white"
+BOT_ID_COLOR_STATUS					= "white"
 
 CHANNEL_ADMIN_TITLE					= "Channel Administrator"
 CHANNEL_OWNER_TITLE					= "Channel Owner"
@@ -1969,6 +1948,195 @@ class DisabledMenuLabel(QLabel):
 # | Custom widget helper functions |
 # |--------------------------------|
 
+def colorBotPixmapMenu(color):
+	size = CUSTOM_MENU_ICON_SIZE
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+
+	margin = size // 16
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
+
+	font = QFont()
+	font.setBold(True)
+	font.setPixelSize(max(1, int(size * 0.625)))
+	painter.setFont(font)
+	painter.setPen(QColor("white"))
+
+	metrics = QFontMetricsF(font)
+	ink_bounds = metrics.tightBoundingRect("B")
+	x = (size - metrics.horizontalAdvance("B")) / 2
+	baseline_y = size / 2 - ink_bounds.center().y()
+	painter.drawText(QPointF(x, baseline_y), "B")
+
+	painter.end()
+	return pixmap
+
+def colorPixmapMenu(color):
+	size = CUSTOM_MENU_ICON_SIZE
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+
+	margin = size // 16
+	painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
+	painter.end()
+
+	return pixmap
+
+def pixmapToImg(pixmap):
+	buffer = QBuffer()
+	buffer.open(QIODevice.WriteOnly)
+	pixmap.save(buffer, "PNG")
+	return "data:image/png;base64," + base64.b64encode(buffer.data()).decode("ascii")
+
+def nocolorIcon():
+	pixmap = QPixmap(32, 32)
+	pixmap.fill(Qt.transparent)
+
+	return QIcon(pixmap)
+
+def nocolorPixmap():
+	pixmap = QPixmap(32, 32)
+	pixmap.fill(Qt.transparent)
+
+	return pixmap
+
+def nocolorLightBotIcon():
+
+	size = 32
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+
+	# Centered white B
+	painter.setPen(QColor("white"))
+	font = QFont()
+	font.setBold(True)
+	font.setPixelSize(20)
+	painter.setFont(font)
+	painter.drawText(pixmap.rect(), Qt.AlignCenter, "B")
+
+	painter.end()
+
+	return QIcon(pixmap)
+
+def nocolorDarkBotIcon():
+
+	size = 32
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+
+	# Centered white B
+	painter.setPen(QColor(BOT_ID_COLOR_DARK))
+	font = QFont()
+	font.setBold(True)
+	font.setPixelSize(20)
+	painter.setFont(font)
+	painter.drawText(pixmap.rect(), Qt.AlignCenter, "B")
+
+	painter.end()
+
+	return QIcon(pixmap)
+
+def colorBotPixmap(color):
+
+	size = 32
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawEllipse(2, 2, 28, 28)
+
+	painter.setPen(QColor(BOT_ID_COLOR_LIGHT))
+	font = QFont()
+	font.setBold(True)
+	font.setPixelSize(20)
+	painter.setFont(font)
+	painter.drawText(pixmap.rect(), Qt.AlignCenter, "B")
+
+	painter.end()
+
+	return pixmap
+
+def colorBotIcon(color):
+
+	size = 32
+	pixmap = QPixmap(size, size)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawEllipse(2, 2, 28, 28)
+
+	painter.setPen(QColor(BOT_ID_COLOR_STATUS))
+	font = QFont()
+	font.setBold(True)
+	font.setPixelSize(20)
+	painter.setFont(font)
+	painter.drawText(pixmap.rect(), Qt.AlignCenter, "B")
+
+	painter.end()
+
+	return QIcon(pixmap)
+
+def colorIcon(color):
+	pixmap = QPixmap(32, 32)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawEllipse(2, 2, 28, 28)  # Replace with another shape as needed
+	painter.end()
+
+	return QIcon(pixmap)
+
+def colorSquareIcon(color):
+	pixmap = QPixmap(32, 32)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawRect(2, 2, 28, 28)
+	painter.end()
+
+	return QIcon(pixmap)
+
+def colorPixmap(color):
+	pixmap = QPixmap(32, 32)
+	pixmap.fill(Qt.transparent)
+
+	painter = QPainter(pixmap)
+	painter.setRenderHint(QPainter.Antialiasing)
+	painter.setBrush(QColor(color))
+	painter.setPen(Qt.NoPen)
+	painter.drawEllipse(2, 2, 28, 28)  # Replace with another shape as needed
+	painter.end()
+
+	return pixmap
+
 def textSeparatorLabel(obj,text):
 
 	return QLabel( TEXT_SEPARATOR.replace(WIDGET_TEXT_TEMPLATE_TAG,text.upper()) )
@@ -2044,20 +2212,6 @@ def plainTextClickable(self,text,func):
 def noSpacePlainTextAction(self,text):
 		
 	tsLabel = QLabel( NO_SPACE_PLAIN_TEXT_ACTION.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
-	tsAction = QWidgetAction(self)
-	tsAction.setDefaultWidget(tsLabel)
-
-	return tsAction
-
-def noSpacePlainTextActionBorder(self,text,darkmode):
-
-	if darkmode:
-		border_color = "darkGray"
-	else:
-		border_color = "lightGray"
-		
-	tsLabel = QLabel( NO_SPACE_PLAIN_TEXT_ACTION_W_BORDER.replace(WIDGET_TEXT_TEMPLATE_TAG,text) )
-	tsLabel.setStyleSheet(f"border: 1px solid {border_color}; padding: -1px;")
 	tsAction = QWidgetAction(self)
 	tsAction.setDefaultWidget(tsLabel)
 

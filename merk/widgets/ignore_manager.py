@@ -179,20 +179,24 @@ class Window(QMainWindow):
 				}}
 			""")
 
+		fm = QFontMetrics(self.font())
+		TOOLBAR_BUTTON_SIZE = fm.height()
+		TOOLBAR_BUTTON_ICON_SIZE = int(fm.height() * 0.95)
+
 		self.add = QPushButton("")
 		self.add.setIcon(QIcon(PLUS_ICON))
 		self.add.setToolTip("Add ignore")
 		self.add.clicked.connect(self.add_key)
-		self.add.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-		self.add.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+		self.add.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+		self.add.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 		self.add.setFlat(True)
 
 		self.remove = QPushButton("")
 		self.remove.setIcon(QIcon(MINUS_ICON))
 		self.remove.setToolTip("Remove ignore")
 		self.remove.clicked.connect(self.remove_key)
-		self.remove.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-		self.remove.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+		self.remove.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+		self.remove.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 		self.remove.setFlat(True)
 		self.remove.hide()
 
@@ -200,8 +204,8 @@ class Window(QMainWindow):
 		self.brefresh.setIcon(QIcon(REFRESH_ICON))
 		self.brefresh.setToolTip("Force chat refresh")
 		self.brefresh.clicked.connect(self.refresh_key)
-		self.brefresh.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-		self.brefresh.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+		self.brefresh.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+		self.brefresh.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 		self.brefresh.setFlat(True)
 		self.brefresh.setEnabled(False)
 

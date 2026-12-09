@@ -228,7 +228,7 @@ class Merk(QMainWindow):
 		self.flash_time = config.FLASH_SYSTRAY_SPEED
 		self.notifications = False
 
-		self.tray_blank_icon = QIcon(NORMAL_USER)
+		self.tray_blank_icon = nocolorIcon()
 		self.tray_icon = QIcon(APPLICATION_ICON)
 
 		self.tray = QSystemTrayIcon() 
@@ -5350,9 +5350,9 @@ class Merk(QMainWindow):
 		self.settingsMenu.addAction(entry)
 
 		if config.SIMPLIFIED_DIALOGS:
-			entry = QAction(QIcon(self.checked_icon),"Simplified dialogs", self)
+			entry = QAction(QIcon(self.checked_icon),"Hide dialog descriptive text", self)
 		else:
-			entry = QAction(QIcon(self.unchecked_icon),"Simplified dialogs", self)
+			entry = QAction(QIcon(self.unchecked_icon),"Hide dialog descriptive text", self)
 		entry.triggered.connect(self.settingsSimplified)
 		self.settingsMenu.addAction(entry)
 

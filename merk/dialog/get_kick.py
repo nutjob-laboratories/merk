@@ -36,6 +36,8 @@ import fnmatch
 
 class EmojiAutocomplete(QPlainTextEdit):
 
+	enter=pyqtSignal()
+
 	def __init__(self, *args):
 		QPlainTextEdit.__init__(self, *args)
 
@@ -108,7 +110,7 @@ class EmojiAutocomplete(QPlainTextEdit):
 				self.setTextCursor(cursor)
 
 		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
-			pass
+			self.enter.emit()
 		else:
 			return super().keyPressEvent(event)
 
@@ -121,8 +123,8 @@ class EmojiAutocomplete(QPlainTextEdit):
 class Dialog(QDialog):
 
 	@staticmethod
-	def get_kick_information(parent=None,user=None):
-		dialog = Dialog(parent,user)
+	def get_kick_information(parent=None,user=None,ktype=None):
+		dialog = Dialog(parent,user,ktype)
 		r = dialog.exec_()
 
 		if r == QDialog.Rejected:
@@ -140,13 +142,17 @@ class Dialog(QDialog):
 
 		return retval
 
-	def __init__(self,parent=None,user=None):
+	def __init__(self,parent=None,user=None,ktype=None):
 		super(Dialog,self).__init__(parent)
 
 		self.parent = parent
 		self.user = user
+		self.ktype = ktype
 
-		self.setWindowTitle(f"Kick User")
+		if ktype==KICK_DIALOG_TYPE:
+			self.setWindowTitle(f"Kick User")
+		elif ktype==KICKBAN_DIALOG_TYPE:
+			self.setWindowTitle(f"Kick and Ban User")
 		self.setWindowIcon(QIcon(GO_AWAY_ICON))
 
 		kickLayout = QHBoxLayout()
@@ -180,7 +186,11 @@ class Dialog(QDialog):
 
 		ok_button = buttons.button(QDialogButtonBox.Ok)
 
-		ok_button.setText(f" Kick {user} from {self.parent.name} ")
+		if ktype==KICK_DIALOG_TYPE:
+			ok_button.setText(f" Kick {user} from {self.parent.name} ")
+		elif ktype==KICKBAN_DIALOG_TYPE:
+			ok_button.setText(f" Kick and ban {user} from {self.parent.name} ")
+
 		font = ok_button.font()
 		font.setBold(True)
 		ok_button.setFont(font)
@@ -191,6 +201,8 @@ class Dialog(QDialog):
 
 		buttons.accepted.connect(self.accept)
 		buttons.rejected.connect(self.reject)
+
+		self.kick.enter.connect(self.accept)
 
 		kickInfoBox = QGroupBox("",self)
 		kickInfoBox.setLayout(kickLayout)

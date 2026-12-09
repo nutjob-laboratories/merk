@@ -336,14 +336,18 @@ class Window(QMainWindow):
 			# The server window toolbar
 			serverBar = QHBoxLayout()
 
+			fm = QFontMetrics(self.font())
+			TOOLBAR_BUTTON_SIZE = fm.height()
+			TOOLBAR_BUTTON_ICON_SIZE = int(fm.height() * 0.95)
+
 			# Server information button
 			self.server_info_menu = buildServerSettingsMenu(self,self.client)
 			self.info_button = QPushButton("")
 			self.info_button.setIcon(QIcon(INFO_MENU_ICON))
 			self.info_button.setMenu(self.server_info_menu)
 			self.info_button.setToolTip("Server information")
-			self.info_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.info_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.info_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.info_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.info_button.setFlat(True)
 			self.info_button.setFocusPolicy(Qt.NoFocus)
 			self.info_button.setStyleSheet("QPushButton::menu-indicator { image: none; width: 0px; }")
@@ -354,8 +358,8 @@ class Window(QMainWindow):
 			self.join_button.setIcon(QIcon(CHANNEL_MENU_ICON))
 			self.join_button.clicked.connect(self.joinChannel)
 			self.join_button.setToolTip("Join a channel")
-			self.join_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.join_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.join_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.join_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.join_button.setFlat(True)
 			serverBar.addWidget(self.join_button)
 
@@ -364,8 +368,8 @@ class Window(QMainWindow):
 			self.nick_button.setIcon(QIcon(USER_MENU_ICON))
 			self.nick_button.clicked.connect(self.changeNick)
 			self.nick_button.setToolTip("Change your nickname")
-			self.nick_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.nick_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.nick_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.nick_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.nick_button.setFlat(True)
 			serverBar.addWidget(self.nick_button)
 
@@ -374,8 +378,8 @@ class Window(QMainWindow):
 			self.away_button.setIcon(QIcon(GO_AWAY_ICON))
 			self.away_button.clicked.connect(self.changeAway)
 			self.away_button.setToolTip("Set status to \"away\"")
-			self.away_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.away_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.away_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.away_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.away_button.setFlat(True)
 			serverBar.addWidget(self.away_button)
 
@@ -384,8 +388,8 @@ class Window(QMainWindow):
 			self.script_button.setIcon(QIcon(SCRIPT_MENU_ICON))
 			self.script_button.clicked.connect(self.scriptDialog)
 			self.script_button.setToolTip("Run a script")
-			self.script_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.script_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.script_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.script_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.script_button.setFlat(True)
 			serverBar.addWidget(self.script_button)
 
@@ -397,8 +401,8 @@ class Window(QMainWindow):
 			self.refresh_button.setIcon(QIcon(REFRESH_ICON))
 			self.refresh_button.clicked.connect(self.refreshChannelList)
 			self.refresh_button.setToolTip("Refresh channel list")
-			self.refresh_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.refresh_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.refresh_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.refresh_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.refresh_button.setFlat(True)
 			serverBar.addWidget(self.refresh_button)
 
@@ -410,8 +414,8 @@ class Window(QMainWindow):
 			self.list_button.setIcon(QIcon(SEARCH_ICON))
 			self.list_button.clicked.connect(self.showChannelList)
 			self.list_button.setToolTip("Search server channel list")
-			self.list_button.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			self.list_button.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			self.list_button.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			self.list_button.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			self.list_button.setFlat(True)
 			serverBar.addWidget(self.list_button)
 
@@ -437,16 +441,16 @@ class Window(QMainWindow):
 			entry.setIcon(QIcon(DISCONNECT_WINDOW_ICON))
 			entry.clicked.connect(self.disconnect)
 			entry.setToolTip("Disconnect from server")
-			entry.setFixedSize(QSize(INTERFACE_BUTTON_SIZE,INTERFACE_BUTTON_SIZE))
-			entry.setIconSize(QSize(INTERFACE_BUTTON_ICON_SIZE,INTERFACE_BUTTON_ICON_SIZE))
+			entry.setFixedSize(QSize(TOOLBAR_BUTTON_SIZE,TOOLBAR_BUTTON_SIZE))
+			entry.setIconSize(QSize(TOOLBAR_BUTTON_ICON_SIZE,TOOLBAR_BUTTON_ICON_SIZE))
 			entry.setFlat(True)
 			serverBar.addWidget(entry)
 
 			serverBar.setContentsMargins(1,1,1,1)
 			self.server_window_toolbar = QWidget()
 			self.server_window_toolbar.setLayout(serverBar)
-			self.server_window_toolbar.setMinimumHeight(INTERFACE_BUTTON_SIZE+1)
-			self.server_window_toolbar.setMaximumHeight(INTERFACE_BUTTON_SIZE+1)
+			self.server_window_toolbar.setMinimumHeight(TOOLBAR_BUTTON_SIZE+1)
+			self.server_window_toolbar.setMaximumHeight(TOOLBAR_BUTTON_SIZE+1)
 
 			if not config.SHOW_SERVER_WINDOW_TOOLBAR: self.server_window_toolbar.hide()
 
@@ -595,31 +599,31 @@ class Window(QMainWindow):
 			icon_dimensions = int(fm.height()*CHANNEL_STATUS_ICON_SIZE_PERCENT)
 
 			self.op_icon = QLabel(self)
-			pixmap = QPixmap(OP_USER)
+			pixmap = colorPixmap(OP_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.op_icon.setPixmap(pixmap)
 			self.op_icon.setToolTip(CHANNEL_OP_TITLE)
 
 			self.voice_icon = QLabel(self)
-			pixmap = QPixmap(VOICE_USER)
+			pixmap = colorPixmap(VOICE_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.voice_icon.setPixmap(pixmap)
 			self.voice_icon.setToolTip(CHANNEL_VOICE_TITLE)
 
 			self.owner_icon = QLabel(self)
-			pixmap = QPixmap(OWNER_USER)
+			pixmap = colorPixmap(OWN_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.owner_icon.setPixmap(pixmap)
 			self.owner_icon.setToolTip(CHANNEL_OWNER_TITLE)
 
 			self.admin_icon = QLabel(self)
-			pixmap = QPixmap(ADMIN_USER)
+			pixmap = colorPixmap(ADMIN_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.admin_icon.setPixmap(pixmap)
 			self.admin_icon.setToolTip(CHANNEL_ADMIN_TITLE)
 
 			self.halfop_icon = QLabel(self)
-			pixmap = QPixmap(HALFOP_USER)
+			pixmap = colorPixmap(HALFOP_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.halfop_icon.setPixmap(pixmap)
 			self.halfop_icon.setToolTip(CHANNEL_HALFOP_TITLE)
@@ -630,7 +634,7 @@ class Window(QMainWindow):
 			self.key_icon.setPixmap(pixmap)
 
 			self.protected_icon = QLabel(self)
-			pixmap = QPixmap(PROTECTED_USER)
+			pixmap = colorPixmap(PROTECT_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.protected_icon.setPixmap(pixmap)
 			self.protected_icon.setToolTip(CHANNEL_PROTECTED_TITLE)
@@ -1088,7 +1092,7 @@ class Window(QMainWindow):
 				opmenu.addAction(action)
 
 			if 't' in channel_modes:
-				action = PlainIconTextAction(QIcon(OP_USER), "Only operators can change topic", self)
+				action = PlainIconTextAction(colorIcon(OP_STATUS), "Only operators can change topic", self)
 				opmenu.addAction(action)
 
 			if 'c' in channel_modes:
@@ -2114,27 +2118,27 @@ class Window(QMainWindow):
 		icon_dimensions = int(fm.height()*CHANNEL_STATUS_ICON_SIZE_PERCENT)
 
 		if hasattr(self,"op_icon"):
-			pixmap = QPixmap(OP_USER)
+			pixmap = colorPixmap(OP_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.op_icon.setPixmap(pixmap)
 
 		if hasattr(self,"voice_icon"):
-			pixmap = QPixmap(VOICE_USER)
+			pixmap = colorPixmap(VOICE_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.voice_icon.setPixmap(pixmap)
 
 		if hasattr(self,"owner_icon"):
-			pixmap = QPixmap(OWNER_USER)
+			pixmap = colorPixmap(OWN_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.owner_icon.setPixmap(pixmap)
 
 		if hasattr(self,"admin_icon"):
-			pixmap = QPixmap(ADMIN_USER)
+			pixmap = colorPixmap(ADMIN_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.admin_icon.setPixmap(pixmap)
 
 		if hasattr(self,"halfop_icon"):
-			pixmap = QPixmap(HALFOP_USER)
+			pixmap = colorPixmap(HALFOP_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.halfop_icon.setPixmap(pixmap)
 
@@ -2144,7 +2148,7 @@ class Window(QMainWindow):
 			self.key_icon.setPixmap(pixmap)
 
 		if hasattr(self,"protected_icon"):
-			pixmap = QPixmap(PROTECTED_USER)
+			pixmap = colorPixmap(PROTECT_STATUS)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.protected_icon.setPixmap(pixmap)
 
@@ -2483,7 +2487,7 @@ class Window(QMainWindow):
 			banmask = f"*@{h}"
 		else:
 			banmask = f"{nick}"
-		msg = dialog.KickDialog(self,nick)
+		msg = dialog.KickDialog(self,nick,KICKBAN_DIALOG_TYPE)
 		if msg and msg!=False:
 			if msg and msg!=True:
 				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
@@ -2501,7 +2505,7 @@ class Window(QMainWindow):
 				self.client.kick(self.name,nick)
 
 	def menuKickUser(self,nick):
-		msg = dialog.KickDialog(self,nick)
+		msg = dialog.KickDialog(self,nick,KICK_DIALOG_TYPE)
 		if msg and msg!=False:
 			if msg and msg!=True:
 				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
@@ -2728,28 +2732,28 @@ class Window(QMainWindow):
 				display_hostmask = user_hostmask
 
 		if user_is_admin:
-			ICON = ADMIN_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_ADMIN_USER
+			ICON = pixmapToImg(colorPixmapMenu(ADMIN_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(ADMIN_STATUS))
 			OTHER_TEXT = CHANNEL_ADMIN_TITLE
 		elif user_is_owner:
-			ICON = OWNER_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_OWNER_USER
+			ICON = pixmapToImg(colorPixmapMenu(OWN_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(OWN_STATUS))
 			OTHER_TEXT = CHANNEL_OWNER_TITLE
 		elif user_is_op:
-			ICON = OP_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_OP_USER
+			ICON = pixmapToImg(colorPixmapMenu(OP_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(OP_STATUS))
 			OTHER_TEXT = CHANNEL_OP_TITLE
 		elif user_is_halfop:
-			ICON = HALFOP_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_HALFOP_USER
+			ICON = pixmapToImg(colorPixmapMenu(HALFOP_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(HALFOP_STATUS))
 			OTHER_TEXT = CHANNEL_HALFOP_TITLE
 		elif user_is_voiced:
-			ICON = VOICE_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_VOICE_USER
+			ICON = pixmapToImg(colorPixmapMenu(VOICE_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(VOICE_STATUS))
 			OTHER_TEXT = CHANNEL_VOICE_TITLE
 		elif user_is_protected:
-			ICON = PROTECTED_USER
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = BOT_PROTECTED_USER
+			ICON = pixmapToImg(colorPixmapMenu(PROTECT_STATUS))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(PROTECT_STATUS))
 			OTHER_TEXT = CHANNEL_PROTECTED_TITLE
 		else:
 			ICON = USER_MENU_ICON
@@ -3018,10 +3022,7 @@ class Window(QMainWindow):
 						ucMenu.addAction(act)
 					else:
 
-						entry = noSpacePlainTextActionBorder(self,f"<center><span style=\"background-color: {c};\">&nbsp;</span> <b>{c}</b></center>",self.parent.dark_mode)
-						ucMenu.addAction(entry)
-
-						act = QAction(QIcon(COLOR_ICON),"Change color", self)
+						act = QAction(colorSquareIcon(f"{c}"),"Change color", self)
 						act.triggered.connect(lambda : self.menuDoColorChange(user_nick,user_hostmask))
 						ucMenu.addAction(act)
 
@@ -3064,15 +3065,15 @@ class Window(QMainWindow):
 			self.userlist_menu.addSeparator()
 
 			if self.owner:
-				icon = OWNER_USER
+				icon = OWN_STATUS
 			elif self.admin:
-				icon = ADMIN_USER
+				icon = ADMIN_STATUS
 			elif self.halfop:
-				icon = HALFOP_USER
+				icon = HALFOP_STATUS
 			else:
-				icon = OP_USER
+				icon = OP_STATUS
 
-			opMenu = self.userlist_menu.addMenu(QIcon(icon),"Channel administration")
+			opMenu = self.userlist_menu.addMenu(colorIcon(icon),"Channel administration")
 
 			# Bold the channel admin menu title
 			action = self.userlist_menu.actions()[-1]
@@ -3418,11 +3419,13 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('~ '+u)
 			else:
-				ui.setIcon(QIcon(OWNER_USER))
+				# ui.setIcon(QIcon(OWNER_USER))
+				ui.setIcon(colorIcon(OWN_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_OWNER_USER))
+					# ui.setIcon(QIcon(BOT_OWNER_USER))
+					ui.setIcon(colorBotIcon(OWN_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3456,11 +3459,14 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('& '+u)
 			else:
-				ui.setIcon(QIcon(ADMIN_USER))
+				# ui.setIcon(QIcon(ADMIN_USER))
+				# ui.setIcon(colorIcon(ADMIN_STATUS))
+				ui.setIcon(colorIcon(ADMIN_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_ADMIN_USER))
+					# ui.setIcon(QIcon(BOT_ADMIN_USER))
+					ui.setIcon(colorBotIcon(ADMIN_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3494,11 +3500,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('% '+u)
 			else:
-				ui.setIcon(QIcon(HALFOP_USER))
+				ui.setIcon(colorIcon(HALFOP_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_HALFOP_USER))
+					ui.setIcon(colorBotIcon(HALFOP_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3532,11 +3538,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('@ '+u)
 			else:
-				ui.setIcon(QIcon(OP_USER))
+				ui.setIcon(colorIcon(OP_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_OP_USER))
+					ui.setIcon(colorBotIcon(OP_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3570,11 +3576,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('+ '+u)
 			else:
-				ui.setIcon(QIcon(VOICE_USER))
+				ui.setIcon(colorIcon(VOICE_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_VOICE_USER))
+					ui.setIcon(colorBotIcon(VOICE_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3608,11 +3614,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('! '+u)
 			else:
-				ui.setIcon(QIcon(PROTECTED_USER))
+				ui.setIcon(colorIcon(PROTECT_STATUS))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(QIcon(BOT_PROTECTED_USER))
+					ui.setIcon(colorBotIcon(PROTECT_STATUS))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3646,7 +3652,7 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+u)
 			else:
-				ui.setIcon(QIcon(NORMAL_USER))
+				ui.setIcon(nocolorIcon())
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
@@ -3655,9 +3661,9 @@ class Window(QMainWindow):
 					else:
 						is_light = test_if_background_is_light(self.default_style["all"])
 					if is_light:
-						ui.setIcon(QIcon(BOT_NORMAL_USER_DARK))
+						ui.setIcon(nocolorDarkBotIcon())
 					else:
-						ui.setIcon(QIcon(BOT_NORMAL_USER))
+						ui.setIcon(nocolorLightBotIcon())
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -4589,12 +4595,13 @@ def buildServerSettingsMenu(self,client):
 		for c in prefix:
 			m = c[0]
 			s = c[1]
-			if m=="a": e = PlainIconTextAction(QIcon(ADMIN_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Administrator</i>", self)
-			if m=="q": e = PlainIconTextAction(QIcon(OWNER_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Owner</i>", self)
-			if m=="o": e = PlainIconTextAction(QIcon(OP_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Operator</i>", self)
-			if m=="h": e = PlainIconTextAction(QIcon(HALFOP_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Half-Operator</i>", self)
-			if m=="Y": e = PlainIconTextAction(QIcon(PROTECTED_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Protected</i>", self)
-			if m=="v": e = PlainIconTextAction(QIcon(VOICE_USER), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Voiced</i>", self)
+			if m=="a": e = PlainIconTextAction(colorIcon(ADMIN_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Administrator</i>", self)
+			if m=="q": e = PlainIconTextAction(colorIcon(OWN_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Owner</i>", self)
+			if m=="o": e = PlainIconTextAction(colorIcon(OP_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Operator</i>", self)
+			if m=="h": e = PlainIconTextAction(colorIcon(HALFOP_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Half-Operator</i>", self)
+			if m=="Y": e = PlainIconTextAction(colorIcon(PROTECT_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Protected</i>", self)
+			if m=="v": e = PlainIconTextAction(colorIcon(VOICE_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Voiced</i>", self)
+
 			prefixmenu.addAction(e)
 		optionsMenu.addMenu(prefixmenu)
 

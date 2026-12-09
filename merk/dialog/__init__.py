@@ -195,9 +195,9 @@ def AwayDialog(obj):
 	if not info: return None
 	return info
 
-def KickDialog(obj,user):
-	x = Kick(obj,user)
-	info = x.get_kick_information(obj,user)
+def KickDialog(obj,user,ktype):
+	x = Kick(obj,user,ktype)
+	info = x.get_kick_information(obj,user,ktype)
 	del x
 
 	if not info: return None

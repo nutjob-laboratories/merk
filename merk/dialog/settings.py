@@ -45,6 +45,8 @@ from pathlib import Path
 
 class EmojiQuitAutocomplete(QPlainTextEdit):
 
+	enter=pyqtSignal()
+
 	def __init__(self, *args):
 		QPlainTextEdit.__init__(self, *args)
 
@@ -163,7 +165,7 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 				self.setTextCursor(cursor)
 
 		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
-			pass
+			self.enter.emit()
 		else:
 			return super().keyPressEvent(event)
 
@@ -174,6 +176,8 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 		self.setPlainText(text)
 
 class EmojiAwayAutocomplete(QPlainTextEdit):
+
+	enter=pyqtSignal()
 
 	def __init__(self, *args):
 		QPlainTextEdit.__init__(self, *args)
@@ -294,7 +298,7 @@ class EmojiAwayAutocomplete(QPlainTextEdit):
 				self.setTextCursor(cursor)
 
 		elif event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
-			pass
+			self.enter.emit()
 		else:
 			return super().keyPressEvent(event)
 
@@ -2735,7 +2739,7 @@ class Dialog(QDialog):
 		self.stack.setCurrentWidget(self.applicationPage)
 
 		self.simpleConnect = HTMLCheckBox(self)
-		self.simpleConnect.setHtml(f"Simplified dialogs")
+		self.simpleConnect.setHtml(f"Do not show descriptive text on dialogs")
 		if config.SIMPLIFIED_DIALOGS: self.simpleConnect.setChecked(True)
 		self.simpleConnect.stateChanged.connect(self.changedSetting)
 		
@@ -2899,7 +2903,7 @@ class Dialog(QDialog):
 		applicationLayout.addLayout(mwsLayout)
 		applicationLayout.addLayout(titleLayout)
 		applicationLayout.addWidget(QLabel(' '))
-		applicationLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
+		applicationLayout.addWidget(textSeparatorLabel(self,"<b>application settings</b>"))
 		applicationLayout.addLayout(misLayout)
 		applicationLayout.addStretch()
 
@@ -3744,7 +3748,7 @@ class Dialog(QDialog):
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>show message types in all channels</b>"))
 		menuLayout.addLayout(cfLayout)
 		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>subwindow title settings</b>"))
 		menuLayout.addLayout(showCM)
 		menuLayout.addStretch()
 
@@ -4016,6 +4020,7 @@ class Dialog(QDialog):
 
 		self.awayMsg = EmojiAwayAutocomplete(self)
 		self.awayMsg.setText(self.default_away)
+		self.awayMsg.enter.connect(self.setAwayMsg)
 
 		fm = self.awayMsg.fontMetrics()
 		self.awayMsg.setFixedHeight(fm.height()+10)
@@ -4378,7 +4383,7 @@ class Dialog(QDialog):
 		logLayout.addWidget(textSeparatorLabel(self,"<b>log manager settings</b>"))
 		logLayout.addLayout(logViewLayout)
 		logLayout.addWidget(QLabel(' '))
-		logLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
+		logLayout.addWidget(textSeparatorLabel(self,"<b>automatic load and save settings</b>"))
 		logLayout.addWidget(self.markLog)
 		logLayout.addLayout(intervalBox)
 		logLayout.addStretch()
@@ -4541,6 +4546,7 @@ class Dialog(QDialog):
 
 		self.partMsg = EmojiQuitAutocomplete(self)
 		self.partMsg.setText(self.default_quit_part)
+		self.partMsg.enter.connect(self.setQuitMsg)
 
 		fm = self.partMsg.fontMetrics()
 		self.partMsg.setFixedHeight(fm.height()+10)
@@ -8911,7 +8917,7 @@ class Dialog(QDialog):
 			if not config.ONLY_SET_KERNING_TO_CHAT:
 				self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(config.FONT_KERNING))
 			else:
-				font.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(100))
+				self.newfont.setLetterSpacing(QFont.AbsoluteSpacing, convert_percent_to_font_kern_setting(100))
 			self.setFont(self.newfont)
 			self.parent.app.setFont(self.newfont)
 			self.parent.setFont(self.newfont)

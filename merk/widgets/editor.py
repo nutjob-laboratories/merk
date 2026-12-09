@@ -1225,7 +1225,7 @@ class Window(QMainWindow):
 			entry.triggered.connect(lambda state,u="quit",v=["client","user","message"]: self.doInsertEventMethod(u,v))
 			self.conenv.addAction(entry)
 
-			self.statenv = self.pInsertMenu.addMenu(QIcon(OP_USER),f"Status Events")
+			self.statenv = self.pInsertMenu.addMenu(colorIcon(OP_STATUS),f"Status Events")
 
 			entry = QAction(QIcon(GO_AWAY_ICON),"away",self)
 			entry.triggered.connect(lambda state,u="away",v=["client","user","message"]: self.doInsertEventMethod(u,v))

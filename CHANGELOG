@@ -11,7 +11,8 @@ What's new:
 - **The "Settings" dialog is now interstitial**. This means that the no other part of the application can be interacted with while the dialog is open. The application will still run and perform functions, but users can not do anything else in the application until the dialog is closed.
 - **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
 - **The default "workspace" background image has been changed to fix the "new" logo/icon**.
-- **Issuing a kick or kick/ban from the userlist menu now prompts the user for a kick message**. The "kick message" dialog can also kick users *without* a message.
+- **Issuing a kick or kick/ban from the userlist menu now prompts the user for a kick message**. The "kick message" dialog can also kick users *without* a message. The "kick message" text entry can autocomplete emojis and ASCIImojis, and interpolates aliases into the message, if those options are turned on.
+- **Channel status icons are now generated in code**. The original channel status icons have been removed from the resource file. All status colors are "static", and cannot be changed by the user, but that may change in the future.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -50,9 +51,31 @@ What's new:
   a newline to be inserted into the message, as well as moving the cursor.
 * The application now prompts for a "kick" message when using the "kick" and
   "kick & ban" entries from the "Channel administration" section of the userlist
-  menu.
+  menu. Pressing "enter" in the "get kick message" dialog text entry point will
+  return a "true" value from the dialog, and issue the kick or kick/ban command.
+  The "kick message" text entry can autocomplete emojis and ASCIImojis.
 * Bugfix: away and quit messages could not properly interpolate aliases that
-  contained emojis or ASCIImoji shortcodes. 
+  contained emojis or ASCIImoji shortcodes.
+* Two new patrons in the "about" dialog!
+* Changed how the "simplified dialogs" setting is displayed in the application.
+  Since showing "simplified dialogs" doesn't really explain what the setting
+  does, it has been changed to "Do not show descriptive text on dialogs" in the
+  "settings" dialog, and "Hide descriptive dialog text" in the "settings" menu.
+* The "Nickname color" submenu in the userlist right-click menu has been cleaned
+  up. Now, if a user already has a highlight color assigned, instead of the menu
+  having an unclick-able header that shows the current color and color name, an
+  icon is generated for that color (a colored square) and used as the icon for
+  the "change color" entry.
+* All channel status icons are now generated in code, and the channel status
+  images have been removed from the resource file. Default colors, for the time
+  being, are set in the resource module.
+* Bugfix: setting a new font AND kerning at the same time could crash the
+  client.
+* Bugfix: the server window toolbar buttons are now the same height as the
+  current font, so setting the font to very large sizes should not result in the
+  uptime not being displayed correctly.
+* Bugfix: buttons that looked "small" with larger font sizes should now appear
+  "normal", as their height has been set to the same height as the font.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

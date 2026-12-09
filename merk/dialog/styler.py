@@ -439,7 +439,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('~ '+'owner')
 		else:
-			ui.setIcon(QIcon(OWNER_USER))
+			ui.setIcon(colorIcon(OWN_STATUS))
 			ui.setText('owner')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -451,7 +451,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('% '+'admin')
 		else:
-			ui.setIcon(QIcon(ADMIN_USER))
+			ui.setIcon(colorIcon(ADMIN_STATUS))
 			ui.setText('admin')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -463,7 +463,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('@ '+'chanop')
 		else:
-			ui.setIcon(QIcon(OP_USER))
+			ui.setIcon(colorIcon(OP_STATUS))
 			ui.setText('chanop')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -475,7 +475,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('% '+'halfop')
 		else:
-			ui.setIcon(QIcon(HALFOP_USER))
+			ui.setIcon(colorIcon(HALFOP_STATUS))
 			ui.setText('halfop')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -487,7 +487,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('+ '+'voiced')
 		else:
-			ui.setIcon(QIcon(VOICE_USER))
+			ui.setIcon(colorIcon(VOICE_STATUS))
 			ui.setText('voiced')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -500,7 +500,7 @@ class Dialog(QDialog):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+'user')
 			else:
-				ui.setIcon(QIcon(NORMAL_USER))
+				ui.setIcon(nocolorIcon())
 				ui.setText('user')
 			ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 			f = ui.font()
@@ -512,7 +512,7 @@ class Dialog(QDialog):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+'ignored')
 			else:
-				ui.setIcon(QIcon(NORMAL_USER))
+				ui.setIcon(nocolorIcon())
 				ui.setText('ignored')
 			font = QFont()
 			font.setBold(False)
@@ -525,7 +525,8 @@ class Dialog(QDialog):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+'user')
 			else:
-				ui.setIcon(QIcon(NORMAL_USER))
+				# ui.setIcon(QIcon(NORMAL_USER))
+				ui.setIcon(nocolorIcon())
 				ui.setText('user')
 			ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 			f = ui.font()
@@ -538,7 +539,7 @@ class Dialog(QDialog):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+'away')
 			else:
-				ui.setIcon(QIcon(NORMAL_USER))
+				ui.setIcon(nocolorIcon())
 				ui.setText('away')
 			font = QFont()
 			font.setBold(False)
