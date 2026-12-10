@@ -1308,12 +1308,6 @@ def check_for_sane_values(setting,value):
 	if type(value)==type(1):
 		if value<0: return INVALID_NEGATIVE
 
-	if setting==("font_kerning_percentage"):
-		if value<MINIMUM_FONT_KERNING:
-			return INVALID_KERN
-		if value>MAXIMUM_FONT_KERNING:
-			return INVALID_KERN
-
 	if setting==("chat_message_max_length"):
 		if value<MINIMUM_CHAT_LENGTH_TRIGGER:
 			return INVALID_TOO_SMALL
@@ -7129,6 +7123,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if s=="hotkeys": continue
 				if s=="application_font": continue
 				if s=="default_python_indentation": continue
+				if s=="font_kerning_percentage": continue
+				if s=="font_kerning_only_for_chat": continue
 				if type(settings[s]) is list: continue
 				if type(settings[s]) is dict: continue
 				count = count + 1
@@ -7163,7 +7159,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				my_setting=="log_absolutely_all_messages_of_any_type" or \
 				my_setting=="hotkeys" or \
 				my_setting=="application_font" or \
-				my_setting=="default_python_indentation":
+				my_setting=="default_python_indentation" or\
+				my_setting=="font_kerning_percentage" or\
+				my_setting=="font_kerning_only_for_chat":
 					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found 0 config settings containing \"{my_setting}\"")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					t = Message(TEXT_HORIZONTAL_MESSAGE,'',"End config search results")
@@ -7243,7 +7241,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				my_setting=="log_absolutely_all_messages_of_any_type" or \
 				my_setting=="hotkeys" or \
 				my_setting=="application_font" or \
-				my_setting=="default_python_indentation":
+				my_setting=="default_python_indentation" or\
+				my_setting=="font_kerning_percentage" or\
+				my_setting=="font_kerning_only_for_chat":
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
@@ -7334,8 +7334,6 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						reason = "value is too big"
 					elif check==INVALID_NEGATIVE:
 						reason = "value cannot be less than zero"
-					elif check==INVALID_KERN:
-						reason = f"invalid font kerning, must be between {MINIMUM_FONT_KERNING} and {MAXIMUM_FONT_KERNING}; 100 is the default"
 					elif check==INVALID_IMAGE:
 						supported_formats = QImageReader.supportedImageFormats()
 						all_filetypes = []

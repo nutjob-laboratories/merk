@@ -4946,6 +4946,8 @@ class TextInputWidget(QPlainTextEdit):
 									if s=="hotkeys": continue
 									if s=="log_absolutely_all_messages_of_any_type": continue
 									if s=="default_python_indentation": continue
+									if s=="font_kerning_percentage": continue
+									if s=="font_kerning_only_for_chat": continue
 									if type(settings[s]) is list or type(settings[s]) is dict: continue
 									settings_list.append(s)
 								for setting in settings_list:

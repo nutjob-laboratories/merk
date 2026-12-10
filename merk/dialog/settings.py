@@ -605,6 +605,7 @@ class Dialog(QDialog):
 		self.boldApply()
 		self.restart.show()
 		self.selector.setFocus()
+		self.do_force_restart()
 
 	def menuFont(self):
 		font, ok = QFontDialog.getFont()
@@ -627,6 +628,20 @@ class Dialog(QDialog):
 			self.boldApply()
 			self.restart.show()
 		self.selector.setFocus()
+		self.do_force_restart()
+
+	def do_force_restart(self):
+		enable_button = True
+
+		if self.darkMode.isChecked(): enable_button = False
+		if self.newfont!=None: enable_button = False
+		if self.FONT_KERNING!=config.FONT_KERNING: enable_button = False
+		if self.default_font: enable_button = False
+
+		if enable_button:
+			self.saveButton.setEnabled(True)
+		else:
+			self.saveButton.setEnabled(False)
 
 	def setWinsize(self):
 		
@@ -1211,14 +1226,11 @@ class Dialog(QDialog):
 		self.selector.setFocus()
 
 	def settingForceRestart(self,state):
-		if self.darkMode.isChecked():
-			self.saveButton.setEnabled(False)
-		else:
-			self.saveButton.setEnabled(True)
 		self.restart.show()
 		self.changed.show()
 		self.boldApply()
 		self.selector.setFocus()
+		self.do_force_restart()
 
 	def swapUserlistSetting(self,state):
 		self.changed.show()
@@ -2544,12 +2556,14 @@ class Dialog(QDialog):
 		self.restart.show()
 		self.boldApply()
 		self.selector.setFocus()
+		self.do_force_restart()
 
 	def updateKern(self,state):
 		self.FONT_KERNING = self.fontKern.value()
 		self.changed.show()
 		self.restart.show()
 		self.boldApply()
+		self.do_force_restart()
 
 	def setKernDefault(self):
 		self.FONT_KERNING = DEFAULT_FONT_KERNING
@@ -4850,7 +4864,7 @@ class Dialog(QDialog):
 			self.centerMDI.setEnabled(False)
 			self.tileMDI.setEnabled(False)
 
-		self.fontKernLabel = QLabel("<b>Font kerning</b> at ")
+		self.fontKernLabel = QLabel("<a href=\"https://en.wikipedia.org/wiki/Kerning\"><b>Font kerning</b></a> at ")
 		self.fontKernLabelSpec = QLabel("% of normal")
 		self.fontKern = QSpinBox()
 		self.fontKern.setRange(MINIMUM_FONT_KERNING,MAXIMUM_FONT_KERNING)
@@ -4882,21 +4896,17 @@ class Dialog(QDialog):
 		kcLayout.addWidget(self.kernChat)
 		kcLayout.addStretch()
 
-		kernDesc = QLabel("<center><small>Changing <a href=\"https://en.wikipedia.org/wiki/Kerning\"><b>font kerning</b></a> may require a <b>restart</b>.</small></center>")
-		kernDesc.setOpenExternalLinks(True)
-
 		mdiOpts = QHBoxLayout()
 		mdiOpts.addStretch()
 		mdiOpts.addWidget(self.scaleMDI)
 		mdiOpts.addWidget(self.centerMDI)
 		mdiOpts.addWidget(self.tileMDI)
 		mdiOpts.addStretch()
+		
 		appearanceLayout = QVBoxLayout()
 		appearanceLayout.setSpacing(0)
 		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font settings</b>"))
 		appearanceLayout.addLayout(fontLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(kernDesc)
 		appearanceLayout.addStretch()
 		appearanceLayout.addLayout(kernLayout)
 		appearanceLayout.addStretch()
