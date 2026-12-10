@@ -7185,9 +7185,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				results = []
 				for a in settings:
 					if not type(settings[a]) is list and not type(settings[a]) is dict:
-						if a!="log_absolutely_all_messages_of_any_type" and a!="hotkeys" and a!="application_font" and a!="default_python_indentation":
-							if fnmatch.fnmatch(a,f"*{my_setting}*"):
-								results.append(a)
+						if a=="log_absolutely_all_messages_of_any_type" or a=="hotkeys" or a=="application_font" or a=="default_python_indentation" or a=="font_kerning_percentage" or a=="font_kerning_only_for_chat": continue
+						if fnmatch.fnmatch(a,f"*{my_setting}*"):
+							results.append(a)
 
 				# If no settings are found, let the user know and return
 				if len(results)==0:
