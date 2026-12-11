@@ -80,6 +80,10 @@ What's new:
   application. This will be provided to the user as their only option to apply
   the new settings in the "settings" dialog.
 * Changing font kerning settings with the "/config" command is now forbidden.
+* Channel status icons now have a gradient applied to them to make them look
+  more "3-D".
+* Changed the size of the channel status icon in the nickname display, and made
+  it a little larger.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

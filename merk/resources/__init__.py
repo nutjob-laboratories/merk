@@ -765,7 +765,7 @@ STYLE_COLOR_BUTTON_ADDON_SIZE		= 0
 SETTINGS_BUTTON_ADDON_SIZE			= 6
 OPTION_BUTTON_ICON_SIZE				= 10
 OPTION_BUTTON_BUTTON_SIZE			= 15
-CHANNEL_STATUS_ICON_SIZE_PERCENT	= 0.75
+CHANNEL_STATUS_ICON_SIZE_PERCENT	= 0.95
 CHANNEL_ID_ITEM_ADDON_HEIGHT		= 4
 MAXIMUM_USERLIST_PERCENTAGE			= 0.95
 USER_MENU_AWAY_ELIDE				= 29
@@ -1956,8 +1956,19 @@ def colorBotPixmapMenu(color):
 	painter.setRenderHint(QPainter.Antialiasing)
 
 	margin = size // 16
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
+
 	painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
 
 	font = QFont()
@@ -1982,7 +1993,17 @@ def colorPixmapMenu(color):
 
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
 
 	margin = size // 16
@@ -2053,17 +2074,27 @@ def nocolorDarkBotIcon():
 
 def colorBotPixmap(color):
 
-	size = 32
-	pixmap = QPixmap(size, size)
+	pixmap = QPixmap(32, 32)
 	pixmap.fill(Qt.transparent)
 
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
+	
 	painter.drawEllipse(2, 2, 28, 28)
 
-	painter.setPen(QColor(BOT_ID_COLOR_LIGHT))
+	painter.setPen(QColor(BOT_ID_COLOR_STATUS))
 	font = QFont()
 	font.setBold(True)
 	font.setPixelSize(20)
@@ -2076,14 +2107,25 @@ def colorBotPixmap(color):
 
 def colorBotIcon(color):
 
-	size = 32
-	pixmap = QPixmap(size, size)
+	pixmap = QPixmap(32, 32)
 	pixmap.fill(Qt.transparent)
 
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
+	
 	painter.drawEllipse(2, 2, 28, 28)
 
 	painter.setPen(QColor(BOT_ID_COLOR_STATUS))
@@ -2103,9 +2145,21 @@ def colorIcon(color):
 
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
-	painter.drawEllipse(2, 2, 28, 28)  # Replace with another shape as needed
+	
+	painter.drawEllipse(2, 2, 28, 28)
 	painter.end()
 
 	return QIcon(pixmap)
@@ -2129,9 +2183,21 @@ def colorPixmap(color):
 
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
-	painter.setBrush(QColor(color))
+
+	base_color = QColor(color)
+	
+	highlight_color = base_color.lighter(140) 
+	shadow_color = base_color.darker(140)
+
+	gradient = QLinearGradient(0, 0, 32, 32)
+	gradient.setColorAt(0.0, highlight_color) # Top-left
+	gradient.setColorAt(0.5, base_color)      # Middle
+	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+
+	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
-	painter.drawEllipse(2, 2, 28, 28)  # Replace with another shape as needed
+	
+	painter.drawEllipse(2, 2, 28, 28)
 	painter.end()
 
 	return pixmap
