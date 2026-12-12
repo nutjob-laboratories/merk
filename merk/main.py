@@ -3133,6 +3133,14 @@ class Merk(QMainWindow):
 		if is_deleted(w)==False:
 			self.MDI.setActiveSubWindow(w)
 
+	def refreshAllNicknameDisplays(self):
+
+		w = self.MDI.activeSubWindow()
+		for window in self.MDI.subWindowList():
+			c = window.widget()
+
+			if hasattr(c,"doFontUpdate"): c.doFontUpdate()
+
 	def setAllFont(self,newfont):
 
 		self.setFont(newfont)

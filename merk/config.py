@@ -496,8 +496,21 @@ INCLUDE_SELF_IN_AUTOCOMPLETE = False
 FONT_KERNING = DEFAULT_FONT_KERNING
 ONLY_SET_KERNING_TO_CHAT = False
 
+ULIST_OP_COLOR = CHANNEL_OPERATOR_STATUS
+ULIST_VOICE_COLOR = CHANNEL_VOICED_STATUS
+ULIST_OWNER_COLOR = CHANNEL_OWNER_STATUS
+ULIST_ADMIN_COLOR = CHANNEL_ADMIN_STATUS
+ULIST_HALFOP_COLOR = CHANNEL_HALFOP_STATUS
+ULIST_PROTECTED_COLOR = CHANNEL_PROTECTED_STATUS
+
 def build_settings():
 	settings = {
+		"userlist_operator_color": ULIST_OP_COLOR,
+		"userlist_voiced_color": ULIST_VOICE_COLOR,
+		"userlist_owner_color": ULIST_OWNER_COLOR,
+		"userlist_admin_color": ULIST_ADMIN_COLOR,
+		"userlist_halfop_color": ULIST_HALFOP_COLOR,
+		"userlist_protected_color": ULIST_PROTECTED_COLOR,
 		"font_kerning_only_for_chat": ONLY_SET_KERNING_TO_CHAT,
 		"font_kerning_percentage": FONT_KERNING,
 		"autocomplete_my_nick": INCLUDE_SELF_IN_AUTOCOMPLETE,
@@ -952,6 +965,18 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "userlist_operator_color" in settings:
+		settings["userlist_operator_color"] = ULIST_OP_COLOR
+	if not "userlist_voiced_color" in settings:
+		settings["userlist_voiced_color"] = ULIST_VOICE_COLOR
+	if not "userlist_owner_color" in settings:
+		settings["userlist_owner_color"] = ULIST_OWNER_COLOR
+	if not "userlist_admin_color" in settings:
+		settings["userlist_admin_color"] = ULIST_ADMIN_COLOR
+	if not "userlist_halfop_color" in settings:
+		settings["userlist_halfop_color"] = ULIST_HALFOP_COLOR
+	if not "userlist_protected_color" in settings:
+		settings["userlist_protected_color"] = ULIST_PROTECTED_COLOR
 	if not "font_kerning_only_for_chat" in settings:
 		settings["font_kerning_only_for_chat"] = ONLY_SET_KERNING_TO_CHAT
 	if not "font_kerning_percentage" in settings:
@@ -2303,6 +2328,12 @@ def load_settings(filename):
 	global INCLUDE_SELF_IN_AUTOCOMPLETE
 	global FONT_KERNING
 	global ONLY_SET_KERNING_TO_CHAT
+	global ULIST_OP_COLOR
+	global ULIST_VOICE_COLOR
+	global ULIST_OWNER_COLOR
+	global ULIST_ADMIN_COLOR
+	global ULIST_HALFOP_COLOR
+	global ULIST_PROTECTED_COLOR
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2312,6 +2343,12 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		ULIST_OP_COLOR = settings["userlist_operator_color"]
+		ULIST_VOICE_COLOR = settings["userlist_voiced_color"]
+		ULIST_OWNER_COLOR = settings["userlist_owner_color"]
+		ULIST_ADMIN_COLOR = settings["userlist_admin_color"]
+		ULIST_HALFOP_COLOR = settings["userlist_halfop_color"]
+		ULIST_PROTECTED_COLOR = settings["userlist_protected_color"]
 		ONLY_SET_KERNING_TO_CHAT = settings["font_kerning_only_for_chat"]
 		FONT_KERNING = settings["font_kerning_percentage"]
 		INCLUDE_SELF_IN_AUTOCOMPLETE = settings["autocomplete_my_nick"]

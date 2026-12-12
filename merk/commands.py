@@ -1531,6 +1531,24 @@ def check_for_sane_values(setting,value):
 		except ValueError:
 			return INVALID_TIME
 
+	if setting=="userlist_operator_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
+	if setting=="userlist_voiced_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
+	if setting=="userlist_owner_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
+	if setting=="userlist_admin_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
+	if setting=="userlist_halfop_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
+	if setting=="userlist_protected_color":
+		if not QColor(value).isValid(): return INVALID_COLOR
+
 	return ALL_VALID_SETTINGS
 
 def list_scripts():

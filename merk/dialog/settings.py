@@ -1289,6 +1289,7 @@ class Dialog(QDialog):
 
 		if self.plainUserLists.isChecked():
 			self.styleBots.setEnabled(False)
+
 		else:
 			self.styleBots.setEnabled(True)
 
@@ -2015,6 +2016,13 @@ class Dialog(QDialog):
 			self.saveWidth.setEnabled(True)
 			self.statusMenus.setEnabled(True)
 			self.showAwayUserlistTooltip.setEnabled(True)
+			self.operatorButton.setEnabled(True)
+			self.voicedButton.setEnabled(True)
+			self.ownerButton.setEnabled(True)
+			self.adminButton.setEnabled(True)
+			self.halfopButton.setEnabled(True)
+			self.protectedButton.setEnabled(True)
+			self.statusDefault.setEnabled(True)
 
 			if self.ulistContext.isChecked():
 				self.elideAway.setEnabled(True)
@@ -2051,6 +2059,13 @@ class Dialog(QDialog):
 			self.styleBots.setEnabled(False)
 			self.statusMenus.setEnabled(False)
 			self.showAwayUserlistTooltip.setEnabled(False)
+			self.operatorButton.setEnabled(False)
+			self.voicedButton.setEnabled(False)
+			self.ownerButton.setEnabled(False)
+			self.adminButton.setEnabled(False)
+			self.halfopButton.setEnabled(False)
+			self.protectedButton.setEnabled(False)
+			self.statusDefault.setEnabled(False)
 
 		self.selector.setFocus()
 		self.changed.show()
@@ -2373,7 +2388,7 @@ class Dialog(QDialog):
 		self.sound = BELL_NOTIFICATION
 
 		bname = os.path.basename(self.sound)
-		self.soundLabel.setText("<b>"+bname+"</b>")
+		self.soundLabel.setText("&nbsp;<b>"+bname+"</b>")
 
 		self.changed.show()
 		self.boldApply()
@@ -2398,7 +2413,7 @@ class Dialog(QDialog):
 			if is_wav_file(fileName):
 				self.sound = fileName
 				bname = os.path.basename(self.sound)
-				self.soundLabel.setText("<b>"+bname+"</b>")
+				self.soundLabel.setText("&nbsp;<b>"+bname+"</b>")
 
 				self.changed.show()
 				self.boldApply()
@@ -2578,6 +2593,57 @@ class Dialog(QDialog):
 			return True
 		return super().eventFilter(source, event)
 
+	def change_status_color(self,stype):
+
+		if stype=="op":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_OP_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_OP_COLOR = newcolor.name()
+			self.operatorButton.setIcon(colorIcon(self.ULIST_OP_COLOR))
+		elif stype=="voice":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_VOICE_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_VOICE_COLOR = newcolor.name()
+			self.voicedButton.setIcon(colorIcon(self.ULIST_VOICE_COLOR))
+		elif stype=="own":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_OWNER_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_OWNER_COLOR = newcolor.name()
+			self.ownerButton.setIcon(colorIcon(self.ULIST_OWNER_COLOR))
+		elif stype=="admin":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_ADMIN_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_ADMIN_COLOR = newcolor.name()
+			self.adminButton.setIcon(colorIcon(self.ULIST_ADMIN_COLOR))
+		elif stype=="halfop":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_HALFOP_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_HALFOP_COLOR = newcolor.name()
+			self.halfopButton.setIcon(colorIcon(self.ULIST_HALFOP_COLOR))
+		elif stype=="protect":
+			newcolor = QColorDialog.getColor(QColor(self.ULIST_PROTECTED_COLOR))
+			if not newcolor.isValid(): return
+			self.ULIST_PROTECTED_COLOR = newcolor.name()
+			self.protectedButton.setIcon(colorIcon(self.ULIST_PROTECTED_COLOR))
+		elif stype=="default":
+			self.ULIST_OP_COLOR = CHANNEL_OPERATOR_STATUS
+			self.operatorButton.setIcon(colorIcon(self.ULIST_OP_COLOR))
+			self.ULIST_VOICE_COLOR = CHANNEL_VOICED_STATUS
+			self.voicedButton.setIcon(colorIcon(self.ULIST_VOICE_COLOR))
+			self.ULIST_OWNER_COLOR = CHANNEL_OWNER_STATUS
+			self.ownerButton.setIcon(colorIcon(self.ULIST_OWNER_COLOR))
+			self.ULIST_ADMIN_COLOR = CHANNEL_ADMIN_STATUS
+			self.adminButton.setIcon(colorIcon(self.ULIST_ADMIN_COLOR))
+			self.ULIST_HALFOP_COLOR = CHANNEL_HALFOP_STATUS
+			self.halfopButton.setIcon(colorIcon(self.ULIST_HALFOP_COLOR))
+			self.ULIST_PROTECTED_COLOR = CHANNEL_PROTECTED_STATUS
+			self.protectedButton.setIcon(colorIcon(self.ULIST_PROTECTED_COLOR))
+
+		self.changed.show()
+		self.boldApply()
+		self.rerenderUsers = True
+		self.selector.setFocus()
+
 	def __init__(self,app=None,parent=None):
 		super(Dialog,self).__init__(parent)
 
@@ -2696,6 +2762,12 @@ class Dialog(QDialog):
 		self.changed_advanced_setting = False
 		self.encoding_changed = False
 		self.FONT_KERNING = config.FONT_KERNING
+		self.ULIST_OP_COLOR = config.ULIST_OP_COLOR
+		self.ULIST_VOICE_COLOR = config.ULIST_VOICE_COLOR
+		self.ULIST_OWNER_COLOR = config.ULIST_OWNER_COLOR
+		self.ULIST_ADMIN_COLOR = config.ULIST_ADMIN_COLOR
+		self.ULIST_HALFOP_COLOR = config.ULIST_HALFOP_COLOR
+		self.ULIST_PROTECTED_COLOR = config.ULIST_PROTECTED_COLOR
 
 		LINK_TO_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
 
@@ -3575,6 +3647,81 @@ class Dialog(QDialog):
 		if config.SHOW_AWAY_MESSAGE_IN_NICK_TOOLTIP: self.showAwayUserlistTooltip.setChecked(True)
 		self.showAwayUserlistTooltip.stateChanged.connect(self.changedSettingRerenderUserlists)
 
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+
+		self.operatorButton = QPushButton("")
+		self.operatorButton.setIcon(colorIcon(config.ULIST_OP_COLOR))
+		self.operatorButton.clicked.connect(lambda: self.change_status_color("op"))
+		self.operatorButton.setAutoDefault(False)
+		self.operatorButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.operatorButton.setAutoDefault(False)
+		self.operatorButton.setToolTip("Channel Operator")
+
+		self.voicedButton = QPushButton("")
+		self.voicedButton.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
+		self.voicedButton.clicked.connect(lambda: self.change_status_color("voice"))
+		self.voicedButton.setAutoDefault(False)
+		self.voicedButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.voicedButton.setAutoDefault(False)
+		self.voicedButton.setToolTip("Voiced User")
+
+		self.ownerButton = QPushButton("")
+		self.ownerButton.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
+		self.ownerButton.clicked.connect(lambda: self.change_status_color("own"))
+		self.ownerButton.setAutoDefault(False)
+		self.ownerButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.ownerButton.setAutoDefault(False)
+		self.ownerButton.setToolTip("Channel Owner")
+
+		self.adminButton = QPushButton("")
+		self.adminButton.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
+		self.adminButton.clicked.connect(lambda: self.change_status_color("admin"))
+		self.adminButton.setAutoDefault(False)
+		self.adminButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.adminButton.setAutoDefault(False)
+		self.adminButton.setToolTip("Channel Administrator")
+
+		self.halfopButton = QPushButton("")
+		self.halfopButton.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
+		self.halfopButton.clicked.connect(lambda: self.change_status_color("halfop"))
+		self.halfopButton.setAutoDefault(False)
+		self.halfopButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.halfopButton.setAutoDefault(False)
+		self.halfopButton.setToolTip("Channel Half-Operator")
+
+		self.protectedButton = QPushButton("")
+		self.protectedButton.setIcon(colorIcon(config.ULIST_PROTECTED_COLOR))
+		self.protectedButton.clicked.connect(lambda: self.change_status_color("protect"))
+		self.protectedButton.setAutoDefault(False)
+		self.protectedButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.protectedButton.setAutoDefault(False)
+		self.protectedButton.setToolTip("Protected User")
+
+		self.statusDefault = QPushButton(" Reset to default ")
+		self.statusDefault.clicked.connect(lambda: self.change_status_color("default"))
+		self.statusDefault.setAutoDefault(False)
+		self.statusDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		self.statusDefault.setAutoDefault(False)
+		self.statusDefault.setToolTip("Reset all status colors to the default")
+
+		statButtonLayout = QHBoxLayout()
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.operatorButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.voicedButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.ownerButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.adminButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.halfopButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.protectedButton)
+		statButtonLayout.addStretch()
+		statButtonLayout.addWidget(self.statusDefault)
+		statButtonLayout.addStretch()
+
 		if not config.SHOW_USERLIST:
 			self.ulistWidthLabel.setEnabled(False)
 			self.ulistWidthBox.setEnabled(False)
@@ -3596,6 +3743,13 @@ class Dialog(QDialog):
 			self.styleBots.setEnabled(False)
 			self.statusMenus.setEnabled(False)
 			self.showAwayUserlistTooltip.setEnabled(False)
+			self.operatorButton.setEnabled(False)
+			self.voicedButton.setEnabled(False)
+			self.ownerButton.setEnabled(False)
+			self.adminButton.setEnabled(False)
+			self.halfopButton.setEnabled(False)
+			self.protectedButton.setEnabled(False)
+			self.statusDefault.setEnabled(False)
 
 		if not config.USERLIST_CONTEXT_MENU:
 			if config.SHOW_USERLIST:
@@ -3748,13 +3902,15 @@ class Dialog(QDialog):
 		menuLayout.setSpacing(0)
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel information display</b>"))
 		menuLayout.addWidget(self.channelDescription)
-		menuLayout.addStretch()
 		menuLayout.addLayout(infoExist)
-		menuLayout.addStretch()
 		menuLayout.addLayout(chanButtonLayout)
 		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list settings</b>"))
 		menuLayout.addLayout(ulistDisplay)
+		menuLayout.addStretch()
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel status icon colors</b>"))
+		menuLayout.addStretch()
+		menuLayout.addLayout(statButtonLayout)
 		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list right click menu</b>"))
 		menuLayout.addLayout(ulistMenu)
@@ -6781,7 +6937,7 @@ class Dialog(QDialog):
 		eventsLayout.addWidget(self.notifyDisco)
 
 		bname = os.path.basename(self.sound)
-		self.soundLabel = QLabel("<b>"+bname+"</b>")
+		self.soundLabel = QLabel("&nbsp;<b>"+bname+"</b>")
 
 		self.soundButton = QPushButton("")
 		self.soundButton.clicked.connect(self.setSound)
@@ -8748,6 +8904,13 @@ class Dialog(QDialog):
 		config.AUTOCOMPLETE_ALL_NICKNAMES = self.autocompleteAllVis.isChecked()
 		config.INCLUDE_SELF_IN_AUTOCOMPLETE = self.autocompleteMe.isChecked()
 		config.ONLY_SET_KERNING_TO_CHAT = self.kernChat.isChecked()
+
+		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
+		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR
+		if self.ULIST_OWNER_COLOR != config.ULIST_OWNER_COLOR: config.ULIST_OWNER_COLOR = self.ULIST_OWNER_COLOR
+		if self.ULIST_ADMIN_COLOR != config.ULIST_ADMIN_COLOR: config.ULIST_ADMIN_COLOR = self.ULIST_ADMIN_COLOR
+		if self.ULIST_HALFOP_COLOR != config.ULIST_HALFOP_COLOR: config.ULIST_HALFOP_COLOR = self.ULIST_HALFOP_COLOR
+		if self.ULIST_PROTECTED_COLOR != config.ULIST_PROTECTED_COLOR: config.ULIST_PROTECTED_COLOR = self.ULIST_PROTECTED_COLOR
 		
 		if config.DECODING_TYPE!=self.DECODING_TYPE:
 			changed_main_codec = True
@@ -9023,7 +9186,9 @@ class Dialog(QDialog):
 			if self.do_serv_toolbar: self.parent.toggleServerToolbar()
 			if self.refreshTopics or self.refreshTitles: self.parent.refreshAllTopic()
 			if self.rerender: self.parent.reRenderAll()
-			if self.rerenderUsers: self.parent.rerenderUserlists()
+			if self.rerenderUsers:
+				self.parent.rerenderUserlists()
+				self.parent.refreshAllNicknameDisplays()
 			if self.rerenderStyle: self.parent.reApplyStyle()
 			if save_userlists: self.parent.saveAllUserlistWidths()
 			if self.do_timestamp:

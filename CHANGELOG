@@ -12,7 +12,8 @@ What's new:
 - **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
 - **The default "workspace" background image has been changed to fix the "new" logo/icon**.
 - **Issuing a kick or kick/ban from the userlist menu now prompts the user for a kick message**. The "kick message" dialog can also kick users *without* a message. The "kick message" text entry can autocomplete emojis and ASCIImojis, and interpolates aliases into the message, if those options are turned on.
-- **Channel status icons are now generated in code**. The original channel status icons have been removed from the resource file. All status colors are "static", and cannot be changed by the user, but that may change in the future.
+- **Channel status icons are now generated in code**. The original channel status icons have been removed from the resource file. All status colors are set in the configuration file, and can be changed with the `/config` command (which requires a restart of the application).
+- **Channel status icon colors can now be set in the "Settings" dialog**. The default colors (like "green" for "channel operator", or "blue" for "voiced user") can now be changed in the "Settings" dialog. Colors can also be set back to the default. Changes to channel status icon colors are applied immediately, as long as they are done from the "Settings" dialog.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -84,6 +85,13 @@ What's new:
   more "3-D".
 * Changed the size of the channel status icon in the nickname display, and made
   it a little larger.
+* Channel status icon colors are now set in the config file, and can be set with
+  the "/config" command. Colors for status icons follow the same rules as other
+  colors, and are sanity-checked to make sure they are valid. Setting new values
+  with "/config" require a restart before they will be used.
+* Channel status icon colors can now be set in the "settings" dialog. Setting
+  new colors with the "Settings" dialog applies any changes instantly, without
+  a restart.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

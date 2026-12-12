@@ -72,145 +72,145 @@ globals()["merk.resources.resources"] = __import__("merk.resources.resources")
 # | Light mode 96x96 icons |
 # |------------------------|
 
-ROUND_UNCHECKED_ICON				= ":/icon-runchecked.png"
-ROUND_CHECKED_ICON					= ":/icon-rchecked.png"
-CHECKED_ICON						= ":/icon-checked.png"
-UNCHECKED_ICON						= ":/icon-unchecked.png"
-OPTIONS_ICON						= ":/icon-options.png"
-MDI_BACKGROUND						= ":/gui-background.png"
+ROUND_UNCHECKED_ICON                = ":/icon-runchecked.png"
+ROUND_CHECKED_ICON                  = ":/icon-rchecked.png"
+CHECKED_ICON                        = ":/icon-checked.png"
+UNCHECKED_ICON                      = ":/icon-unchecked.png"
+OPTIONS_ICON                        = ":/icon-options.png"
+MDI_BACKGROUND                      = ":/gui-background.png"
 
 # |-----------------------|
 # | Dark mode 96x96 icons |
 # |-----------------------|
 
-DARK_ROUND_UNCHECKED_ICON			= ":/icon-dark_runchecked.png"
-DARK_ROUND_CHECKED_ICON				= ":/icon-dark_rchecked.png"
-DARK_CHECKED_ICON					= ":/icon-dark_checked.png"
-DARK_UNCHECKED_ICON					= ":/icon-dark_unchecked.png"
-DARK_OPTIONS_ICON					= ":/icon-dark_options.png"
-DARK_MDI_BACKGROUND					= ":/gui-dark_background.png"
+DARK_ROUND_UNCHECKED_ICON           = ":/icon-dark_runchecked.png"
+DARK_ROUND_CHECKED_ICON             = ":/icon-dark_rchecked.png"
+DARK_CHECKED_ICON                   = ":/icon-dark_checked.png"
+DARK_UNCHECKED_ICON                 = ":/icon-dark_unchecked.png"
+DARK_OPTIONS_ICON                   = ":/icon-dark_options.png"
+DARK_MDI_BACKGROUND                 = ":/gui-dark_background.png"
 
 # |-------------|
 # | 48x48 icons |
 # |-------------|
 
-BOLD_ICON							= ":/icon-bold.png"
-ITALIC_ICON							= ":/icon-italic.png"
-LENGTH_ICON							= ":/icon-length.png"
-KICK_ICON							= ":/icon-kick.png"
-BAN_ICON							= ":/icon-ban.png"
-CLIPBOARD_ICON						= ":/icon-clipboard.png"
-FONT_ICON							= ":/icon-font.png"
-MESSAGE_ICON						= ":/icon-message.png"
-FOLDER_ICON							= ":/icon-folder.png"
-DICTIONARY_ICON						= ":/icon-dictionary.png"
-NEWFILE_ICON						= ":/icon-new_file.png"
-OPENFILE_ICON						= ":/icon-file_open.png"
-SAVEFILE_ICON						= ":/icon-save_file.png"
-SAVEASFILE_ICON						= ":/icon-save_as.png"
-UNDO_ICON							= ":/icon-undo.png"
-REDO_ICON							= ":/icon-redo.png"
-CUT_ICON							= ":/icon-cut.png"
-COPY_ICON							= ":/icon-copy.png"
-SELECTALL_ICON						= ":/icon-select_all.png"
-CLEAR_ICON							= ":/icon-clear.png"
-NOTIFICATION_ICON					= ":/icon-notifications.png"
-DISCONNECT_WINDOW_ICON				= ":/icon-disconnect_window.png"
-SUBWINDOW_ICON						= ":/icon-subwindow.png"
-REFRESH_ICON						= ":/icon-refresh.png"
-TILE_ICON							= ":/icon-tile.png"
-CASCADE_ICON						= ":/icon-cascade.png"
-GO_AWAY_ICON						= ":/icon-go_away.png"
-GO_BACK_ICON						= ":/icon-go_back.png"
-SHOW_ICON							= ":/icon-show.png"
-EXE_ICON							= ":/icon-exe.png"
-SPELLCHECK_ICON						= ":/icon-spellcheck.png"
-MENU_ICON							= ":/icon-menu.png"
-WINDOW_ICON							= ":/icon-window.png"
-SYSTRAY_ICON						= ":/icon-tray.png"
-MISC_ICON							= ":/icon-misc.png"
-HIDE_WINDOW_ICON					= ":/icon-hide_window.png"
-TOOLS_ICON							= ":/icon-tools.png"
-IMPORT_ICON							= ":/icon-import.png"
-EXPORT_ICON							= ":/icon-export.png"
-PLAY_ICON							= ":/icon-play.png"
-PAUSE_ICON							= ":/icon-pause.png"
-CURSOR_ICON							= ":/icon-cursor.png"
-IMAGE_ICON							= ":/icon-image.png"
-RELOAD_ICON							= ":/icon-reload.png"
-COLOR_ICON							= ":/icon-color.png"
-LIGHTBULB_ICON						= ":/icon-lightbulb.png"
-DOWN_ICON							= ":/icon-down.png"
-UP_ICON								= ":/icon-up.png"
-APPLICATION_ICON					= ":/icon-app.png"
-ADVANCED_ICON						= ":/icon-warn.png"
-PLUGIN_ICON							= ":/icon-plugin.png"
-SERVER_ICON							= ":/icon-server.png"
-QT_ICON								= ":/icon-qt.png"
-PYTHON_ICON							= ":/icon-python.png"
-TWISTED_BUTTON_ICON					= ":/icon-twisted_button.png"
-PYINSTALLER_ICON					= ":/icon-pyinstaller.png"
-PYQT_ICON							= ":/icon-pyqt.png"
-PLUS_ICON							= ":/icon-plus.png"
-MINUS_ICON							= ":/icon-minus.png"
-SORT_ICON							= ":/icon-sort.png"
+BOLD_ICON                           = ":/icon-bold.png"
+ITALIC_ICON                         = ":/icon-italic.png"
+LENGTH_ICON                         = ":/icon-length.png"
+KICK_ICON                           = ":/icon-kick.png"
+BAN_ICON                            = ":/icon-ban.png"
+CLIPBOARD_ICON                      = ":/icon-clipboard.png"
+FONT_ICON                           = ":/icon-font.png"
+MESSAGE_ICON                        = ":/icon-message.png"
+FOLDER_ICON                         = ":/icon-folder.png"
+DICTIONARY_ICON                     = ":/icon-dictionary.png"
+NEWFILE_ICON                        = ":/icon-new_file.png"
+OPENFILE_ICON                       = ":/icon-file_open.png"
+SAVEFILE_ICON                       = ":/icon-save_file.png"
+SAVEASFILE_ICON                     = ":/icon-save_as.png"
+UNDO_ICON                           = ":/icon-undo.png"
+REDO_ICON                           = ":/icon-redo.png"
+CUT_ICON                            = ":/icon-cut.png"
+COPY_ICON                           = ":/icon-copy.png"
+SELECTALL_ICON                      = ":/icon-select_all.png"
+CLEAR_ICON                          = ":/icon-clear.png"
+NOTIFICATION_ICON                   = ":/icon-notifications.png"
+DISCONNECT_WINDOW_ICON              = ":/icon-disconnect_window.png"
+SUBWINDOW_ICON                      = ":/icon-subwindow.png"
+REFRESH_ICON                        = ":/icon-refresh.png"
+TILE_ICON                           = ":/icon-tile.png"
+CASCADE_ICON                        = ":/icon-cascade.png"
+GO_AWAY_ICON                        = ":/icon-go_away.png"
+GO_BACK_ICON                        = ":/icon-go_back.png"
+SHOW_ICON                           = ":/icon-show.png"
+EXE_ICON                            = ":/icon-exe.png"
+SPELLCHECK_ICON                     = ":/icon-spellcheck.png"
+MENU_ICON                           = ":/icon-menu.png"
+WINDOW_ICON                         = ":/icon-window.png"
+SYSTRAY_ICON                        = ":/icon-tray.png"
+MISC_ICON                           = ":/icon-misc.png"
+HIDE_WINDOW_ICON                    = ":/icon-hide_window.png"
+TOOLS_ICON                          = ":/icon-tools.png"
+IMPORT_ICON                         = ":/icon-import.png"
+EXPORT_ICON                         = ":/icon-export.png"
+PLAY_ICON                           = ":/icon-play.png"
+PAUSE_ICON                          = ":/icon-pause.png"
+CURSOR_ICON                         = ":/icon-cursor.png"
+IMAGE_ICON                          = ":/icon-image.png"
+RELOAD_ICON                         = ":/icon-reload.png"
+COLOR_ICON                          = ":/icon-color.png"
+LIGHTBULB_ICON                      = ":/icon-lightbulb.png"
+DOWN_ICON                           = ":/icon-down.png"
+UP_ICON                             = ":/icon-up.png"
+APPLICATION_ICON                    = ":/icon-app.png"
+ADVANCED_ICON                       = ":/icon-warn.png"
+PLUGIN_ICON                         = ":/icon-plugin.png"
+SERVER_ICON                         = ":/icon-server.png"
+QT_ICON                             = ":/icon-qt.png"
+PYTHON_ICON                         = ":/icon-python.png"
+TWISTED_BUTTON_ICON                 = ":/icon-twisted_button.png"
+PYINSTALLER_ICON                    = ":/icon-pyinstaller.png"
+PYQT_ICON                           = ":/icon-pyqt.png"
+PLUS_ICON                           = ":/icon-plus.png"
+MINUS_ICON                          = ":/icon-minus.png"
+SORT_ICON                           = ":/icon-sort.png"
 
 # |-------------|
 # | 32x32 icons |
 # |-------------|
 
-PREVIOUS_ICON						= ":/icon-previous.png"
-CLOSE_ICON							= ":/icon-close.png"
-VISITED_BOOKMARK_ICON				= ":/icon-visited_bookmark.png"
-VISITED_SECURE_ICON					= ":/icon-visited_secure.png"
-BOOKMARK_ICON						= ":/icon-bookmark.png"
-SECURE_ICON							= ":/icon-secure.png"
-SEARCH_ICON							= ":/icon-search.png"
-QUIT_ICON							= ":/icon-quit.png"
-EDIT_ICON							= ":/icon-edit.png"
-NEXT_ICON							= ":/icon-next.png"
-TIMESTAMP_ICON						= ":/icon-timestamp.png"
-NETWORK_MENU_ICON					= ":/icon-network_menu.png"
+PREVIOUS_ICON                       = ":/icon-previous.png"
+CLOSE_ICON                          = ":/icon-close.png"
+VISITED_BOOKMARK_ICON               = ":/icon-visited_bookmark.png"
+VISITED_SECURE_ICON                 = ":/icon-visited_secure.png"
+BOOKMARK_ICON                       = ":/icon-bookmark.png"
+SECURE_ICON                         = ":/icon-secure.png"
+SEARCH_ICON                         = ":/icon-search.png"
+QUIT_ICON                           = ":/icon-quit.png"
+EDIT_ICON                           = ":/icon-edit.png"
+NEXT_ICON                           = ":/icon-next.png"
+TIMESTAMP_ICON                      = ":/icon-timestamp.png"
+NETWORK_MENU_ICON                   = ":/icon-network_menu.png"
 
 # |-------------|
 # | 24x24 icons |
 # |-------------|
 
-SCRIPT_MENU_ICON					= ":/icon-script_menu.png"
-SETTINGS_MENU_ICON					= ":/icon-settings_menu.png"
-STYLE_MENU_ICON						= ":/icon-style_menu.png"
-LOG_MENU_ICON						= ":/icon-log_menu.png"
-APPLICATION_MENU_ICON				= ":/icon-app_menu.png"
-PRIVATE_MENU_ICON					= ":/icon-private_menu.png"
-CONNECT_MENU_ICON					= ":/icon-connect_menu.png"
-DISCONNECT_MENU_ICON				= ":/icon-disconnect_menu.png"
-CHANNEL_MENU_ICON					= ":/icon-channel_menu.png"
-README_MENU_ICON					= ":/icon-readme_menu.png"
-INFO_MENU_ICON						= ":/icon-info_menu.png"
-HOTKEY_MENU_ICON					= ":/icon-hotkey_menu.png"
-HIDE_MENU_ICON						= ":/icon-hide_menu.png"
-PLUGIN_MENU_ICON					= ":/icon-plugin_menu.png"
-LINK_MENU_ICON						= ":/icon-link_menu.png"
-PDF_MENU_ICON						= ":/icon-pdf_menu.png"
-USER_MENU_ICON						= ":/icon-user_menu.png"
-CONSOLE_WINDOW_ICON					= ":/icon-console_menu.png"
-PRIVATE_WINDOW_ICON					= ":/icon-private_menu.png"
-CHANNEL_WINDOW_ICON					= ":/icon-channel_menu.png"
+SCRIPT_MENU_ICON                    = ":/icon-script_menu.png"
+SETTINGS_MENU_ICON                  = ":/icon-settings_menu.png"
+STYLE_MENU_ICON                     = ":/icon-style_menu.png"
+LOG_MENU_ICON                       = ":/icon-log_menu.png"
+APPLICATION_MENU_ICON               = ":/icon-app_menu.png"
+PRIVATE_MENU_ICON                   = ":/icon-private_menu.png"
+CONNECT_MENU_ICON                   = ":/icon-connect_menu.png"
+DISCONNECT_MENU_ICON                = ":/icon-disconnect_menu.png"
+CHANNEL_MENU_ICON                   = ":/icon-channel_menu.png"
+README_MENU_ICON                    = ":/icon-readme_menu.png"
+INFO_MENU_ICON                      = ":/icon-info_menu.png"
+HOTKEY_MENU_ICON                    = ":/icon-hotkey_menu.png"
+HIDE_MENU_ICON                      = ":/icon-hide_menu.png"
+PLUGIN_MENU_ICON                    = ":/icon-plugin_menu.png"
+LINK_MENU_ICON                      = ":/icon-link_menu.png"
+PDF_MENU_ICON                       = ":/icon-pdf_menu.png"
+USER_MENU_ICON                      = ":/icon-user_menu.png"
+CONSOLE_WINDOW_ICON                 = ":/icon-console_menu.png"
+PRIVATE_WINDOW_ICON                 = ":/icon-private_menu.png"
+CHANNEL_WINDOW_ICON                 = ":/icon-channel_menu.png"
 
 # |--------------|
 # | GUI elements |
 # |--------------|
 
-SPLASH_LOGO							= ":/gui-splash.png"
-DISCONNECT_DIALOG_IMAGE				= ":/gui-disconnect_dialog.png"
-COFFEE_LOGO							= ":/gui-coffee.png"
-SPLASH_FULL_LOGO					= ":/gui-splash_full.png"
+SPLASH_LOGO                         = ":/gui-splash.png"
+DISCONNECT_DIALOG_IMAGE             = ":/gui-disconnect_dialog.png"
+COFFEE_LOGO                         = ":/gui-coffee.png"
+SPLASH_FULL_LOGO                    = ":/gui-splash_full.png"
 
 # |----------------------------|
 # | Default notification sound |
 # |----------------------------|
 
-BELL_NOTIFICATION					= ":/sound-notification.wav"
+BELL_NOTIFICATION                   = ":/sound-notification.wav"
 
 # |----------------------------|
 # | END RESOURCE FILE CONTENTS |
@@ -224,25 +224,25 @@ BELL_NOTIFICATION					= ":/sound-notification.wav"
 # | Important application constants |
 # |---------------------------------|
 
-INSTALL_DIRECTORY					= sys.path[0]
-MERK_MODULE_DIRECTORY				= os.path.join(INSTALL_DIRECTORY, "merk")
+INSTALL_DIRECTORY                   = sys.path[0]
+MERK_MODULE_DIRECTORY               = os.path.join(INSTALL_DIRECTORY, "merk")
 
-APPLICATION_NAME					= "MERK"
-APPLICATION_WEB						= "https://merk.chat"
-APPLICATION_DEVELOPMENT				= "https://latest.merk.chat"
-SCRIPT_FILE_EXTENSION				= "merk"
-STYLE_FILE_EXTENSION				= "style"
-APPLICATION_SOURCE					= "https://github.com/nutjob-laboratories/merk"
-CODEBERG_SOURCE						= "https://codeberg.org/wraithnix/merk"
-MANSION_SOURCE						= "https://git.inthemansion.com/wraithnix/merk"
-DEFAULT_CONFIGURATION_DIRECTORY		= ".merk"
-DONATION_LINK						= "https://buymeacoffee.com/danhetrick"
-GPL_LINK							= "https://www.gnu.org/licenses/gpl-3.0.en.html"
-NUTJOB_LINK							= "https://github.com/nutjob-laboratories"
-FOUNDER_LINK						= "https://github.com/danhetrick"
+APPLICATION_NAME                    = "MERK"
+APPLICATION_WEB                     = "https://merk.chat"
+APPLICATION_DEVELOPMENT             = "https://latest.merk.chat"
+SCRIPT_FILE_EXTENSION               = "merk"
+STYLE_FILE_EXTENSION                = "style"
+APPLICATION_SOURCE                  = "https://github.com/nutjob-laboratories/merk"
+CODEBERG_SOURCE                     = "https://codeberg.org/wraithnix/merk"
+MANSION_SOURCE                      = "https://git.inthemansion.com/wraithnix/merk"
+DEFAULT_CONFIGURATION_DIRECTORY     = ".merk"
+DONATION_LINK                       = "https://buymeacoffee.com/danhetrick"
+GPL_LINK                            = "https://www.gnu.org/licenses/gpl-3.0.en.html"
+NUTJOB_LINK                         = "https://github.com/nutjob-laboratories"
+FOUNDER_LINK                        = "https://github.com/danhetrick"
 
-EMOJI_AUTOCOMPLETE					= EMOJI_AUTOCOMPLETE_DATA.split("\n")
-EMOJI_AUTOCOMPLETE					= EMOJI_AUTOCOMPLETE + EMOJI_AUTOCOMPLETE_ALIAS_DATA.split("\n")
+EMOJI_AUTOCOMPLETE                  = EMOJI_AUTOCOMPLETE_DATA.split("\n")
+EMOJI_AUTOCOMPLETE                  = EMOJI_AUTOCOMPLETE + EMOJI_AUTOCOMPLETE_ALIAS_DATA.split("\n")
 EMOJI_AUTOCOMPLETE.sort(key=len)
 
 LIST_OF_NETWORK_LINKS = []
@@ -256,45 +256,45 @@ OTHER_BUNDLED_FONTS = [
 	":/font-FiraMono-Medium.ttf",
 	":/font-FiraMono-Bold.ttf",
 ]
-BUNDLED_FONT_SIZE					= 10
+BUNDLED_FONT_SIZE                   = 10
 
 QT_STYLES = QStyleFactory.keys()
 if "gtk2" in QT_STYLES: QT_STYLES.remove("gtk2")
 
-encodings_list						= sorted({
+encodings_list                      = sorted({
 		name.replace('_', '-') for _, name, ispkg in pkgutil.iter_modules(encodings.__path__)
 		if not ispkg
 	})
-extra_encodings						= {"utf-8", "utf-16", "utf-16le", "utf-16be", "ascii", "latin-1", "iso-8859-1"}
-STRING_ENCODING_LIST				= sorted(set(encodings_list) | extra_encodings)
+extra_encodings                     = {"utf-8", "utf-16", "utf-16le", "utf-16be", "ascii", "latin-1", "iso-8859-1"}
+STRING_ENCODING_LIST                = sorted(set(encodings_list) | extra_encodings)
 
-LOG_AND_STYLE_FILENAME_DELIMITER	= "-"
+LOG_AND_STYLE_FILENAME_DELIMITER    = "-"
 
-PRIVATE_MESSAGE_INDICATOR			= "&rarr;"
-BLANK_OR_SERVER_WINDOW_SYMBOL		= '&'
+PRIVATE_MESSAGE_INDICATOR           = "&rarr;"
+BLANK_OR_SERVER_WINDOW_SYMBOL       = '&'
 
 HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
 
-PING_RESULT_PRECISION				= ".2f"
+PING_RESULT_PRECISION               = ".2f"
 
-DEFAULT_FONT_KERNING				= 100
+DEFAULT_FONT_KERNING                = 100
 
 # |---------------------------|
 # | Message display templates |
 # |---------------------------|
 
-TIMESTAMP_TEMPLATE_TAG				= "%_TIMESTAMP_%"
-MESSAGE_INSERT_TEMPLATE_TAG			= "%_INSERT_MESSAGE_%"
-TIMESTAMP_STYLE_TEMPLATE_TAG		= "%_TIMESTAMP_STYLE_%"
-MESSAGE_TEMPLATE_TAG				= "%_MESSAGE_%"
-NICK_TEMPLATE_TAG					= "%_NICKNAME_%"
-NICK_STYLE_TEMPLATE_TAG				= "%_NICKNAME_STYLE_%"
-TIMESTAMP_TIME_TEMPLATE_TAG			= "%_TIME_%"
-MESSAGE_STYLE_TEMPLATE_TAG			= "%_MESSAGE_STYLE_%"
+TIMESTAMP_TEMPLATE_TAG              = "%_TIMESTAMP_%"
+MESSAGE_INSERT_TEMPLATE_TAG         = "%_INSERT_MESSAGE_%"
+TIMESTAMP_STYLE_TEMPLATE_TAG        = "%_TIMESTAMP_STYLE_%"
+MESSAGE_TEMPLATE_TAG                = "%_MESSAGE_%"
+NICK_TEMPLATE_TAG                   = "%_NICKNAME_%"
+NICK_STYLE_TEMPLATE_TAG             = "%_NICKNAME_STYLE_%"
+TIMESTAMP_TIME_TEMPLATE_TAG         = "%_TIME_%"
+MESSAGE_STYLE_TEMPLATE_TAG          = "%_MESSAGE_STYLE_%"
 
-TIMESTAMP_TEMPLATE					= f"""<td style="vertical-align:top; font-size:small; text-align:left;"><div style="{TIMESTAMP_STYLE_TEMPLATE_TAG}">[{TIMESTAMP_TIME_TEMPLATE_TAG}]</div></td><td style="font-size:small;">&nbsp;</td>"""
+TIMESTAMP_TEMPLATE                  = f"""<td style="vertical-align:top; font-size:small; text-align:left;"><div style="{TIMESTAMP_STYLE_TEMPLATE_TAG}">[{TIMESTAMP_TIME_TEMPLATE_TAG}]</div></td><td style="font-size:small;">&nbsp;</td>"""
 
-MESSAGE_TEMPLATE					= f"""
+MESSAGE_TEMPLATE                    = f"""
 <table style="width: 100%;" border="0">
 	<tbody>
 	<tr>{TIMESTAMP_TEMPLATE_TAG}
@@ -306,7 +306,7 @@ MESSAGE_TEMPLATE					= f"""
 </table>
 """
 
-SYSTEM_TEMPLATE						= f"""
+SYSTEM_TEMPLATE                     = f"""
 <table style="width: 100%;" border="0">
 	<tbody>
 	<tr>{TIMESTAMP_TEMPLATE_TAG}
@@ -316,10 +316,10 @@ SYSTEM_TEMPLATE						= f"""
 </table>
 """
 
-MESSAGE_STYLE_TEMPLATE				= f"""<td style="text-align: left; vertical-align: top;"><div style="{MESSAGE_STYLE_TEMPLATE_TAG}">{MESSAGE_TEMPLATE_TAG}</div></td>"""
-MESSAGE_NO_STYLE_TEMPLATE			= f"""<td style="text-align: left; vertical-align: top;">{MESSAGE_TEMPLATE_TAG}</td>"""
+MESSAGE_STYLE_TEMPLATE              = f"""<td style="text-align: left; vertical-align: top;"><div style="{MESSAGE_STYLE_TEMPLATE_TAG}">{MESSAGE_TEMPLATE_TAG}</div></td>"""
+MESSAGE_NO_STYLE_TEMPLATE           = f"""<td style="text-align: left; vertical-align: top;">{MESSAGE_TEMPLATE_TAG}</td>"""
 
-TEXT_HORIZONTAL_CHAT_TEMPLATE		= f'''
+TEXT_HORIZONTAL_CHAT_TEMPLATE       = f'''
 <table width="100%" border="0">
 	<tbody>
 		<tr>
@@ -330,7 +330,7 @@ TEXT_HORIZONTAL_CHAT_TEMPLATE		= f'''
 	</tbody>
 </table>'''
 
-DATE_MESSAGE_TEMPLATE				= f'''
+DATE_MESSAGE_TEMPLATE               = f'''
 <table width="100%" border="0">
 	<tbody>
 		<tr>
@@ -345,18 +345,18 @@ DATE_MESSAGE_TEMPLATE				= f'''
 # | Help display templates |
 # |------------------------|
 
-USAGE_TEMPLATE_TAG					= '%_USAGE_%'
-DESCRIPTION_TEMPLATE_TAG			= '%_DESCRIPTION_%'
-PREFIX_TEMPLATE_TAG					= "%_PREFIX_%"
-POSTFIX_TEMPLATE_TAG				= "%_POSTFIX_%"
-AUTOCOMPLETE_TEMPLATE_TAG			= "%_AUTOCOMPLETE_%"
-COMMAND_LIST_TEMPLATE_TAG			= "%_LIST_%"
-ENDING_TEMPLATE_TAG					= "%_ENDING_%"
+USAGE_TEMPLATE_TAG                  = '%_USAGE_%'
+DESCRIPTION_TEMPLATE_TAG            = '%_DESCRIPTION_%'
+PREFIX_TEMPLATE_TAG                 = "%_PREFIX_%"
+POSTFIX_TEMPLATE_TAG                = "%_POSTFIX_%"
+AUTOCOMPLETE_TEMPLATE_TAG           = "%_AUTOCOMPLETE_%"
+COMMAND_LIST_TEMPLATE_TAG           = "%_LIST_%"
+ENDING_TEMPLATE_TAG                 = "%_ENDING_%"
 
-HELP_ENTRY_TEMPLATE					= f'''<tr><td>{USAGE_TEMPLATE_TAG}&nbsp;</td><td>{DESCRIPTION_TEMPLATE_TAG}</td></tr>'''
-HELP_ENTRY_COMMAND_TEMPLATE			= f'''{USAGE_TEMPLATE_TAG}&nbsp;&nbsp;-&nbsp;&nbsp;{DESCRIPTION_TEMPLATE_TAG}'''
+HELP_ENTRY_TEMPLATE                 = f'''<tr><td>{USAGE_TEMPLATE_TAG}&nbsp;</td><td>{DESCRIPTION_TEMPLATE_TAG}</td></tr>'''
+HELP_ENTRY_COMMAND_TEMPLATE         = f'''{USAGE_TEMPLATE_TAG}&nbsp;&nbsp;-&nbsp;&nbsp;{DESCRIPTION_TEMPLATE_TAG}'''
 
-HELP_DISPLAY_TEMPLATE				= f'''<table style="width: 100%" border="0">
+HELP_DISPLAY_TEMPLATE               = f'''<table style="width: 100%" border="0">
 	<tbody>
 				<tr>
 					<td><center><b>{APPLICATION_NAME} Commands</b></center></td>
@@ -388,23 +388,23 @@ HELP_DISPLAY_TEMPLATE				= f'''<table style="width: 100%" border="0">
 			</tbody>
 		</table>'''
 
-AUTOCOMPLETE_ON_MESSAGE				= "Command autocomplete is turned on; to use autocomplete, type the first few characters of a command and press the \"tab\" key to complete the command."
-AUTOCOMPLETE_OFF_MESSAGE			= "Command autocomplete is turned off."
+AUTOCOMPLETE_ON_MESSAGE             = "Command autocomplete is turned on; to use autocomplete, type the first few characters of a command and press the \"tab\" key to complete the command."
+AUTOCOMPLETE_OFF_MESSAGE            = "Command autocomplete is turned off."
 
 # |-----------------------------|
 # | Plugin generation templates |
 # |-----------------------------|
 
-PLUGIN_VERSION_TEMPLATE_TAG 		= "%_VERSION_%"
-PLUGIN_DATE_TEMPLATE_TAG			= "%_DATE_%"
-PLUGIN_NAME_TEMPLATE_TAG			= "%_NAME_%"
-PLUGIN_AUTHOR_TEMPLATE_TAG			= "%_AUTHOR_%"
-PLUGIN_URL_TEMPLATE_TAG				= "%_URL_%"
+PLUGIN_VERSION_TEMPLATE_TAG         = "%_VERSION_%"
+PLUGIN_DATE_TEMPLATE_TAG            = "%_DATE_%"
+PLUGIN_NAME_TEMPLATE_TAG            = "%_NAME_%"
+PLUGIN_AUTHOR_TEMPLATE_TAG          = "%_AUTHOR_%"
+PLUGIN_URL_TEMPLATE_TAG             = "%_URL_%"
 
-EXAMPLE_PLUGIN						= EXAMPLE_PLUGIN.replace(PLUGIN_VERSION_TEMPLATE_TAG, f"{APPLICATION_NAME} {APPLICATION_VERSION}")
-EXAMPLE_PLUGIN						= EXAMPLE_PLUGIN.replace(PLUGIN_DATE_TEMPLATE_TAG, f"{datetime.fromtimestamp(datetime.timestamp(datetime.now())).strftime('%m/%d/%Y')}")
+EXAMPLE_PLUGIN                      = EXAMPLE_PLUGIN.replace(PLUGIN_VERSION_TEMPLATE_TAG, f"{APPLICATION_NAME} {APPLICATION_VERSION}")
+EXAMPLE_PLUGIN                      = EXAMPLE_PLUGIN.replace(PLUGIN_DATE_TEMPLATE_TAG, f"{datetime.fromtimestamp(datetime.timestamp(datetime.now())).strftime('%m/%d/%Y')}")
 
-DEFAULT_PLUGIN_README				= f"""%_NAME_% {PLUGIN_VERSION_TEMPLATE_TAG}
+DEFAULT_PLUGIN_README               = f"""%_NAME_% {PLUGIN_VERSION_TEMPLATE_TAG}
 By {PLUGIN_AUTHOR_TEMPLATE_TAG}
 {PLUGIN_URL_TEMPLATE_TAG}
 Generated by {APPLICATION_NAME} {APPLICATION_VERSION}
@@ -419,7 +419,7 @@ Install this plugin with {APPLICATION_NAME}'s Plugin Manager, or extract this ZI
 # | Custom widget templates |
 # |-------------------------|
 
-USER_AND_LIMIT_DISPLAY_TEMPLATE		= f'''
+USER_AND_LIMIT_DISPLAY_TEMPLATE     = f'''
 <table width="100%" border="0" cellspacing="1" cellpadding="1">
 	<tbody>
 		<tr>
@@ -480,9 +480,9 @@ USER_AND_LIMIT_DISPLAY_TEMPLATE		= f'''
 	</tbody>
 </table>'''
 
-WIDGET_TEXT_TEMPLATE_TAG			= "%_TEXT_%"
+WIDGET_TEXT_TEMPLATE_TAG            = "%_TEXT_%"
 
-PLAIN_TEXT_ACTION					= f'''
+PLAIN_TEXT_ACTION                   = f'''
 <table width="100%" border="0" cellspacing="1" cellpadding="1">
 	<tbody>
 		<tr>
@@ -491,7 +491,7 @@ PLAIN_TEXT_ACTION					= f'''
 	</tbody>
 </table>'''
 
-NO_SPACE_PLAIN_TEXT_ACTION 			= f'''
+NO_SPACE_PLAIN_TEXT_ACTION          = f'''
 <table width="100%" border="0" cellspacing="1" cellpadding="1">
 	<tbody>
 		<tr>
@@ -500,7 +500,7 @@ NO_SPACE_PLAIN_TEXT_ACTION 			= f'''
 	</tbody>
 </table>'''
 
-TEXT_SEPARATOR						= f'''
+TEXT_SEPARATOR                      = f'''
 <table width="100%" border="0" cellspacing="2" cellpadding="0">
 	<tbody>
 		<tr>
@@ -517,13 +517,13 @@ TEXT_SEPARATOR						= f'''
 
 # Connect dialog descriptions
 
-CONNECT_SCRIPT_SERVER_TEMPLATE_TAG	= "%_SERVER_%"
+CONNECT_SCRIPT_SERVER_TEMPLATE_TAG  = "%_SERVER_%"
 
-CONNECT_SCRIPT_SHORT_DESCRIPTION	= f"""
+CONNECT_SCRIPT_SHORT_DESCRIPTION    = f"""
 		<center><b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b></center>
 		"""
 
-CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
+CONNECT_SCRIPT_LONG_DESCRIPTION     = f"""
 		<center><b>Connection Script</b></center><small><br></small>
 		<small>
 		Execute these commands upon connection to <b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b>.
@@ -532,7 +532,7 @@ CONNECT_SCRIPT_LONG_DESCRIPTION		= f"""
 		</small>
 		"""
 
-CONNECT_SCRIPT_NOWAIT_DESCRIPTION	= f"""
+CONNECT_SCRIPT_NOWAIT_DESCRIPTION   = f"""
 		<center><b>Connection Script</b></center><small><br></small>
 		<small>
 		Execute these commands upon connection to <b>{CONNECT_SCRIPT_SERVER_TEMPLATE_TAG}</b>.
@@ -541,14 +541,14 @@ CONNECT_SCRIPT_NOWAIT_DESCRIPTION	= f"""
 		</small>
 		"""
 
-CONNECT_SCRIPT_OFF_DESCRIPTION	= f"""
+CONNECT_SCRIPT_OFF_DESCRIPTION  = f"""
 		<center><b>Connection Script</b></center><small><br></small>
 		<small>
 		<center>Connection script has been disabled.</center>
 		</small>
 		"""
 
-CONNECT_USER_DESCRIPTION			= """
+CONNECT_USER_DESCRIPTION            = """
 		<center><b>User Information</b></center><small><br></small>
 		<small>
 		<b>Nickname</b> is the nickname you want to use, and <b>Alternate</b> is used
@@ -560,7 +560,7 @@ CONNECT_USER_DESCRIPTION			= """
 		</small>
 		"""
 
-CONNECT_SERVER_DESCRIPTION			= """
+CONNECT_SERVER_DESCRIPTION          = """
 		<center><b>IRC Server</b></center><small><br></small>
 		<small>
 		Select a server below, or enter connection information by hand. To automatically
@@ -573,9 +573,9 @@ CONNECT_SERVER_DESCRIPTION			= """
 
 # Log manager description
 
-LOG_LENGTH_TEMPLATE_TAG				= "%_LENGTH_%"
+LOG_LENGTH_TEMPLATE_TAG             = "%_LENGTH_%"
 
-LOG_MANAGER_DESCRIPTION				= f"""
+LOG_MANAGER_DESCRIPTION             = f"""
 		<small>
 		Here, you can view, search, and export log files. The panel on the left contains a list of all
 		<b>logs</b> saved to {APPLICATION_NAME}; select a <b>log</b> to view and search that <b>log</b>.
@@ -592,12 +592,12 @@ LOG_MANAGER_DESCRIPTION				= f"""
 
 # Text style editor description
 
-TEXT_STYLER_INTRO_TEMPLATE_TAG		= "%_INTRO_%"
+TEXT_STYLER_INTRO_TEMPLATE_TAG      = "%_INTRO_%"
 
-TEXT_STYLER_INTRO					= """Select what text style you'd like to edit with the <b>Currently editing text style</b> control, which lists
+TEXT_STYLER_INTRO                   = """Select what text style you'd like to edit with the <b>Currently editing text style</b> control, which lists
 				all chat and server windows that are currently open."""
 
-TEXT_STYLER_DESCRIPTION				= f"""
+TEXT_STYLER_DESCRIPTION             = f"""
 		<small>%_INTRO_%
 		Click <b>Text Color</b> to set the color of text, and <b>Background Color</b>
 		to set the color of the chat and userlist background. Clicking <b>Set colors
@@ -616,103 +616,103 @@ TEXT_STYLER_DESCRIPTION				= f"""
 
 # Subwindow types
 
-CHANNEL_WINDOW						= 0
-SERVER_WINDOW						= 1
-PRIVATE_WINDOW						= 2
-EDITOR_WINDOW						= 3
-LIST_WINDOW							= 4
-README_WINDOW						= 5
-LOG_MANAGER_WINDOW					= 6
-HTML_WINDOW							= 7
-HOTKEY_WINDOW						= 8
-IGNORE_WINDOW						= 9
-PLUGIN_WINDOW						= 10
-PLUGIN_CONSOLE						= 11
-TIPS_WINDOW							= 12
-LOGDUMP_WINDOW						= 13
+CHANNEL_WINDOW                      = 0
+SERVER_WINDOW                       = 1
+PRIVATE_WINDOW                      = 2
+EDITOR_WINDOW                       = 3
+LIST_WINDOW                         = 4
+README_WINDOW                       = 5
+LOG_MANAGER_WINDOW                  = 6
+HTML_WINDOW                         = 7
+HOTKEY_WINDOW                       = 8
+IGNORE_WINDOW                       = 9
+PLUGIN_WINDOW                       = 10
+PLUGIN_CONSOLE                      = 11
+TIPS_WINDOW                         = 12
+LOGDUMP_WINDOW                      = 13
 
 # Message types
 
-SYSTEM_MESSAGE						= 0
-ERROR_MESSAGE						= 1
-ACTION_MESSAGE						= 2
-CHAT_MESSAGE						= 3
-SELF_MESSAGE						= 4
-NOTICE_MESSAGE						= 5
-SERVER_MESSAGE						= 6
-PRIVATE_MESSAGE						= 7
-RAW_SYSTEM_MESSAGE					= 8
-TEXT_HORIZONTAL_MESSAGE				= 11
-WHOIS_MESSAGE						= 12
-DATE_MESSAGE						= 13
+SYSTEM_MESSAGE                      = 0
+ERROR_MESSAGE                       = 1
+ACTION_MESSAGE                      = 2
+CHAT_MESSAGE                        = 3
+SELF_MESSAGE                        = 4
+NOTICE_MESSAGE                      = 5
+SERVER_MESSAGE                      = 6
+PRIVATE_MESSAGE                     = 7
+RAW_SYSTEM_MESSAGE                  = 8
+TEXT_HORIZONTAL_MESSAGE             = 11
+WHOIS_MESSAGE                       = 12
+DATE_MESSAGE                        = 13
 
 # Shortcut error codes
 
-GOOD_SHORTCUT						= 0
-BAD_SHORTCUT						= 1
-SHORTCUT_IN_USE 					= 2
+GOOD_SHORTCUT                       = 0
+BAD_SHORTCUT                        = 1
+SHORTCUT_IN_USE                     = 2
 
 # Settings error codes
 
-INVALID_STYLE						= 1
-INVALID_JUSTIFY						= 2
-INVALID_COLOR						= 3
-INVALID_LANGUAGE					= 4
-INVALID_TEXT_STYLE					= 5
-INVALID_ORDER						= 6
-INVALID_SOUND						= 7
-INVALID_TIME						= 8
-INVALID_IMAGE						= 9
-INVALID_VALUE						= 10
-INVALID_MDI_STYLE					= 11
-INVALID_NICK_LENGTH					= 12
-INVALID_NICK						= 13
-INVALID_NICK_NUMBER					= 14
-INVALID_SORTING						= 15
-INVALID_CODEC						= 16
-INVALID_ZERO						= 17
-INVALID_TOO_SMALL					= 18
-INVALID_TOO_BIG						= 19
-INVALID_NEGATIVE					= 20
-ALL_VALID_SETTINGS					= 0
+INVALID_STYLE                       = 1
+INVALID_JUSTIFY                     = 2
+INVALID_COLOR                       = 3
+INVALID_LANGUAGE                    = 4
+INVALID_TEXT_STYLE                  = 5
+INVALID_ORDER                       = 6
+INVALID_SOUND                       = 7
+INVALID_TIME                        = 8
+INVALID_IMAGE                       = 9
+INVALID_VALUE                       = 10
+INVALID_MDI_STYLE                   = 11
+INVALID_NICK_LENGTH                 = 12
+INVALID_NICK                        = 13
+INVALID_NICK_NUMBER                 = 14
+INVALID_SORTING                     = 15
+INVALID_CODEC                       = 16
+INVALID_ZERO                        = 17
+INVALID_TOO_SMALL                   = 18
+INVALID_TOO_BIG                     = 19
+INVALID_NEGATIVE                    = 20
+ALL_VALID_SETTINGS                  = 0
 
-MINIMUM_CHAT_LENGTH_TRIGGER			= 50
-MINIMUM_FONT_POINT_SIZE				= 8
-MINIMUM_USERLIST_WIDTH				= 5
-MINIMUM_FONT_KERNING				= 1
+MINIMUM_CHAT_LENGTH_TRIGGER         = 50
+MINIMUM_FONT_POINT_SIZE             = 8
+MINIMUM_USERLIST_WIDTH              = 5
+MINIMUM_FONT_KERNING                = 1
 
-MAXIMUM_LEVENSHTEIN					= 5
-MAXIMUM_NICK_ATTEMPTS				= 10
-MAXIMUM_LOG_VIEW_SIZE				= 10000
-MAXIMUM_FONT_KERNING				= 500
+MAXIMUM_LEVENSHTEIN                 = 5
+MAXIMUM_NICK_ATTEMPTS               = 10
+MAXIMUM_LOG_VIEW_SIZE               = 10000
+MAXIMUM_FONT_KERNING                = 500
 
 # Plugin method error codes
 
-EVENT_METHOD						= 0
-BUILT_IN_METHOD						= 1
-NO_METHOD							= 2
-VALID_METHOD						= 3
-INVALID_METHOD						= 4
+EVENT_METHOD                        = 0
+BUILT_IN_METHOD                     = 1
+NO_METHOD                           = 2
+VALID_METHOD                        = 3
+INVALID_METHOD                      = 4
 
 # Connection dialog error codes
 
-CONNECTION_MISSING_INFO_ERROR		= 1
-CONNECTION_DIALOG_CANCELED			= 2
+CONNECTION_MISSING_INFO_ERROR       = 1
+CONNECTION_DIALOG_CANCELED          = 2
 
 # Scripting constants - File I/O
 
-READ_OPERATION						= 0
-WRITE_OPERATION						= 1
-APPEND_OPERATION					= 2
+READ_OPERATION                      = 0
+WRITE_OPERATION                     = 1
+APPEND_OPERATION                    = 2
 
 # Scripting constants - Dialogs
 
-INPUT_DIALOG						= 0
-NUMBER_DIALOG						= 1
-MESSAGE_DIALOG						= 2
-HALT_DIALOG							= 3
-FILE_DIALOG							= 4
-DECIMAL_DIALOG						= 5
+INPUT_DIALOG                        = 0
+NUMBER_DIALOG                       = 1
+MESSAGE_DIALOG                      = 2
+HALT_DIALOG                         = 3
+FILE_DIALOG                         = 4
+DECIMAL_DIALOG                      = 5
 
 # Settings constants
 
@@ -751,78 +751,78 @@ SYSTEM_PREPEND_OPTIONS = [
 
 # GUI constants
 
-KICK_DIALOG_TYPE					= 0
-KICKBAN_DIALOG_TYPE					= 1
+KICK_DIALOG_TYPE                    = 0
+KICKBAN_DIALOG_TYPE                 = 1
 
 # Sizes and layout stuff
 
-CHAT_WINDOW_WIDGET_SPACING			= 5
-CUSTOM_MENU_ICON_SIZE				= 24
-NETWORK_MENU_ICON_SIZE				= 32
-MAXIMUM_ERRONEOUS_NICKNAME_LENGTH	= 9
-USERLIST_ICON_SIZE_ADDON			= 5
-STYLE_COLOR_BUTTON_ADDON_SIZE		= 0
-SETTINGS_BUTTON_ADDON_SIZE			= 6
-OPTION_BUTTON_ICON_SIZE				= 10
-OPTION_BUTTON_BUTTON_SIZE			= 15
-CHANNEL_STATUS_ICON_SIZE_PERCENT	= 0.95
-CHANNEL_ID_ITEM_ADDON_HEIGHT		= 4
-MAXIMUM_USERLIST_PERCENTAGE			= 0.95
-USER_MENU_AWAY_ELIDE				= 29
-USER_MENU_HOSTMASK_ELIDE			= 25
-MENUBAR_ENTRY_SPACING				= 8
-MENUBAR_ADDON_HEIGHT				= 15
-WINDOWBAR_ENTRY_SPACING				= 8
-WINDOWBAR_ADDON_HEIGHT				= 12
-WINDOWBAR_SPILLOVER_TRIGGER_SIZE	= 0.75
+CHAT_WINDOW_WIDGET_SPACING          = 5
+CUSTOM_MENU_ICON_SIZE               = 24
+NETWORK_MENU_ICON_SIZE              = 32
+MAXIMUM_ERRONEOUS_NICKNAME_LENGTH   = 9
+USERLIST_ICON_SIZE_ADDON            = 5
+STYLE_COLOR_BUTTON_ADDON_SIZE       = 0
+SETTINGS_BUTTON_ADDON_SIZE          = 6
+OPTION_BUTTON_ICON_SIZE             = 10
+OPTION_BUTTON_BUTTON_SIZE           = 15
+CHANNEL_STATUS_ICON_SIZE_PERCENT    = 0.95
+CHANNEL_ID_ITEM_ADDON_HEIGHT        = 4
+MAXIMUM_USERLIST_PERCENTAGE         = 0.95
+USER_MENU_AWAY_ELIDE                = 29
+USER_MENU_HOSTMASK_ELIDE            = 25
+MENUBAR_ENTRY_SPACING               = 8
+MENUBAR_ADDON_HEIGHT                = 15
+WINDOWBAR_ENTRY_SPACING             = 8
+WINDOWBAR_ADDON_HEIGHT              = 12
+WINDOWBAR_SPILLOVER_TRIGGER_SIZE    = 0.75
 
 # Times
 
-MIN_RERENDER_FETCH_HOSTMASK			= 120
-MAX_RERENDER_FETCH_HOSTMASK			= 180
-MIN_RERENDER_NOFETCH_HOSTMASK		= 20
-MAX_RERENDER_NOFETCH_HOSTMASK		= 30
-MIN_RERENDER_TIME_COLORCHANGE		= 3
-MAX_RERENDER_TIME_COLORCHANGE		= 10
-PAUSE_TO_PREVENT_APP_FREEZE			= 10
-PAUSE_FOR_DELAYED_CHANNEL_LIST		= 60
-DELAYED_CHANNEL_LIST_PAUSE			= 120
-PAUSE_FOR_SCROLL_ON_RESIZE_EVENT	= 100
-WBAR_REBUILD_RESIZE_TIME			= 200
-PING_REMOVAL_TIME_IN_MILLISECONDS	= 120000
-USERLIST_SAVE_PAUSE					= 1000
+MIN_RERENDER_FETCH_HOSTMASK         = 120
+MAX_RERENDER_FETCH_HOSTMASK         = 180
+MIN_RERENDER_NOFETCH_HOSTMASK       = 20
+MAX_RERENDER_NOFETCH_HOSTMASK       = 30
+MIN_RERENDER_TIME_COLORCHANGE       = 3
+MAX_RERENDER_TIME_COLORCHANGE       = 10
+PAUSE_TO_PREVENT_APP_FREEZE         = 10
+PAUSE_FOR_DELAYED_CHANNEL_LIST      = 60
+DELAYED_CHANNEL_LIST_PAUSE          = 120
+PAUSE_FOR_SCROLL_ON_RESIZE_EVENT    = 100
+WBAR_REBUILD_RESIZE_TIME            = 200
+PING_REMOVAL_TIME_IN_MILLISECONDS   = 120000
+USERLIST_SAVE_PAUSE                 = 1000
 
 # Colors
 
 IRC_COLORS = {
-									'00': '#FFFFFF',	# White
-									'01': '#000000',	# Black
-									'02': '#00007F',	# Blue
-									'03': '#009300',	# Green
-									'04': '#FF0000',	# Light red
-									'05': '#7F0000',	# Brown
-									'06': '#9C009C',	# Purple
-									'07': '#FC7F00',	# Orange
-									'08': '#FFFF00',	# Yellow
-									'09': '#00FC00',	# Light green
-									'10': '#009393',	# Cyan
-									'11': '#00FFFF',	# Light cyan
-									'12': '#0000FC',	# Light blue
-									'13': '#FF00FF',	# Pink
-									'14': '#7F7F7F',	# Grey
-									'15': '#D2D2D2',	# Light grey
+									'00': '#FFFFFF',    # White
+									'01': '#000000',    # Black
+									'02': '#00007F',    # Blue
+									'03': '#009300',    # Green
+									'04': '#FF0000',    # Light red
+									'05': '#7F0000',    # Brown
+									'06': '#9C009C',    # Purple
+									'07': '#FC7F00',    # Orange
+									'08': '#FFFF00',    # Yellow
+									'09': '#00FC00',    # Light green
+									'10': '#009393',    # Cyan
+									'11': '#00FFFF',    # Light cyan
+									'12': '#0000FC',    # Light blue
+									'13': '#FF00FF',    # Pink
+									'14': '#7F7F7F',    # Grey
+									'15': '#D2D2D2',    # Light grey
 }
 
-MODE_AND_USER_DISPLAY_BORDER		= "1px solid"
-MODE_AND_USER_DISPLAY_PADDING		= "0px"
-HTML_RED_COLOR						= "red"
-HTML_RED_COLOR_DARK_MODE			= "lightcoral"
-LOG_VIEWER_TEXT_COLOR				= "black"
-LOG_VIEWER_TEXT_BACKGROUND			= "white"
-LOG_VIEWER_NICK_COLOR				= "02"		# Blue
-LOG_VIEWER_SYSTEM_COLOR				= "04"		# Red
-HTML_BLACK_COLOR					= "#000000"
-HTML_WHITE_COLOR					= "#FFFFFF"
+MODE_AND_USER_DISPLAY_BORDER        = "1px solid"
+MODE_AND_USER_DISPLAY_PADDING       = "0px"
+HTML_RED_COLOR                      = "red"
+HTML_RED_COLOR_DARK_MODE            = "lightcoral"
+LOG_VIEWER_TEXT_COLOR               = "black"
+LOG_VIEWER_TEXT_BACKGROUND          = "white"
+LOG_VIEWER_NICK_COLOR               = "02"      # Blue
+LOG_VIEWER_SYSTEM_COLOR             = "04"      # Red
+HTML_BLACK_COLOR                    = "#000000"
+HTML_WHITE_COLOR                    = "#FFFFFF"
 
 QT5_COLOR_NAMES = [str(COLOR_NAME) for COLOR_NAME in QColor.colorNames()]
 QT5_COLOR_NAMES.append("transparent")
@@ -843,24 +843,23 @@ COLOR_REPLACE_REGEX = re.compile(
 
 # Channel status
 
-OP_STATUS							= "#00b200"
-VOICE_STATUS						= "#007acc"
-OWN_STATUS							= "#e62e00"
-ADMIN_STATUS						= "#936fdd"
-HALFOP_STATUS						= "#cccc00"
-PROTECT_STATUS						= "#ed5fed"
+CHANNEL_OPERATOR_STATUS             = "#00b200"
+CHANNEL_VOICED_STATUS               = "#007acc"
+CHANNEL_OWNER_STATUS                = "#e62e00"
+CHANNEL_ADMIN_STATUS                = "#936fdd"
+CHANNEL_HALFOP_STATUS               = "#cccc00"
+CHANNEL_PROTECTED_STATUS            = "#ed5fed"
 
-BOT_ID_COLOR_DARK					= "black"
-BOT_ID_COLOR_LIGHT					= "white"
-BOT_ID_COLOR_STATUS					= "white"
+BOT_ID_COLOR_DARK                   = "black"
+BOT_ID_COLOR_LIGHT                  = "white"
 
-CHANNEL_ADMIN_TITLE					= "Channel Administrator"
-CHANNEL_OWNER_TITLE					= "Channel Owner"
-CHANNEL_OP_TITLE					= "Channel Operator"
-CHANNEL_HALFOP_TITLE				= "Channel Half-Operator"
-CHANNEL_VOICE_TITLE					= "Voiced User"
-CHANNEL_NORMAL_TITLE				= "Normal User"
-CHANNEL_PROTECTED_TITLE				= "Protected User"
+CHANNEL_ADMIN_TITLE                 = "Channel Administrator"
+CHANNEL_OWNER_TITLE                 = "Channel Owner"
+CHANNEL_OP_TITLE                    = "Channel Operator"
+CHANNEL_HALFOP_TITLE                = "Channel Half-Operator"
+CHANNEL_VOICE_TITLE                 = "Voiced User"
+CHANNEL_NORMAL_TITLE                = "Normal User"
+CHANNEL_PROTECTED_TITLE             = "Protected User"
 
 # |=========|
 # | CLASSES |
@@ -1939,7 +1938,7 @@ class DisabledMenuLabel(QLabel):
 		
 		return False
 
-# |===========|		
+# |===========|     
 # | FUNCTIONS |
 # |===========|
 
@@ -2072,6 +2071,24 @@ def nocolorDarkBotIcon():
 
 	return QIcon(pixmap)
 
+def white_text_is_readable(color: QColor) -> bool:
+	def linearize(channel: int) -> float:
+		channel /= 255.0
+		if channel <= 0.04045:
+			return channel / 12.92
+		return ((channel + 0.055) / 1.055) ** 2.4
+
+	r, g, b, _ = color.getRgb()
+
+	luminance = (
+		0.2126 * linearize(r)
+		+ 0.7152 * linearize(g)
+		+ 0.0722 * linearize(b)
+	)
+
+	contrast_ratio = 1.05 / (luminance + 0.05)
+	return contrast_ratio >= 3.0
+
 def colorBotPixmap(color):
 
 	pixmap = QPixmap(32, 32)
@@ -2094,7 +2111,12 @@ def colorBotPixmap(color):
 	
 	painter.drawEllipse(2, 2, 28, 28)
 
-	painter.setPen(QColor(BOT_ID_COLOR_STATUS))
+	if white_text_is_readable(base_color):
+		letter_color = BOT_ID_COLOR_LIGHT
+	else:
+		letter_color = BOT_ID_COLOR_DARK
+
+	painter.setPen(QColor(letter_color))
 	font = QFont()
 	font.setBold(True)
 	font.setPixelSize(20)
@@ -2128,7 +2150,12 @@ def colorBotIcon(color):
 	
 	painter.drawEllipse(2, 2, 28, 28)
 
-	painter.setPen(QColor(BOT_ID_COLOR_STATUS))
+	if white_text_is_readable(base_color):
+		letter_color = BOT_ID_COLOR_LIGHT
+	else:
+		letter_color = BOT_ID_COLOR_DARK
+
+	painter.setPen(QColor(letter_color))
 	font = QFont()
 	font.setBold(True)
 	font.setPixelSize(20)
@@ -2595,7 +2622,7 @@ def replace_first_style_color(style, new_color):
 	return COLOR_REPLACE_REGEX.sub(lambda _: new_color, style, count=1)
 
 # def replace_first_style_color(style, new_color):
-# 	return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)
+#   return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)
 
 def get_network_link(network):
 	for ent in LIST_OF_NETWORK_LINKS:
@@ -2932,7 +2959,7 @@ def join_with_and(items,word="and"):
 
 def has_url(text):
 	url_pattern = re.compile(
-		r'(https?):\/\/'            	  # Scheme
+		r'(https?):\/\/'                  # Scheme
 		r'(\S+(:\S*)?@)?'                 # Authentication (optional)
 		r'('
 		r'([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}' # Domain name
@@ -2949,7 +2976,7 @@ def has_url(text):
 
 def is_url(text):
 	url_pattern = re.compile(
-		r'(https?):\/\/'            	  # Scheme
+		r'(https?):\/\/'                  # Scheme
 		r'(\S+(:\S*)?@)?'                 # Authentication (optional)
 		r'('
 		r'([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}' # Domain name

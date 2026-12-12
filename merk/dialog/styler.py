@@ -439,7 +439,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('~ '+'owner')
 		else:
-			ui.setIcon(colorIcon(OWN_STATUS))
+			ui.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
 			ui.setText('owner')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -451,7 +451,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('% '+'admin')
 		else:
-			ui.setIcon(colorIcon(ADMIN_STATUS))
+			ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
 			ui.setText('admin')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -463,7 +463,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('@ '+'chanop')
 		else:
-			ui.setIcon(colorIcon(OP_STATUS))
+			ui.setIcon(colorIcon(config.ULIST_OP_COLOR))
 			ui.setText('chanop')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -475,7 +475,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('% '+'halfop')
 		else:
-			ui.setIcon(colorIcon(HALFOP_STATUS))
+			ui.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
 			ui.setText('halfop')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -487,7 +487,7 @@ class Dialog(QDialog):
 		if config.PLAIN_USER_LISTS:
 			ui.setText('+ '+'voiced')
 		else:
-			ui.setIcon(colorIcon(VOICE_STATUS))
+			ui.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
 			ui.setText('voiced')
 		ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
 		f = ui.font()
@@ -525,7 +525,6 @@ class Dialog(QDialog):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('  '+'user')
 			else:
-				# ui.setIcon(QIcon(NORMAL_USER))
 				ui.setIcon(nocolorIcon())
 				ui.setText('user')
 			ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)

@@ -599,31 +599,31 @@ class Window(QMainWindow):
 			icon_dimensions = int(fm.height()*CHANNEL_STATUS_ICON_SIZE_PERCENT)
 
 			self.op_icon = QLabel(self)
-			pixmap = colorPixmap(OP_STATUS)
+			pixmap = colorPixmap(config.ULIST_OP_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.op_icon.setPixmap(pixmap)
 			self.op_icon.setToolTip(CHANNEL_OP_TITLE)
 
 			self.voice_icon = QLabel(self)
-			pixmap = colorPixmap(VOICE_STATUS)
+			pixmap = colorPixmap(config.ULIST_VOICE_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.voice_icon.setPixmap(pixmap)
 			self.voice_icon.setToolTip(CHANNEL_VOICE_TITLE)
 
 			self.owner_icon = QLabel(self)
-			pixmap = colorPixmap(OWN_STATUS)
+			pixmap = colorPixmap(config.ULIST_OWNER_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.owner_icon.setPixmap(pixmap)
 			self.owner_icon.setToolTip(CHANNEL_OWNER_TITLE)
 
 			self.admin_icon = QLabel(self)
-			pixmap = colorPixmap(ADMIN_STATUS)
+			pixmap = colorPixmap(config.ULIST_ADMIN_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.admin_icon.setPixmap(pixmap)
 			self.admin_icon.setToolTip(CHANNEL_ADMIN_TITLE)
 
 			self.halfop_icon = QLabel(self)
-			pixmap = colorPixmap(HALFOP_STATUS)
+			pixmap = colorPixmap(config.ULIST_HALFOP_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.halfop_icon.setPixmap(pixmap)
 			self.halfop_icon.setToolTip(CHANNEL_HALFOP_TITLE)
@@ -634,7 +634,7 @@ class Window(QMainWindow):
 			self.key_icon.setPixmap(pixmap)
 
 			self.protected_icon = QLabel(self)
-			pixmap = colorPixmap(PROTECT_STATUS)
+			pixmap = colorPixmap(config.ULIST_PROTECTED_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.protected_icon.setPixmap(pixmap)
 			self.protected_icon.setToolTip(CHANNEL_PROTECTED_TITLE)
@@ -1092,7 +1092,7 @@ class Window(QMainWindow):
 				opmenu.addAction(action)
 
 			if 't' in channel_modes:
-				action = PlainIconTextAction(colorIcon(OP_STATUS), "Only operators can change topic", self)
+				action = PlainIconTextAction(colorIcon(config.ULIST_OP_COLOR), "Only operators can change topic", self)
 				opmenu.addAction(action)
 
 			if 'c' in channel_modes:
@@ -2118,27 +2118,27 @@ class Window(QMainWindow):
 		icon_dimensions = int(fm.height()*CHANNEL_STATUS_ICON_SIZE_PERCENT)
 
 		if hasattr(self,"op_icon"):
-			pixmap = colorPixmap(OP_STATUS)
+			pixmap = colorPixmap(config.ULIST_OP_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.op_icon.setPixmap(pixmap)
 
 		if hasattr(self,"voice_icon"):
-			pixmap = colorPixmap(VOICE_STATUS)
+			pixmap = colorPixmap(config.ULIST_VOICE_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.voice_icon.setPixmap(pixmap)
 
 		if hasattr(self,"owner_icon"):
-			pixmap = colorPixmap(OWN_STATUS)
+			pixmap = colorPixmap(config.ULIST_OWNER_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.owner_icon.setPixmap(pixmap)
 
 		if hasattr(self,"admin_icon"):
-			pixmap = colorPixmap(ADMIN_STATUS)
+			pixmap = colorPixmap(config.ULIST_ADMIN_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.admin_icon.setPixmap(pixmap)
 
 		if hasattr(self,"halfop_icon"):
-			pixmap = colorPixmap(HALFOP_STATUS)
+			pixmap = colorPixmap(config.ULIST_HALFOP_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.halfop_icon.setPixmap(pixmap)
 
@@ -2148,7 +2148,7 @@ class Window(QMainWindow):
 			self.key_icon.setPixmap(pixmap)
 
 		if hasattr(self,"protected_icon"):
-			pixmap = colorPixmap(PROTECT_STATUS)
+			pixmap = colorPixmap(config.ULIST_PROTECTED_COLOR)
 			pixmap = pixmap.scaled(icon_dimensions, icon_dimensions, Qt.KeepAspectRatio, Qt.SmoothTransformation)
 			self.protected_icon.setPixmap(pixmap)
 
@@ -2732,28 +2732,28 @@ class Window(QMainWindow):
 				display_hostmask = user_hostmask
 
 		if user_is_admin:
-			ICON = pixmapToImg(colorPixmapMenu(ADMIN_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(ADMIN_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_ADMIN_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_ADMIN_COLOR))
 			OTHER_TEXT = CHANNEL_ADMIN_TITLE
 		elif user_is_owner:
-			ICON = pixmapToImg(colorPixmapMenu(OWN_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(OWN_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OWNER_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OWNER_COLOR))
 			OTHER_TEXT = CHANNEL_OWNER_TITLE
 		elif user_is_op:
-			ICON = pixmapToImg(colorPixmapMenu(OP_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(OP_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OP_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OP_COLOR))
 			OTHER_TEXT = CHANNEL_OP_TITLE
 		elif user_is_halfop:
-			ICON = pixmapToImg(colorPixmapMenu(HALFOP_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(HALFOP_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_HALFOP_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_HALFOP_COLOR))
 			OTHER_TEXT = CHANNEL_HALFOP_TITLE
 		elif user_is_voiced:
-			ICON = pixmapToImg(colorPixmapMenu(VOICE_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(VOICE_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_VOICE_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_VOICE_COLOR))
 			OTHER_TEXT = CHANNEL_VOICE_TITLE
 		elif user_is_protected:
-			ICON = pixmapToImg(colorPixmapMenu(PROTECT_STATUS))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(PROTECT_STATUS))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_PROTECTED_COLOR))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_PROTECTED_COLOR))
 			OTHER_TEXT = CHANNEL_PROTECTED_TITLE
 		else:
 			ICON = USER_MENU_ICON
@@ -3065,13 +3065,13 @@ class Window(QMainWindow):
 			self.userlist_menu.addSeparator()
 
 			if self.owner:
-				icon = OWN_STATUS
+				icon = config.ULIST_OWNER_COLOR
 			elif self.admin:
-				icon = ADMIN_STATUS
+				icon = config.ULIST_ADMIN_COLOR
 			elif self.halfop:
-				icon = HALFOP_STATUS
+				icon = config.ULIST_HALFOP_COLOR
 			else:
-				icon = OP_STATUS
+				icon = config.ULIST_OP_COLOR
 
 			opMenu = self.userlist_menu.addMenu(colorIcon(icon),"Channel administration")
 
@@ -3420,12 +3420,12 @@ class Window(QMainWindow):
 				ui.setText('~ '+u)
 			else:
 				# ui.setIcon(QIcon(OWNER_USER))
-				ui.setIcon(colorIcon(OWN_STATUS))
+				ui.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
 					# ui.setIcon(QIcon(BOT_OWNER_USER))
-					ui.setIcon(colorBotIcon(OWN_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_OWNER_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3460,13 +3460,13 @@ class Window(QMainWindow):
 				ui.setText('& '+u)
 			else:
 				# ui.setIcon(QIcon(ADMIN_USER))
-				# ui.setIcon(colorIcon(ADMIN_STATUS))
-				ui.setIcon(colorIcon(ADMIN_STATUS))
+				# ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
+				ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
 					# ui.setIcon(QIcon(BOT_ADMIN_USER))
-					ui.setIcon(colorBotIcon(ADMIN_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_ADMIN_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3500,11 +3500,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('% '+u)
 			else:
-				ui.setIcon(colorIcon(HALFOP_STATUS))
+				ui.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(colorBotIcon(HALFOP_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_HALFOP_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3538,11 +3538,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('@ '+u)
 			else:
-				ui.setIcon(colorIcon(OP_STATUS))
+				ui.setIcon(colorIcon(config.ULIST_OP_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(colorBotIcon(OP_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_OP_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3576,11 +3576,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('+ '+u)
 			else:
-				ui.setIcon(colorIcon(VOICE_STATUS))
+				ui.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(colorBotIcon(VOICE_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_VOICE_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -3614,11 +3614,11 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText('! '+u)
 			else:
-				ui.setIcon(colorIcon(PROTECT_STATUS))
+				ui.setIcon(colorIcon(config.ULIST_PROTECTED_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					ui.setIcon(colorBotIcon(PROTECT_STATUS))
+					ui.setIcon(colorBotIcon(config.ULIST_PROTECTED_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
 				ui.setFlags(ui.flags() & ~Qt.ItemIsSelectable)
@@ -4595,12 +4595,12 @@ def buildServerSettingsMenu(self,client):
 		for c in prefix:
 			m = c[0]
 			s = c[1]
-			if m=="a": e = PlainIconTextAction(colorIcon(ADMIN_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Administrator</i>", self)
-			if m=="q": e = PlainIconTextAction(colorIcon(OWN_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Owner</i>", self)
-			if m=="o": e = PlainIconTextAction(colorIcon(OP_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Operator</i>", self)
-			if m=="h": e = PlainIconTextAction(colorIcon(HALFOP_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Half-Operator</i>", self)
-			if m=="Y": e = PlainIconTextAction(colorIcon(PROTECT_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Protected</i>", self)
-			if m=="v": e = PlainIconTextAction(colorIcon(VOICE_STATUS), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Voiced</i>", self)
+			if m=="a": e = PlainIconTextAction(colorIcon(config.ULIST_ADMIN_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Administrator</i>", self)
+			if m=="q": e = PlainIconTextAction(colorIcon(config.ULIST_OWNER_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Owner</i>", self)
+			if m=="o": e = PlainIconTextAction(colorIcon(config.ULIST_OP_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Operator</i>", self)
+			if m=="h": e = PlainIconTextAction(colorIcon(config.ULIST_HALFOP_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Half-Operator</i>", self)
+			if m=="Y": e = PlainIconTextAction(colorIcon(config.ULIST_PROTECTED_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Protected</i>", self)
+			if m=="v": e = PlainIconTextAction(colorIcon(config.ULIST_VOICE_COLOR), f"<small>or&nbsp;&nbsp;</small><b>{s}</b>&nbsp;&nbsp;&rarr;&nbsp;&nbsp;<i>Voiced</i>", self)
 
 			prefixmenu.addAction(e)
 		optionsMenu.addMenu(prefixmenu)
