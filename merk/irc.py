@@ -202,6 +202,12 @@ class IRC_Connection(irc.IRCClient):
 		self.fallback = config.FALLBACK_DECODING_TYPE
 		self.last_list_request = 0
 		self.nicklen = 0
+		self.op_symbol = '@'
+		self.voice_symbol = '+'
+		self.admin_symbol = '&'
+		self.owner_symbol = '~'
+		self.halfop_symbol = '%'
+		self.protected_symbol = '!'
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -1338,7 +1344,7 @@ class IRC_Connection(irc.IRCClient):
 			for u in nicklist:
 				p = u.split('!')
 				if len(p)!=2:
-					u = clean_nick(u)
+					u = self.clean_nick(u)
 					if not self.gui.doesChannelHaveHostmask(self,channel,u):
 						if u!=self.nickname:
 							self.do_whois.append(u)
@@ -1348,11 +1354,11 @@ class IRC_Connection(irc.IRCClient):
 				p = u.split('!')
 				if len(p)==2:
 					nick = p[0]
-					nick = clean_nick(nick)
+					nick = self.clean_nick(nick)
 					if nick!=self.nickname:
 						self.do_whois.append(nick)
 				else:
-					u = clean_nick(u)
+					u = self.clean_nick(u)
 					if u!=self.nickname:
 						self.do_whois.append(u)
 
@@ -1397,7 +1403,7 @@ class IRC_Connection(irc.IRCClient):
 					nick = n
 
 				# Strip status symbols
-				nick = clean_nick(nick)
+				nick = self.clean_nick(nick)
 
 				# If the nickname is "us" or blank,
 				# don't add it to the list
@@ -1763,6 +1769,15 @@ class IRC_Connection(irc.IRCClient):
 
 		super().irc_RPL_WELCOME(prefix, params)
 
+	def clean_nick(self,nick):
+		nick = nick.replace(self.admin_symbol,'')
+		nick = nick.replace(self.owner_symbol,'')
+		nick = nick.replace(self.op_symbol,'')
+		nick = nick.replace(self.halfop_symbol,'')
+		nick = nick.replace(self.protected_symbol,'')
+		nick = nick.replace(self.voice_symbol,'')
+		return nick
+
 	def server_options(self,options):
 
 		self.gui.serverMessage(self,' '.join(options))
@@ -1840,7 +1855,16 @@ class IRC_Connection(irc.IRCClient):
 			for c in cmds:
 				self.cmds.append(c)
 
-		if len(prefix)>0: self.prefix = prefix
+		if len(prefix)>0:
+			self.prefix = prefix
+			for s in prefix:
+				if s[0]=="a": self.admin_symbol = s[1]
+				if s[0]=="q": self.owner_symbol = s[1]
+				if s[0]=="o": self.op_symbol = s[1]
+				if s[0]=="h": self.halfop_symbol = s[1]
+				if s[0]=="Y": self.protected_symbol = s[1]
+				if s[0]=="v": self.voice_symbol = s[1]
+
 		if len(chanmodes)>0: self.chanmodes = chanmodes
 		if len(supports)>0:
 			for s in supports:

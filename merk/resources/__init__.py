@@ -676,16 +676,6 @@ INVALID_TOO_BIG                     = 19
 INVALID_NEGATIVE                    = 20
 ALL_VALID_SETTINGS                  = 0
 
-MINIMUM_CHAT_LENGTH_TRIGGER         = 50
-MINIMUM_FONT_POINT_SIZE             = 8
-MINIMUM_USERLIST_WIDTH              = 5
-MINIMUM_FONT_KERNING                = 1
-
-MAXIMUM_LEVENSHTEIN                 = 5
-MAXIMUM_NICK_ATTEMPTS               = 10
-MAXIMUM_LOG_VIEW_SIZE               = 10000
-MAXIMUM_FONT_KERNING                = 500
-
 # Plugin method error codes
 
 EVENT_METHOD                        = 0
@@ -748,6 +738,33 @@ SYSTEM_PREPEND_OPTIONS = [
 									">",
 									"!",
 ]
+
+MINIMUM_CHAT_LENGTH_TRIGGER         = 50
+MAXIMUM_CHAT_LENGTH_TRIGGER         = 450
+MINIMUM_FONT_POINT_SIZE             = 8
+MINIMUM_USERLIST_WIDTH              = 9
+MAXIMUM_USERLIST_WIDTH				= 100
+MINIMUM_FONT_KERNING                = 1
+MINIMUM_CURSOR_WIDTH				= 1
+MAXIMUM_CURSOR_WIDTH				= 50
+MINIMUM_NICK_PADDING				= 0
+MAXIMUM_NICK_PADDING				= 50
+MINIMUM_LOG_LOAD_LINES				= 0
+MAXIMUM_LOG_LOAD_LINES				= 5000
+MINIMUM_HEARTBEAT					= 30
+MAXIMUM_HEARTBEAT					= 9999
+MINIMUM_NICK_HIGHLIGHT				= 0
+MAXIMUM_NICK_HIGHLIGHT				= 50
+MINIMUM_COMMAND_HISTORY				= 1
+MAXIMUM_COMMAND_HISTORY				= 500
+MINIMUM_WINDOW_SNAP					= 1
+MAXIMUM_WINDOW_SNAP					= 9999
+
+DEFAULT_LEVENSHTEIN					= 2
+MAXIMUM_LEVENSHTEIN                 = 5
+MAXIMUM_NICK_ATTEMPTS               = 10
+MAXIMUM_LOG_VIEW_SIZE               = 10000
+MAXIMUM_FONT_KERNING                = 500
 
 # GUI constants
 
@@ -1974,7 +1991,7 @@ def white_text_is_readable(color):
 	contrast_ratio = 1.05 / (luminance + 0.05)
 	return contrast_ratio >= 3.0
 
-def colorBotPixmapMenu(color,size=CUSTOM_MENU_ICON_SIZE):
+def colorBotPixmapMenu(color, size=CUSTOM_MENU_ICON_SIZE):
 	pixmap = QPixmap(size, size)
 	pixmap.fill(Qt.transparent)
 
@@ -1984,17 +2001,16 @@ def colorBotPixmapMenu(color,size=CUSTOM_MENU_ICON_SIZE):
 	margin = size // 16
 
 	base_color = QColor(color)
-	highlight_color = base_color.lighter(140) 
+	highlight_color = base_color.lighter(140)
 	shadow_color = base_color.darker(140)
 
 	gradient = QLinearGradient(0, 0, 32, 32)
-	gradient.setColorAt(0.0, highlight_color) # Top-left
-	gradient.setColorAt(0.5, base_color)      # Middle
-	gradient.setColorAt(1.0, shadow_color)    # Bottom-right
+	gradient.setColorAt(0.0, highlight_color)
+	gradient.setColorAt(0.5, base_color)
+	gradient.setColorAt(1.0, shadow_color)
 
 	painter.setBrush(QBrush(gradient))
 	painter.setPen(Qt.NoPen)
-
 	painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
 
 	font = QFont()
@@ -2011,8 +2027,10 @@ def colorBotPixmapMenu(color,size=CUSTOM_MENU_ICON_SIZE):
 
 	metrics = QFontMetricsF(font)
 	ink_bounds = metrics.tightBoundingRect("B")
-	x = (size - metrics.horizontalAdvance("B")) / 2
-	baseline_y = size / 2 - ink_bounds.center().y()
+
+	x = (size - ink_bounds.width()) / 2 - ink_bounds.x()
+	baseline_y = size / 2 - ink_bounds.center().y() - size * 0.04
+
 	painter.drawText(QPointF(x, baseline_y), "B")
 
 	painter.end()
@@ -2603,11 +2621,9 @@ def mssleep(milliseconds):
 
 def command_math(statement):
 	try:
-		# Parse the expression into an AST
 		tree = ast.parse(statement, mode='eval')
 		evaluator = MathEvaluator()
 		result = evaluator.visit(tree)
-		# Cast result as an integer
 		try:
 			iresult = int(result)
 			if iresult==result: result = iresult
@@ -2621,20 +2637,8 @@ def command_math(statement):
 def is_hostmask(value: str) -> bool:
 	return bool(HOSTMASK_DETECTION_REGEX.fullmatch(value))
 
-def clean_nick(nick):
-	nick = nick.replace('@','')
-	nick = nick.replace('+','')
-	nick = nick.replace('~','')
-	nick = nick.replace('&','')
-	nick = nick.replace('%','')
-	nick = nick.replace('!','')
-	return nick
-
 def replace_first_style_color(style, new_color):
 	return COLOR_REPLACE_REGEX.sub(lambda _: new_color, style, count=1)
-
-# def replace_first_style_color(style, new_color):
-#   return re.sub(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', new_color, style, count=1)
 
 def get_network_link(network):
 	for ent in LIST_OF_NETWORK_LINKS:
@@ -3115,7 +3119,6 @@ def is_deleted(obj):
 def is_wav_file(file_path):
 	if not os.path.isfile(file_path):
 		return False
-	
 	try:
 		with open(file_path, 'rb') as f:
 			header = f.read(44)  # Read the first 44 bytes (standard WAV header size)

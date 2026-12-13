@@ -637,11 +637,25 @@ class Dialog(QDialog):
 		if self.newfont!=None: enable_button = False
 		if self.FONT_KERNING!=config.FONT_KERNING: enable_button = False
 		if self.default_font: enable_button = False
+		if self.ONLY_SET_KERNING_TO_CHAT!=config.ONLY_SET_KERNING_TO_CHAT: enable_button = False
 
 		if enable_button:
 			self.saveButton.setEnabled(True)
 		else:
 			self.saveButton.setEnabled(False)
+
+	def changedSettingChatKern(self,state):
+
+		if self.kernChat.isChecked():
+			self.ONLY_SET_KERNING_TO_CHAT = True
+		else:
+			self.ONLY_SET_KERNING_TO_CHAT = False
+
+		self.changed.show()
+		self.boldApply()
+		self.restart.show()
+		self.selector.setFocus()
+		self.do_force_restart()
 
 	def setWinsize(self):
 		
@@ -1802,6 +1816,7 @@ class Dialog(QDialog):
 			self.fallType.setEnabled(True)
 			self.codecDescription.setEnabled(True)
 			self.scanLogs.setEnabled(True)
+			self.ioDescription.setEnabled(True)
 		else:
 			self.logEverything.setEnabled(False)
 			self.writeConsole.setEnabled(False)
@@ -1818,6 +1833,7 @@ class Dialog(QDialog):
 			self.fallType.setEnabled(False)
 			self.codecDescription.setEnabled(False)
 			self.scanLogs.setEnabled(False)
+			self.ioDescription.setEnabled(False)
 
 			if config.SCAN_FOR_LARGE_LOGS:
 				self.scanLogs.setChecked(True)
@@ -2768,6 +2784,7 @@ class Dialog(QDialog):
 		self.ULIST_ADMIN_COLOR = config.ULIST_ADMIN_COLOR
 		self.ULIST_HALFOP_COLOR = config.ULIST_HALFOP_COLOR
 		self.ULIST_PROTECTED_COLOR = config.ULIST_PROTECTED_COLOR
+		self.ONLY_SET_KERNING_TO_CHAT = config.ONLY_SET_KERNING_TO_CHAT
 
 		LINK_TO_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
 
@@ -3202,48 +3219,57 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.connectionsPage)
 
-		self.askBeforeDisconnect = QCheckBox("Ask before disconnecting",self)
+		self.askBeforeDisconnect = HTMLCheckBox(self)
+		self.askBeforeDisconnect.setHtml(f"Ask before disconnecting")
 		if config.ASK_BEFORE_DISCONNECT: self.askBeforeDisconnect.setChecked(True)
 		self.askBeforeDisconnect.stateChanged.connect(self.changedSetting)
 
-		self.askBeforeReconnect = QCheckBox("Ask before reconnecting",self)
+		self.askBeforeReconnect = HTMLCheckBox(self)
+		self.askBeforeReconnect.setHtml(f"Ask before reconnecting")
 		if config.ASK_BEFORE_RECONNECT: self.askBeforeReconnect.setChecked(True)
 		self.askBeforeReconnect.stateChanged.connect(self.changedSetting)
 
-		self.notifyOnLostConnection = QCheckBox("Notify on lost/failed connection",self)
+		self.notifyOnLostConnection = HTMLCheckBox(self)
+		self.notifyOnLostConnection.setHtml(f"Notify on lost/failed connection")
 		if config.NOTIFY_ON_LOST_OR_FAILED_CONNECTION: self.notifyOnLostConnection.setChecked(True)
 		self.notifyOnLostConnection.stateChanged.connect(self.changedSetting)
 
-		self.promptFail = QCheckBox("Prompt for new server on connection failure",self)
+		self.promptFail = HTMLCheckBox(self)
+		self.promptFail.setHtml(f"Prompt for new server on connection failure")
 		if config.PROMPT_ON_FAILED_CONNECTION: self.promptFail.setChecked(True)
 		self.promptFail.stateChanged.connect(self.changedSetting)
 		
-		self.showList = QCheckBox("Show channel list dialog on connection",self)
+		self.showList = HTMLCheckBox(self)
+		self.showList.setHtml(f"Show channel list dialog on connection")
 		if config.SHOW_CHANNEL_LIST_ON_CONNECT: self.showList.setChecked(True)
 		self.showList.stateChanged.connect(self.changedSetting)
 
 		if not config.REQUEST_CHANNEL_LIST_ON_CONNECTION: self.showList.setEnabled(False)
 
-		self.requestList = QCheckBox("Fetch channel list from server on connection",self)
+		self.requestList = HTMLCheckBox(self)
+		self.requestList.setHtml(f"Fetch channel list from server on connection")
 		if config.REQUEST_CHANNEL_LIST_ON_CONNECTION: self.requestList.setChecked(True)
 		self.requestList.stateChanged.connect(self.changedSettingList)
 		
-		self.autoHostmasks = QCheckBox("Fetch user hostmasks on channel join",self)
+		self.autoHostmasks = HTMLCheckBox(self)
+		self.autoHostmasks.setHtml(f"Fetch user hostmasks on channel join")
 		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN: self.autoHostmasks.setChecked(True)
 		self.autoHostmasks.stateChanged.connect(self.changedSettingHostmask)
 
-		self.autoBots = QCheckBox("Fetch user bot status on channel join",self)
+		self.autoBots = HTMLCheckBox(self)
+		self.autoBots.setHtml(f"Fetch user bot status on channel join")
 		if config.GET_BOTS_ON_CHANNEL_JOIN: self.autoBots.setChecked(True)
 		self.autoBots.stateChanged.connect(self.changedSettingHostmask)
 
-		self.showNetLinks = QCheckBox("Show known links to network homepages",self)
+		self.showNetLinks = HTMLCheckBox(self)
+		self.showNetLinks.setHtml(f"Show known links to network homepages")
 		if config.SHOW_LINKS_TO_NETWORK_WEBPAGES: self.showNetLinks.setChecked(True)
 		self.showNetLinks.stateChanged.connect(self.changedSettingStatusBar)
 		
 		self.fetchFreqLabel = QLabel("Fetch user data every ")
 		self.fetchFreqLabelSpec = QLabel(" seconds")
 		self.fetchFreq = QSpinBox()
-		self.fetchFreq.setRange(1,99)
+		self.fetchFreq.setRange(1,9999)
 		self.fetchFreq.setValue(self.USER_DATA_FETCH_FREQUENCY)
 		self.fetchFreq.valueChanged.connect(self.updateFreq)
 
@@ -3258,13 +3284,13 @@ class Dialog(QDialog):
 			self.fetchFreq.setEnabled(False)
 			self.fetchFreqLabelSpec.setEnabled(False)
 
-		self.delayReconnect = QCheckBox("Delay reconnection by",self)
+		self.delayReconnect = QCheckBox("Delay automatic reconnection by",self)
 		if config.DELAY_AUTO_RECONNECTION: self.delayReconnect.setChecked(True)
 		self.delayReconnect.stateChanged.connect(self.changedSettingDelay)
 
 		self.delayTimeLabelSpec = QLabel(" seconds")
 		self.delayTime = QSpinBox()
-		self.delayTime.setRange(1,99)
+		self.delayTime.setRange(1,9999)
 		self.delayTime.setValue(self.RECONNECTION_DELAY)
 		self.delayTime.valueChanged.connect(self.updateDelay)
 
@@ -3277,11 +3303,13 @@ class Dialog(QDialog):
 		if not config.DELAY_AUTO_RECONNECTION:
 			self.delayTime.setEnabled(False)
 
-		self.saveHistory = QCheckBox("Save connection history",self)
+		self.saveHistory = HTMLCheckBox(self)
+		self.saveHistory.setHtml(f"Save connection history")
 		if config.SAVE_CONNECTION_HISTORY: self.saveHistory.setChecked(True)
 		self.saveHistory.stateChanged.connect(self.changedSetting)
 
-		self.notifyRepeated = QCheckBox("Notify on repeated failed reconnections",self)
+		self.notifyRepeated = HTMLCheckBox(self)
+		self.notifyRepeated.setHtml(f"Notify on repeated failed reconnections")
 		if config.NOTIFY_ON_REPEATED_FAILED_RECONNECTIONS: self.notifyRepeated.setChecked(True)
 		self.notifyRepeated.stateChanged.connect(self.changedSetting)
 
@@ -3322,7 +3350,8 @@ class Dialog(QDialog):
 		if not config.AUTOMATICALLY_REFRESH_CHANNEL_LIST:
 			self.listInterval.setEnabled(False)
 
-		self.failSasl = QCheckBox("Disconnect on SASL authentication failure",self)
+		self.failSasl = HTMLCheckBox(self)
+		self.failSasl.setHtml(f"Disconnect on <b>SASL</b> authentication failure")
 		if config.DISCONNECT_ON_SASL_FAIL: self.failSasl.setChecked(True)
 		self.failSasl.stateChanged.connect(self.changedSetting)
 
@@ -3332,18 +3361,20 @@ class Dialog(QDialog):
 
 		self.timeoutLengthSpec = QLabel(" seconds to complete")
 		self.timeoutLength = QSpinBox()
-		self.timeoutLength.setRange(1,999)
+		self.timeoutLength.setRange(1,9999)
 		self.timeoutLength.setValue(self.CONNECTION_TIMEOUT)
 		self.timeoutLength.valueChanged.connect(self.updateConnectionTimeout)
 
 		if not config.TIMEOUT_CONNECTIONS:
 			self.timeoutLength.setEnabled(False)
 
-		self.useSasl = QCheckBox("Always use SASL logins",self)
+		self.useSasl = HTMLCheckBox(self)
+		self.useSasl.setHtml(f"Always use <b>SASL</b> logins")
 		if config.ALWAYS_USE_SASL_LOGINS: self.useSasl.setChecked(True)
 		self.useSasl.stateChanged.connect(self.changedSetting)
 
-		self.connectMultiple = QCheckBox("Ask before connecting to a server more than once",self)
+		self.connectMultiple = HTMLCheckBox(self)
+		self.connectMultiple.setHtml(f"Ask before connecting to a server more than once")
 		if config.ASK_BEFORE_MULTIPLE_CONNECTIONS: self.connectMultiple.setChecked(True)
 		self.connectMultiple.stateChanged.connect(self.changedSetting)
 
@@ -3353,7 +3384,7 @@ class Dialog(QDialog):
 
 		self.heartbeatLabelSpec = QLabel(" seconds")
 		self.heartbeatLength = QSpinBox()
-		self.heartbeatLength.setRange(1,300)
+		self.heartbeatLength.setRange(MINIMUM_HEARTBEAT,MAXIMUM_HEARTBEAT)
 		self.heartbeatLength.setValue(self.heartbeat)
 		self.heartbeatLength.valueChanged.connect(self.updateHeartbeat)
 
@@ -3363,7 +3394,7 @@ class Dialog(QDialog):
 		self.maxChatLabel = QLabel("Maximum message length: ")
 		self.maxChatLabelSpec = QLabel(" characters")
 		self.maxChat = QSpinBox()
-		self.maxChat.setRange(MINIMUM_CHAT_LENGTH_TRIGGER,450)
+		self.maxChat.setRange(MINIMUM_CHAT_LENGTH_TRIGGER,MAXIMUM_CHAT_LENGTH_TRIGGER)
 		self.maxChat.setValue(self.IRC_MAX_PAYLOAD_LENGTH)
 		self.maxChat.valueChanged.connect(self.updateMaxChat)
 
@@ -3373,7 +3404,8 @@ class Dialog(QDialog):
 		maxLayout.addWidget(self.maxChatLabelSpec)
 		maxLayout.addStretch()
 
-		self.floodProtection = QCheckBox("Split up very long messages",self)
+		self.floodProtection = HTMLCheckBox(self)
+		self.floodProtection.setHtml(f"Split up very long messages")
 		if config.FLOOD_PROTECTION_FOR_LONG_MESSAGES: self.floodProtection.setChecked(True)
 		self.floodProtection.stateChanged.connect(self.changedSettingFlood)
 
@@ -3398,33 +3430,39 @@ class Dialog(QDialog):
 		connTimeoutLayout1.addStretch()
 
 		connTimeoutLayout = QVBoxLayout()
+		connTimeoutLayout.setSpacing(0)
 		connTimeoutLayout.addWidget(self.doConnectionTimeout)
 		connTimeoutLayout.addLayout(connTimeoutLayout1)
 		connTimeoutLayout.addStretch()
 
+		csLayout1 = QVBoxLayout()
+		csLayout1.setSpacing(0)
+		csLayout1.addWidget(self.saveHistory)
+		csLayout1.addWidget(self.askBeforeDisconnect)
+		csLayout1.addWidget(self.notifyOnLostConnection)
+		csLayout1.addWidget(self.promptFail)
+		csLayout1.addWidget(self.askBeforeReconnect)
+		csLayout1.addWidget(self.notifyRepeated)
+		csLayout1.addWidget(self.useSasl)
+		csLayout1.addWidget(self.failSasl)
+		csLayout1.addWidget(self.showNetLinks)
+		csLayout1.addWidget(self.connectMultiple)
+		csLayout1.addWidget(self.autoHostmasks)
+		csLayout1.addWidget(self.autoBots)
+
 		csLayout = QVBoxLayout()
-		csLayout.setSpacing(0)
-		csLayout.addWidget(self.saveHistory)
-		csLayout.addWidget(self.askBeforeDisconnect)
-		csLayout.addWidget(self.notifyOnLostConnection)
-		csLayout.addWidget(self.promptFail)
-		csLayout.addWidget(self.askBeforeReconnect)
-		csLayout.addLayout(delayLayout)
-		csLayout.addWidget(self.notifyRepeated)
-		csLayout.addLayout(connTimeoutLayout)
-		csLayout.addWidget(self.connectMultiple)
-		csLayout.addWidget(self.useSasl)
-		csLayout.addWidget(self.failSasl)
-		csLayout.addWidget(self.floodProtection)
-		csLayout.addLayout(maxLayout)
-		csLayout.addLayout(hbLayout)
-		csLayout.addWidget(self.showNetLinks)
+		csLayout.setSpacing(2)
+		csLayout.addLayout(csLayout1)
+		csLayout.addLayout(freqLayout)
 		csLayout.addWidget(self.requestList)
 		csLayout.addWidget(self.showList)
 		csLayout.addLayout(refreshLayout)
-		csLayout.addWidget(self.autoHostmasks)
-		csLayout.addWidget(self.autoBots)
-		csLayout.addLayout(freqLayout)
+		csLayout.addWidget(self.floodProtection)
+		csLayout.addLayout(maxLayout)
+		csLayout.addLayout(connTimeoutLayout)
+		csLayout.addLayout(delayLayout)
+
+		csLayout.addLayout(hbLayout)
 
 		self.erroneousDescription = QLabel(f"""
 			<small>
@@ -3601,7 +3639,7 @@ class Dialog(QDialog):
 
 		self.ulistWidthLabel = QLabel("Base userlist width: ")
 		self.ulistWidthBox = QSpinBox()
-		self.ulistWidthBox.setRange(MINIMUM_USERLIST_WIDTH,100)
+		self.ulistWidthBox.setRange(MINIMUM_USERLIST_WIDTH,MAXIMUM_USERLIST_WIDTH)
 		self.ulistWidthBox.setValue(self.USERLIST_WIDTH_IN_CHARACTERS)
 		self.ulistWidthBox.valueChanged.connect(self.setUlistWidth)
 		self.ulistWidthLabel2 = QLabel(" characters")
@@ -3656,7 +3694,7 @@ class Dialog(QDialog):
 		self.operatorButton.setAutoDefault(False)
 		self.operatorButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.operatorButton.setAutoDefault(False)
-		self.operatorButton.setToolTip("Channel Operator")
+		self.operatorButton.setToolTip(CHANNEL_OP_TITLE)
 
 		self.voicedButton = QPushButton("")
 		self.voicedButton.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
@@ -3664,7 +3702,7 @@ class Dialog(QDialog):
 		self.voicedButton.setAutoDefault(False)
 		self.voicedButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.voicedButton.setAutoDefault(False)
-		self.voicedButton.setToolTip("Voiced User")
+		self.voicedButton.setToolTip(CHANNEL_VOICE_TITLE)
 
 		self.ownerButton = QPushButton("")
 		self.ownerButton.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
@@ -3672,7 +3710,7 @@ class Dialog(QDialog):
 		self.ownerButton.setAutoDefault(False)
 		self.ownerButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.ownerButton.setAutoDefault(False)
-		self.ownerButton.setToolTip("Channel Owner")
+		self.ownerButton.setToolTip(CHANNEL_OWNER_TITLE)
 
 		self.adminButton = QPushButton("")
 		self.adminButton.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
@@ -3680,7 +3718,7 @@ class Dialog(QDialog):
 		self.adminButton.setAutoDefault(False)
 		self.adminButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.adminButton.setAutoDefault(False)
-		self.adminButton.setToolTip("Channel Administrator")
+		self.adminButton.setToolTip(CHANNEL_ADMIN_TITLE)
 
 		self.halfopButton = QPushButton("")
 		self.halfopButton.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
@@ -3688,7 +3726,7 @@ class Dialog(QDialog):
 		self.halfopButton.setAutoDefault(False)
 		self.halfopButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.halfopButton.setAutoDefault(False)
-		self.halfopButton.setToolTip("Channel Half-Operator")
+		self.halfopButton.setToolTip(CHANNEL_HALFOP_TITLE)
 
 		self.protectedButton = QPushButton("")
 		self.protectedButton.setIcon(colorIcon(config.ULIST_PROTECTED_COLOR))
@@ -3696,7 +3734,7 @@ class Dialog(QDialog):
 		self.protectedButton.setAutoDefault(False)
 		self.protectedButton.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		self.protectedButton.setAutoDefault(False)
-		self.protectedButton.setToolTip("Protected User")
+		self.protectedButton.setToolTip(CHANNEL_PROTECTED_TITLE)
 
 		self.statusDefault = QPushButton(" Reset to default ")
 		self.statusDefault.clicked.connect(lambda: self.change_status_color("default"))
@@ -3902,7 +3940,9 @@ class Dialog(QDialog):
 		menuLayout.setSpacing(0)
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel information display</b>"))
 		menuLayout.addWidget(self.channelDescription)
+		menuLayout.addStretch()
 		menuLayout.addLayout(infoExist)
+		menuLayout.addStretch()
 		menuLayout.addLayout(chanButtonLayout)
 		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list settings</b>"))
@@ -4023,7 +4063,6 @@ class Dialog(QDialog):
 		tsLayout = QVBoxLayout()
 		tsLayout.setSpacing(0)
 		tsLayout.addWidget(self.timestampDescription)
-		tsLayout.addWidget(QLabel(' '))
 		tsLayout.addLayout(stsLayout)
 		
 		upLayout = QVBoxLayout()
@@ -4044,7 +4083,6 @@ class Dialog(QDialog):
 		timestampLayout.setSpacing(0)
 		timestampLayout.addWidget(textSeparatorLabel(self,"<b>timestamp settings</b>"))
 		timestampLayout.addLayout(tsLayout)
-		timestampLayout.addWidget(QLabel(' '))
 		timestampLayout.addLayout(tmLayout)
 		timestampLayout.addWidget(QLabel(' '))
 		timestampLayout.addWidget(textSeparatorLabel(self,"<b>uptime display settings</b>"))
@@ -4200,14 +4238,16 @@ class Dialog(QDialog):
 
 		self.awayMsg.textChanged.connect(self.setAwayMsg)
 
-		self.autoEmojiAway = QCheckBox(f"Autocomplete",self)
+		self.autoEmojiAway = HTMLCheckBox(self)
+		self.autoEmojiAway.setHtml(f"<i><small>Autocomplete</small></i>")
 		if config.AUTOCOMPLETE_SHORTCODES_IN_AWAY_MESSAGE_WIDGET: self.autoEmojiAway.setChecked(True)
 		self.autoEmojiAway.stateChanged.connect(self.changeEmojiAuto)
 
 		if not config.ENABLE_EMOJI_SHORTCODES:
 			self.autoEmojiAway.setEnabled(False)
 
-		self.autoAliasAway = QCheckBox(f"Interpolate aliases",self)
+		self.autoAliasAway = HTMLCheckBox(self)
+		self.autoAliasAway.setHtml(f"<i><small>Interpolate aliases</small></i>")
 		if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE: self.autoAliasAway.setChecked(True)
 		self.autoAliasAway.stateChanged.connect(self.changedSetting)
 
@@ -4389,7 +4429,7 @@ class Dialog(QDialog):
 
 		self.logSizeLabel = QLabel(" lines")
 		self.logSizeBox = QSpinBox()
-		self.logSizeBox.setRange(1,1000)
+		self.logSizeBox.setRange(MINIMUM_LOG_LOAD_LINES,MAXIMUM_LOG_LOAD_LINES)
 		self.logSizeBox.setValue(self.logsize)
 		self.logSizeBox.valueChanged.connect(self.setLogSize)
 
@@ -4726,14 +4766,16 @@ class Dialog(QDialog):
 
 		self.partMsg.textChanged.connect(self.setQuitMsg)
 
-		self.autoEmojiQuit = QCheckBox(f"Autocomplete",self)
+		self.autoEmojiQuit = HTMLCheckBox(self)
+		self.autoEmojiQuit.setHtml(f"<i><small>Autocomplete</small></i>")
 		if config.AUTOCOMPLETE_SHORTCODES_IN_QUIT_MESSAGE_WIDGET: self.autoEmojiQuit.setChecked(True)
 		self.autoEmojiQuit.stateChanged.connect(self.changeEmojiQuit)
 
 		if not config.ENABLE_EMOJI_SHORTCODES:
 			self.autoEmojiQuit.setEnabled(False)
 
-		self.autoAliasQuit = QCheckBox(f"Interpolate aliases",self)
+		self.autoAliasQuit = HTMLCheckBox(self)
+		self.autoAliasQuit.setHtml(f"<i><small>Interpolate aliases</small></i>")
 		if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE: self.autoAliasQuit.setChecked(True)
 		self.autoAliasQuit.stateChanged.connect(self.changedSetting)
 
@@ -4748,7 +4790,7 @@ class Dialog(QDialog):
 		pmoLayout.addStretch()
 
 		qmLayout = QVBoxLayout()
-		qmLayout.setSpacing(0)
+		qmLayout.setSpacing(2)
 		qmLayout.addWidget(self.partMsg)
 		qmLayout.addLayout(pmoLayout)
 
@@ -4899,10 +4941,10 @@ class Dialog(QDialog):
 		if config.ENABLE_STYLE_EDITOR: self.enableStyle.setChecked(True)
 		self.enableStyle.stateChanged.connect(self.changedSetting)
 
-		self.padLengthLabel = QLabel("Nick size/padding: ")
+		self.padLengthLabel = QLabel("Nickname padding in chat displays: ")
 		self.padLengthLabelSpec = QLabel(" characters")
 		self.padLength = QSpinBox()
-		self.padLength.setRange(1,99)
+		self.padLength.setRange(MINIMUM_NICK_PADDING,MAXIMUM_NICK_PADDING)
 		self.padLength.setValue(self.nicknamePadLength)
 		self.padLength.valueChanged.connect(self.updatePadLength)
 
@@ -4940,7 +4982,7 @@ class Dialog(QDialog):
 		self.inputCursorLabel = QLabel("Input widget cursor width: ")
 		self.inputCursorLabelSpec = QLabel(" pixels")
 		self.inputCursor = QSpinBox()
-		self.inputCursor.setRange(1,99)
+		self.inputCursor.setRange(MINIMUM_CURSOR_WIDTH,MAXIMUM_CURSOR_WIDTH)
 		self.inputCursor.setValue(self.INPUT_CURSOR_WIDTH)
 		self.inputCursor.valueChanged.connect(self.updateinputCursor)
 
@@ -4956,7 +4998,7 @@ class Dialog(QDialog):
 
 		self.blinkRateSpec = QLabel(" milliseconds")
 		self.blinkRate = QSpinBox()
-		self.blinkRate.setRange(1,5000)
+		self.blinkRate.setRange(1,9999)
 		self.blinkRate.setValue(self.CURSOR_BLINK_RATE)
 		self.blinkRate.valueChanged.connect(self.updateBlinkRate)
 
@@ -5045,7 +5087,7 @@ class Dialog(QDialog):
 		self.kernChat = HTMLCheckBox(self)
 		self.kernChat.setHtml(f"Set <b>font kerning</b> only for chat displays")
 		if config.ONLY_SET_KERNING_TO_CHAT: self.kernChat.setChecked(True)
-		self.kernChat.stateChanged.connect(self.changedSettingRestart)
+		self.kernChat.stateChanged.connect(self.changedSettingChatKern)
 
 		kcLayout = QHBoxLayout()
 		kcLayout.addStretch()
@@ -5393,7 +5435,6 @@ class Dialog(QDialog):
 		msLayout = QVBoxLayout()
 		msLayout.setSpacing(2)
 		msLayout.addWidget(self.menubarDescription)
-		msLayout.addWidget(QLabel(' '))
 		msLayout.addLayout(menu1Layout)
 		msLayout.addLayout(menu2Layout)
 		msLayout.addLayout(justRightLayout)
@@ -5909,12 +5950,12 @@ class Dialog(QDialog):
 		orderLayout.addStretch()
 
 		self.windowRubberSize = HTMLCheckBox(self)
-		self.windowRubberSize.setHtml(f"Rubber band <b>resize</b>")
+		self.windowRubberSize.setHtml(f"Rubber-band subwindow <b>resize</b>")
 		if config.RUBBER_BAND_RESIZE: self.windowRubberSize.setChecked(True)
 		self.windowRubberSize.stateChanged.connect(self.changedSettingRubberband)
 
 		self.windowRubberMove = HTMLCheckBox(self)
-		self.windowRubberMove.setHtml(f"Rubber band <b>move</b>")
+		self.windowRubberMove.setHtml(f"Rubber-band subwindow <b>move</b>")
 		if config.RUBBER_BAND_MOVE: self.windowRubberMove.setChecked(True)
 		self.windowRubberMove.stateChanged.connect(self.changedSettingRubberband)
 
@@ -5924,7 +5965,7 @@ class Dialog(QDialog):
 
 		self.snapDistanceSpec = QLabel(" pixels")
 		self.snapDistance = QSpinBox()
-		self.snapDistance.setRange(1,9999)
+		self.snapDistance.setRange(MINIMUM_WINDOW_SNAP,MAXIMUM_WINDOW_SNAP)
 		self.snapDistance.setValue(self.SUBWINDOW_SNAP_DISTANCE)
 		self.snapDistance.valueChanged.connect(self.updateDistance)
 
@@ -5938,12 +5979,12 @@ class Dialog(QDialog):
 		distanceLayout.addStretch()
 
 		self.showLongMessage = HTMLCheckBox(self)
-		self.showLongMessage.setHtml(f"Show long message indicator")
+		self.showLongMessage.setHtml(f"Show very long message indicator")
 		if config.DISPLAY_LONG_MESSAGE_INDICATOR: self.showLongMessage.setChecked(True)
 		self.showLongMessage.stateChanged.connect(self.changedSetting)
 
 		self.enableNickClick = HTMLCheckBox(self)
-		self.enableNickClick.setHtml(f"Double-click nick display to change nickname")
+		self.enableNickClick.setHtml(f"Double-click nickname display to change nickname")
 		if config.DOUBLECLICK_NICK_DISPLAY: self.enableNickClick.setChecked(True)
 		self.enableNickClick.stateChanged.connect(self.changedSetting)
 
@@ -5960,10 +6001,10 @@ class Dialog(QDialog):
 		fheight = fm.height()
 		sizeButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		sizeButton.setIcon(QIcon(EDIT_ICON))
-		sizeButton.setToolTip("Change default subwindow size")
+		sizeButton.setToolTip("Change initial subwindow size")
 
 		self.statusInfo = HTMLCheckBox(self)
-		self.statusInfo.setHtml(f"Show window information in status bar")
+		self.statusInfo.setHtml(f"Show channel/server information in status bar")
 		if config.DISPLAY_WINDOW_INFORMATION_IN_STATUSBAR: self.statusInfo.setChecked(True)
 		self.statusInfo.stateChanged.connect(self.changedSettingStatusBar)
 
@@ -6018,7 +6059,7 @@ class Dialog(QDialog):
 		fheight = fm.height()
 		subwbackgroundButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
 		subwbackgroundButton.setIcon(QIcon(IMAGE_ICON))
-		subwbackgroundButton.setToolTip("Change background")
+		subwbackgroundButton.setToolTip("Change subwindow background")
 
 		subwbackgroundLayout = QHBoxLayout()
 		subwbackgroundLayout.addWidget(subwbackgroundButton)
@@ -6035,12 +6076,10 @@ class Dialog(QDialog):
 		orderLayout2.setSpacing(0)
 		orderLayout2.addWidget(textSeparatorLabel(self,"<b>order subwindows on...</b>"))
 		orderLayout2.addLayout(orderLayout)
-
 		statusLayout2 = QVBoxLayout()
 		statusLayout2.setSpacing(0)
 		statusLayout2.addWidget(textSeparatorLabel(self,"<b>show status bars on these subwindow types</b>"))
 		statusLayout2.addLayout(statusLayout)
-
 		subwindowLayout = QVBoxLayout()
 		subwindowLayout.addWidget(textSeparatorLabel(self,"<b>subwindow settings</b>"))
 		subwindowLayout.addLayout(sizeLayoutCenter)
@@ -6070,7 +6109,7 @@ class Dialog(QDialog):
 
 		self.historySizeLabel = QLabel("Number of lines to save in history: ")
 		self.historySizeBox = QSpinBox()
-		self.historySizeBox.setRange(1,100)
+		self.historySizeBox.setRange(MINIMUM_COMMAND_HISTORY,MAXIMUM_COMMAND_HISTORY)
 		self.historySizeBox.setValue(self.historysize)
 		self.historySizeBox.valueChanged.connect(self.setHistorySize)
 
@@ -6092,8 +6131,8 @@ class Dialog(QDialog):
 
 		self.autocompleteDescription = QLabel(f"""
 			<small>
-			To use autocomplete, type the first few characters of a <b>command</b>,
-			<b>nickname</b>, <b>channel</b>, <b>ASCIImoji</b> or <b>emoji shortcode</b>, <b>filename</b>, <b>alias</b>,
+			To use autocomplete, type the first few characters of a <b>nickname</b>, <b>command</b>,
+			<b>channel</b>, <b>ASCIImoji</b> or <b>emoji shortcode</b>, <b>filename</b>, <b>alias</b>,
 			<b>plugin method</b>, <b>setting</b>, <b>server</b>,
 			or <b>macro</b> and then hit <b>tab</b> to complete the entry.
 			</small>
@@ -6107,7 +6146,7 @@ class Dialog(QDialog):
 		self.autocompleteCommands.stateChanged.connect(self.changedSetting)
 
 		self.autocompleteNicks = HTMLCheckBox(self)
-		self.autocompleteNicks.setHtml(f"All channel nicknames")
+		self.autocompleteNicks.setHtml(f"Nicknames in current channel")
 		if config.AUTOCOMPLETE_NICKS: self.autocompleteNicks.setChecked(True)
 		self.autocompleteNicks.stateChanged.connect(self.changedSetting)
 
@@ -6179,7 +6218,7 @@ class Dialog(QDialog):
 		self.autocompleteAllVis.stateChanged.connect(self.changedSetting)
 
 		self.autocompleteMe = HTMLCheckBox(self)
-		self.autocompleteMe.setHtml(f"My nickname")
+		self.autocompleteMe.setHtml(f"Your nickname")
 		if config.INCLUDE_SELF_IN_AUTOCOMPLETE: self.autocompleteMe.setChecked(True)
 		self.autocompleteMe.stateChanged.connect(self.changedSetting)
 
@@ -6239,26 +6278,20 @@ class Dialog(QDialog):
 		asL4.addWidget(self.autocompleteEmojis)
 		asL4.addStretch()
 
-		asL5 = QHBoxLayout()
-		asL5.addStretch()
-		asL5.addWidget(self.autocompleteNicks)
-		asL5.addStretch()
-
 		asL6 = QHBoxLayout()
 		asL6.addStretch()
 		asL6.addWidget(self.autocompleteAllVis)
 		asL6.addStretch()
 
-		asL7 = QHBoxLayout()
-		asL7.addStretch()
-		asL7.addWidget(self.autocompleteMe)
-		asL7.addStretch()
+		nickLayout1 = QHBoxLayout()
+		nickLayout1.addStretch()
+		nickLayout1.addWidget(self.autocompleteMe)
+		nickLayout1.addStretch()
+		nickLayout1.addWidget(self.autocompleteNicks)
+		nickLayout1.addStretch()
+
 
 		autoSetCenter = QVBoxLayout()
-		autoSetCenter.addLayout(asL5)
-		autoSetCenter.addLayout(asL6)
-		autoSetCenter.addLayout(asL7)
-		autoSetCenter.addWidget(QLabel(' '))
 		autoSetCenter.addLayout(asL1)
 		autoSetCenter.addLayout(asL2)
 		autoSetCenter.addLayout(asL3)
@@ -6284,25 +6317,30 @@ class Dialog(QDialog):
 		bcLayout.addWidget(self.badCommands)
 		bcLayout.addStretch()
 
+		nickautoLayout = QVBoxLayout()
+		nickautoLayout.setSpacing(2)
+		nickautoLayout.addLayout(nickLayout1)
+		nickautoLayout.addLayout(asL6)
+
 		inputLayout = QVBoxLayout()
 		inputLayout.setSpacing(0)
 		inputLayout.addWidget(textSeparatorLabel(self,"<b>command history</b>"))
 		inputLayout.addWidget(self.historyDescription)
-		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(historyMaster)
 		inputLayout.addLayout(historyLayout)
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete</b>"))
 		inputLayout.addWidget(self.autocompleteDescription)
-		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(autoMaster)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete nicknames</b>"))
+		inputLayout.addLayout(nickautoLayout)
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete enabled for...</b>"))
 		inputLayout.addLayout(autoSetCenter)
 		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addWidget(textSeparatorLabel(self,"<b>\"bad\" input protection</b>"))
 		inputLayout.addWidget(self.badCommandDescription)
-		inputLayout.addWidget(QLabel(' '))
 		inputLayout.addLayout(bcLayout)
 		inputLayout.addStretch()
 
@@ -6462,7 +6500,7 @@ class Dialog(QDialog):
 			colored underline</span></b>. <b>Right click</b> on a <b>marked word</b> to get <b>suggestions to replace
 			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
 			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
-			longer words. The default distance is <b>2</b>.
+			longer words. The default <b>Levenshtein distance</b> is <b>{DEFAULT_LEVENSHTEIN}</b>.
 			</small>
 			
 			""")
@@ -6543,7 +6581,7 @@ class Dialog(QDialog):
 		self.showSystrayMenu.stateChanged.connect(self.changedSystrayMin)
 
 		self.minSystray = HTMLCheckBox(self)
-		self.minSystray.setHtml(f"Minimize to system tray")
+		self.minSystray.setHtml(f"Minimize application to system tray")
 		if config.MINIMIZE_TO_SYSTRAY: self.minSystray.setChecked(True)
 		self.minSystray.stateChanged.connect(self.changedSystrayMin)
 
@@ -6619,7 +6657,7 @@ class Dialog(QDialog):
 		xspacer = QLabel()
 		xspacer.setFixedWidth(self.systrayMinOnClose.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
 
-		self.systrayMinOnClose2 = QLabel("minimizes to tray",self)
+		self.systrayMinOnClose2 = QLabel("minimizes application to tray",self)
 
 		refLine = QHBoxLayout()
 		refLine.addWidget(xspacer)
@@ -6868,7 +6906,7 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.notificationsPage)
 
-		self.audioNotifications = QCheckBox("Play audio notifications",self)
+		self.audioNotifications = QCheckBox("Enable audio notifications",self)
 		if config.SOUND_NOTIFICATIONS: self.audioNotifications.setChecked(True)
 		self.audioNotifications.stateChanged.connect(self.changedNotifications)
 
@@ -6949,13 +6987,13 @@ class Dialog(QDialog):
 		self.soundButton.setIcon(QIcon(EDIT_ICON))
 		self.soundButton.setToolTip("Set notification sound file")
 
-		self.playButton = QPushButton(" Play")
+		self.playButton = QPushButton(" Play ")
 		self.playButton.clicked.connect(self.playSound)
 		self.playButton.setAutoDefault(False)
 		self.playButton.setIcon(QIcon(PLAY_ICON))
-		self.playButton.setToolTip(" Play sound ")
+		self.playButton.setToolTip("Play current sound")
 
-		self.soundDefaultButton = QPushButton(" Default sound ")
+		self.soundDefaultButton = QPushButton(" Reset to default ")
 		self.soundDefaultButton.clicked.connect(self.soundDefault)
 		self.soundDefaultButton.setAutoDefault(False)
 		self.soundDefaultButton.setToolTip("Reset to default")
@@ -7739,10 +7777,12 @@ class Dialog(QDialog):
 			<small>
 			<b>Events</b> in <b>bold</b> are <b>{APPLICATION_NAME}</b> specific, all others are <b>IRC</b> <b>events</b>.
 			Uncheck an <b>event</b> to disable it; disabled <b>events</b> will not trigger in <i>any</i> plugin.
+			See the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b> for details.
 			</small>
 			""")
 		self.eventDescription.setWordWrap(True)
 		self.eventDescription.setAlignment(Qt.AlignJustify)
+		self.eventDescription.setOpenExternalLinks(True)
 
 		allEvents = QVBoxLayout()
 		allEvents.setSpacing(0)
@@ -7890,7 +7930,7 @@ class Dialog(QDialog):
 
 		self.nickLengthSpec = QLabel(" character(s)")
 		self.nickLengthHighlight = QSpinBox()
-		self.nickLengthHighlight.setRange(0,50)
+		self.nickLengthHighlight.setRange(MINIMUM_NICK_HIGHLIGHT,MAXIMUM_NICK_HIGHLIGHT)
 		self.nickLengthHighlight.setValue(self.MINIMUM_NICK_LENGTH_FOR_HIGHLIGHTING)
 		self.nickLengthHighlight.valueChanged.connect(self.updateNickHighlightLength)
 
@@ -8184,26 +8224,26 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.advancedPage)
 
-		self.advancedEnable = QCheckBox("Enable advanced settings",self)
-		self.advancedEnable.stateChanged.connect(self.clickedAdvanced)
-
-		self.logEverything = HTMLCheckBox(self)
-		self.logEverything.setHtml(f"Save all system messages to log")
-		if config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE: self.logEverything.setChecked(True)
-		self.logEverything.stateChanged.connect(self.changedSettingAdvanced)
-		self.logEverything.setEnabled(False)
-
 		if config.DARK_MODE:
 			tcolor = HTML_RED_COLOR_DARK_MODE
 		else:
 			tcolor = HTML_RED_COLOR
+
+		self.advancedEnable = QCheckBox("Enable advanced settings",self)
+		self.advancedEnable.stateChanged.connect(self.clickedAdvanced)
+
+		self.logEverything = HTMLCheckBox(self)
+		self.logEverything.setHtml(f"Save all system messages to logs")
+		if config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE: self.logEverything.setChecked(True)
+		self.logEverything.stateChanged.connect(self.changedSettingAdvanced)
+		self.logEverything.setEnabled(False)
 
 		self.advancedDescription = QLabel(f"""
 			<b><span style='color: {tcolor};'>WARNING!</b></span> <b>Changing these settings may break your installation,
 			prevent connection to servers, or fill up your hard drive! Edit these settings with caution!</b><br><br>
 			<small>If changing these settings causes the application to no longer function, please run
 			<b>{APPLICATION_NAME}</b> with the <b><code>--reset</code></b> command-line flag, which will reset all
-			settings to the default. Alternately, if you delete <b>{config.CONFIG_FILE}</b>, <b>{APPLICATION_NAME}</b>
+			settings to the default. If you delete <b>{config.CONFIG_FILE}</b>, <b>{APPLICATION_NAME}</b>
 			will recreate this file with all default settings the next time it launches. For more information,
 			please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
@@ -8220,14 +8260,14 @@ class Dialog(QDialog):
 		self.writeConsole.setEnabled(False)
 		
 		self.writeFile = HTMLCheckBox(self)
-		self.writeFile.setHtml(f"Write all network input and output to a file in")
+		self.writeFile.setHtml(f"Write all network input and output as text to")
 		if config.WRITE_INPUT_AND_OUTPUT_TO_FILE: self.writeFile.setChecked(True)
 		self.writeFile.stateChanged.connect(self.changedSettingAdvanced)
 		self.writeFile.setEnabled(False)
 
 		ospacer = QLabel()
 		ospacer.setFixedWidth(self.writeFile.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
-		self.writeFile2 = QLabel(f"the user's settings directory")
+		self.writeFile2 = QLabel(f"a file in the user's settings directory")
 		self.writeFile2.setEnabled(False)
 
 		wfText = QHBoxLayout()
@@ -8311,7 +8351,7 @@ class Dialog(QDialog):
 
 		self.codecDescription = QLabel(f"""
 			<small>The default incoming decoding codec is <b>utf-8</b>, and the default fallback decoding codec is <b>iso-8859-1</b>.
-			<b><i>Changing either of these settings may make connecting to a server impossible.</i></b>
+			<u><b><i>Changing either of these settings may make connecting to a server impossible.</i></b></u>
 			</small>
 			
 			""")
@@ -8332,15 +8372,30 @@ class Dialog(QDialog):
 		asetLayout.addWidget(self.prevChannel)
 		asetLayout.addWidget(self.presSpaces)
 		asetLayout.addWidget(self.searchInstall)
-		asetLayout.addWidget(self.logEverything)
 		asetLayout.addWidget(self.writeConsole)
 		asetLayout.addWidget(self.errorConsole)
-		asetLayout.addLayout(wfileLayout)
 
 		decFinal = QVBoxLayout()
 		decFinal.setSpacing(0)
 		decFinal.addLayout(decLayout)
 		decFinal.addLayout(dec2Layout)
+
+		self.ioDescription = QLabel(f"""
+			<small>
+			<b>Write all network input and output as text</b> will write a <b><i>large</i></b> amount of data to the hard drive in
+			a relativeley short amount of time. <b>Save all system messages to logs</b> will greatly increase the size of all logs;
+			system messages are viewable in the <b>Log Manager</b>.
+			</small>
+			
+			""")
+		self.ioDescription.setWordWrap(True)
+		self.ioDescription.setAlignment(Qt.AlignJustify)
+		self.ioDescription.setEnabled(False)
+
+		asetLayout2 = QVBoxLayout()
+		asetLayout2.setSpacing(2)
+		asetLayout2.addWidget(self.logEverything)
+		asetLayout2.addLayout(wfileLayout)
 
 		advancedLayout = QVBoxLayout()
 		advancedLayout.setSpacing(0)
@@ -8349,6 +8404,10 @@ class Dialog(QDialog):
 		advancedLayout.addLayout(aoLayout)
 		advancedLayout.addWidget(QLabel(' '))
 		advancedLayout.addLayout(asetLayout)
+		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addWidget(self.ioDescription)
+		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addLayout(asetLayout2)
 		advancedLayout.addWidget(QLabel(' '))
 		advancedLayout.addWidget(self.codecDescription)
 		advancedLayout.addWidget(QLabel(' '))

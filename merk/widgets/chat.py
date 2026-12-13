@@ -868,6 +868,8 @@ class Window(QMainWindow):
 			else:
 				load_logs=False
 
+		if config.MAXIMUM_LOADED_LOG_SIZE==0: load_logs = False
+
 		# Only channel and private chat windows load logs
 		if self.window_type==CHANNEL_WINDOW or self.window_type==PRIVATE_WINDOW:
 			if load_logs: self.doLoadLoad()
@@ -2625,6 +2627,15 @@ class Window(QMainWindow):
 
 		return super(Window, self).eventFilter(source, event)
 
+	def clean_nick(self,nick):
+		nick = nick.replace(self.client.admin_symbol,'')
+		nick = nick.replace(self.client.owner_symbol,'')
+		nick = nick.replace(self.client.op_symbol,'')
+		nick = nick.replace(self.client.halfop_symbol,'')
+		nick = nick.replace(self.client.protected_symbol,'')
+		nick = nick.replace(self.client.voice_symbol,'')
+		return nick
+
 	def showUserlistMenu(self,user,position):
 		user_nick = ''
 		user_hostmask = None
@@ -2646,34 +2657,34 @@ class Window(QMainWindow):
 				nick = u
 				hostmask = None
 
-			if '@' in nick:
+			if self.client.op_symbol in nick:
 				is_op = True
-				nick = nick.replace('@','')
+				nick = nick.replace(self.client.op_symbol,'')
 			else:
 				is_op = False
-			if '+' in nick:
+			if self.client.voice_symbol in nick:
 				is_voiced = True
-				nick = nick.replace('+','')
+				nick = nick.replace(self.client.voice_symbol,'')
 			else:
 				is_voiced = False
-			if '~' in nick:
+			if self.client.owner_symbol in nick:
 				is_owner = True
-				nick = nick.replace('~','')
+				nick = nick.replace(self.client.owner_symbol,'')
 			else:
 				is_owner = False
-			if '&' in nick:
+			if self.client.admin_symbol in nick:
 				is_admin = True
-				nick = nick.replace('&','')
+				nick = nick.replace(self.client.admin_symbol,'')
 			else:
 				is_admin = False
-			if '%' in nick:
+			if self.client.halfop_symbol in nick:
 				is_halfop = True
-				nick = nick.replace('%','')
+				nick = nick.replace(self.client.halfop_symbol,'')
 			else:
 				is_halfop = False
-			if '!' in nick:
+			if self.client.protected_symbol in nick:
 				is_protected = True
-				nick = nick.replace('!','')
+				nick = nick.replace(self.client.protected_symbol,'')
 			else:
 				is_protected = False
 			if nick==user:
@@ -2693,27 +2704,27 @@ class Window(QMainWindow):
 				break
 
 		if len(user_nick.strip())==0:
-			if '@' in user:
+			if self.client.op_symbol in user:
 				user_is_op = True
-				user = user.replace('@','')
-			if '+' in user:
+				user = user.replace(self.client.op_symbol,'')
+			if self.client.voice_symbol in user:
 				user_is_voiced = True
-				user = user.replace('+','')
-			if '~' in user:
+				user = user.replace(self.client.voice_symbol,'')
+			if self.client.owner_symbol in user:
 				user_is_owner = True
-				user = user.replace('~','')
-			if '&' in user:
+				user = user.replace(self.client.owner_symbol,'')
+			if self.client.admin_symbol in user:
 				user_is_admin = True
-				user = user.replace('&','')
-			if '%' in user:
+				user = user.replace(self.client.admin_symbol,'')
+			if self.client.halfop_symbol in user:
 				user_is_halfop = True
-				user = user.replace('%','')
-			if '!' in user:
+				user = user.replace(self.client.halfop_symbol,'')
+			if self.client.protected_symbol in user:
 				user_is_protected = True
-				user = user.replace('!','')
+				user = user.replace(self.client.protected_symbol,'')
 			user_nick = user
 
-			user_nick = clean_nick(user_nick)
+			user_nick = self.clean_nick(user_nick)
 
 			if user_nick in self.hostmasks:
 				user_hostmask = self.hostmasks[user_nick]
@@ -2782,7 +2793,7 @@ class Window(QMainWindow):
 		shown_box = False
 
 		if config.SHOW_STATUS_IN_USERLIST_MENU:
-			p = raw_user.split('!')
+			p = raw_user.split(DEFAULT_PROTECTED_COLOR)
 			if len(p)==2:
 				display_nickname = p[0]
 			else:
@@ -3360,35 +3371,35 @@ class Window(QMainWindow):
 			if len(p)==2:
 				nickname = p[0]
 				hostmask = p[1]
-				self.hostmasks[clean_nick(nickname)] = hostmask
+				self.hostmasks[self.clean_nick(nickname)] = hostmask
 				raw_nickname = p[0]
 			else:
 				nickname = u
 				hostmask = None
 				raw_nickname = u
 
-			if self.is_ignored(clean_nick(nickname),hostmask): ignored.append(clean_nick(nickname))
+			if self.is_ignored(self.clean_nick(nickname),hostmask): ignored.append(self.clean_nick(nickname))
 
 			self.user_count = self.user_count + 1
 
-			if '&' in nickname:
-				admins.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.admin = True
-			elif '~' in nickname:
-				owners.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.owner = True
-			elif '@' in nickname:
-				ops.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.operator = True
-			elif '%' in nickname:
-				halfops.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.halfop = True
-			elif '+' in nickname:
-				voiced.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.voiced = True
-			elif '!' in nickname:
-				protected.append(clean_nick(nickname))
-				if clean_nick(nickname)==self.client.nickname: self.protected = True
+			if self.client.admin_symbol in nickname:
+				admins.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.admin = True
+			elif self.client.owner_symbol in nickname:
+				owners.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.owner = True
+			elif self.client.op_symbol in nickname:
+				ops.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.operator = True
+			elif self.client.halfop_symbol in nickname:
+				halfops.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.halfop = True
+			elif self.client.voice_symbol in nickname:
+				voiced.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.voiced = True
+			elif self.client.protected_symbol in nickname:
+				protected.append(self.clean_nick(nickname))
+				if self.clean_nick(nickname)==self.client.nickname: self.protected = True
 			else:
 				normal.append(nickname)
 
@@ -3425,7 +3436,7 @@ class Window(QMainWindow):
 		for u in owners:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('~ '+u)
+				ui.setText(f'{self.client.owner_symbol} '+u)
 			else:
 				# ui.setIcon(QIcon(OWNER_USER))
 				ui.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
@@ -3465,7 +3476,7 @@ class Window(QMainWindow):
 		for u in admins:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('& '+u)
+				ui.setText(f'{self.client.admin_symbol} '+u)
 			else:
 				# ui.setIcon(QIcon(ADMIN_USER))
 				# ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
@@ -3506,7 +3517,7 @@ class Window(QMainWindow):
 		for u in halfops:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('% '+u)
+				ui.setText(f'{self.client.halfop_symbol} '+u)
 			else:
 				ui.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
 				ui.setText(u)
@@ -3544,7 +3555,7 @@ class Window(QMainWindow):
 		for u in ops:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('@ '+u)
+				ui.setText(f'{self.client.op_symbol} '+u)
 			else:
 				ui.setIcon(colorIcon(config.ULIST_OP_COLOR))
 				ui.setText(u)
@@ -3582,7 +3593,7 @@ class Window(QMainWindow):
 		for u in voiced:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('+ '+u)
+				ui.setText(f'{self.client.voice_symbol} '+u)
 			else:
 				ui.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
 				ui.setText(u)
@@ -3620,7 +3631,7 @@ class Window(QMainWindow):
 		for u in protected:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('! '+u)
+				ui.setText(f'{self.client.protected_symbol} '+u)
 			else:
 				ui.setIcon(colorIcon(config.ULIST_PROTECTED_COLOR))
 				ui.setText(u)
@@ -4257,7 +4268,7 @@ class Window(QMainWindow):
 		if not config.DOUBLECLICK_TO_OPEN_PRIVATE_CHAT: return
 		item.setSelected(False)
 		user = item.text()
-		user = clean_nick(user)
+		user = self.clean_nick(user)
 
 		if user!=self.client.nickname:
 			self.parent.openPrivate(self.client,user)
@@ -4598,6 +4609,10 @@ def buildServerSettingsMenu(self,client):
 	numMenu.setStyle(ScrollableMenuStyle())
 	optionsMenu.addMenu(numMenu)
 
+	font = numMenu.menuAction().font()
+	font.setBold(True)
+	numMenu.menuAction().setFont(font)
+
 	if len(prefix)>0:
 		prefixmenu = QMenu("Channel status prefixes",self)
 		for c in prefix:
@@ -4613,6 +4628,10 @@ def buildServerSettingsMenu(self,client):
 			prefixmenu.addAction(e)
 		optionsMenu.addMenu(prefixmenu)
 
+		font = prefixmenu.menuAction().font()
+		font.setBold(True)
+		prefixmenu.menuAction().setFont(font)
+
 	if len(cmds)>0:
 		cmdmenu = QMenu("Commands",self)
 		for c in cmds:
@@ -4620,6 +4639,10 @@ def buildServerSettingsMenu(self,client):
 			cmdmenu.addAction(e)
 		cmdmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(cmdmenu)
+
+		font = cmdmenu.menuAction().font()
+		font.setBold(True)
+		cmdmenu.menuAction().setFont(font)
 
 	if len(chanmodes)>0:
 		chanmodemenu = QMenu("Channel modes",self)
@@ -4638,12 +4661,20 @@ def buildServerSettingsMenu(self,client):
 			ct = ct + 1
 		optionsMenu.addMenu(chanmodemenu)
 
+		font = chanmodemenu.menuAction().font()
+		font.setBold(True)
+		chanmodemenu.menuAction().setFont(font)
+
 	if len(maxmodes)>0:
 		maxmodesmenu = QMenu("Channel mode limits",self)
 		for c in maxmodes:
 			e = plainTextAction(self,f"<b>{c[0]}</b>: {c[1]} entries")
 			maxmodesmenu.addAction(e)
 		optionsMenu.addMenu(maxmodesmenu)
+
+		font = maxmodesmenu.menuAction().font()
+		font.setBold(True)
+		maxmodesmenu.menuAction().setFont(font)
 
 	if len(supports)>0:
 		supportsmenu = QMenu("Supports",self)
@@ -4652,6 +4683,10 @@ def buildServerSettingsMenu(self,client):
 			supportsmenu.addAction(e)
 		supportsmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(supportsmenu)
+
+		font = supportsmenu.menuAction().font()
+		font.setBold(True)
+		supportsmenu.menuAction().setFont(font)
 
 	e = textSeparator(self,"<b>IRCv3 extensions</b>")
 	optionsMenu.addAction(e)
@@ -4672,6 +4707,10 @@ def buildServerSettingsMenu(self,client):
 		ircv3menu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(ircv3menu)
 
+		font = ircv3menu.menuAction().font()
+		font.setBold(True)
+		ircv3menu.menuAction().setFont(font)
+
 	client.requested_cap.sort()
 	client.acknowledged_cap.sort()
 
@@ -4683,6 +4722,10 @@ def buildServerSettingsMenu(self,client):
 		capmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(capmenu)
 
+		font = capmenu.menuAction().font()
+		font.setBold(True)
+		capmenu.menuAction().setFont(font)
+
 	if len(client.acknowledged_cap)>0:
 		capmenu = QMenu("Acknowledged",self)
 		for c in client.acknowledged_cap:
@@ -4690,6 +4733,10 @@ def buildServerSettingsMenu(self,client):
 			capmenu.addAction(e)
 		capmenu.setStyle(ScrollableMenuStyle())
 		optionsMenu.addMenu(capmenu)
+
+		font = capmenu.menuAction().font()
+		font.setBold(True)
+		capmenu.menuAction().setFont(font)
 
 	return optionsMenu
 

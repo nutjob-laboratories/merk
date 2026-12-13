@@ -797,6 +797,10 @@ class Dialog(QDialog):
 		self.saveU.stateChanged.connect(self.clickSave)
 		self.saveU.setFont(less_smaller_font)
 
+		f = self.saveU.font()
+		f.setBold(True)
+		self.saveU.setFont(f)
+
 		if self.donotsave:
 			self.SAVE = False
 			self.saveU.setChecked(False)

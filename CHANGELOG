@@ -2,20 +2,6 @@
 |                                    0.500.200                                 |
 |------------------------------------------------------------------------------|
 
-What's new:
-
-- **Users can now change the application font [kerning](https://en.wikipedia.org/wiki/Kerning)**. Users can set the application font kerning by percentage, from 1% of normal kerning to 500% of normal kerning, with 100% being the default. This setting can be changed instantly in the "settings" dialog, or by using the `/config` command (which requires a restart).
-- **Users can choose to set the font kerning *only* on chat displays**. This setting is disabled by default. Changing this setting requires a restart.
-- **The user's own nickname can be autocompleted**. This option is disabled by default.
-- **The user's own nickname is now highlighted in input, if the "highlight input" option is turned on**.
-- **The "Settings" dialog is now interstitial**. This means that the no other part of the application can be interacted with while the dialog is open. The application will still run and perform functions, but users can not do anything else in the application until the dialog is closed.
-- **The "admin" channel status icon has been changed from "magenta" to "purple"**. This should be easier to distinguish from the "admin" channel status icon.
-- **The default "workspace" background image has been changed to fix the "new" logo/icon**.
-- **Issuing a kick or kick/ban from the userlist menu now prompts the user for a kick message**. The "kick message" dialog can also kick users *without* a message. The "kick message" text entry can autocomplete emojis and ASCIImojis, and interpolates aliases into the message, if those options are turned on.
-- **Channel status icons are now generated in code**. The original channel status icons have been removed from the resource file. All status colors are set in the configuration file, and can be changed with the `/config` command (which requires a restart of the application).
-- **Channel status icon colors can now be set in the "Settings" dialog**. The default colors (like "green" for "channel operator", or "blue" for "voiced user") can now be changed in the "Settings" dialog. Colors can also be set back to the default. Changes to channel status icon colors are applied immediately, as long as they are done from the "Settings" dialog.
-- **Many bugfixes**.
-
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
 |==============================================================================|
@@ -98,6 +84,31 @@ What's new:
   grey sphere icon.
 * Non-privileged users are now identified as bots in the userlist right-click
   menu icon.
+* Updated all the screenshots in the documentation, again, for all of the new
+  channel status icons.
+* Bugfix: the client now uses the channel status symbols reported by the server
+  during registration, rather than the default in the RFCs. This hasn't been a
+  problem, but servers DO have the option of using other symbols. The client
+  will now operate correctly with servers that use non-standard channel status
+  symbols.
+* Set all the submenu titles in bold for the server information menu.
+* Set the "Save settings" checkbox to bold on the connection dialog.
+* Bugfix: some of the entries in the documentation had incorrect information
+  about the use of the "/config" command.
+* Cleaned up the layout of the "connection" page in the "settings" dialog. It
+  now uses the "new" HTML checkboxes, and it a lot more compact.
+* Cleaned up the "settings" dialog layout even more.
+* Setting the "load log lines" length to "0" now prevents logs from loading when
+  a channel or private window is created.
+* Bugfix: toggling "font kerning in chats only" now properly forces the restart
+  option in the "settings" dialog.
+
+|==============================================================================|
+|                              PLUGIN API CHANGES                              |
+|==============================================================================|
+
+* Bugfix: nickname channel status symbols are now properly "cleaned" from nicks
+  in returns from the Window() "nick()" method.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |
