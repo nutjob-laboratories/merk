@@ -2731,32 +2731,40 @@ class Window(QMainWindow):
 			else:
 				display_hostmask = user_hostmask
 
+		fm = QFontMetrics(self.chat.font())
+		fheight = fm.height() * 2
+
 		if user_is_admin:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_ADMIN_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_ADMIN_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_ADMIN_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_ADMIN_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_ADMIN_TITLE
 		elif user_is_owner:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OWNER_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OWNER_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OWNER_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OWNER_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_OWNER_TITLE
 		elif user_is_op:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OP_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OP_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_OP_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_OP_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_OP_TITLE
 		elif user_is_halfop:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_HALFOP_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_HALFOP_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_HALFOP_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_HALFOP_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_HALFOP_TITLE
 		elif user_is_voiced:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_VOICE_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_VOICE_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_VOICE_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_VOICE_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_VOICE_TITLE
 		elif user_is_protected:
-			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_PROTECTED_COLOR))
-			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_PROTECTED_COLOR))
+			ICON = pixmapToImg(colorPixmapMenu(config.ULIST_PROTECTED_COLOR,fheight))
+			if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu(config.ULIST_PROTECTED_COLOR,fheight))
 			OTHER_TEXT = CHANNEL_PROTECTED_TITLE
 		else:
-			ICON = USER_MENU_ICON
+			if self.parent.dark_mode:
+				ICON = pixmapToImg(colorPixmapMenu("lightGray",fheight))
+				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu("lightGray",fheight))
+			else:
+				ICON = pixmapToImg(colorPixmapMenu("darkGray",fheight))
+				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS: ICON = pixmapToImg(colorBotPixmapMenu("darkGray",fheight))
 			OTHER_TEXT = CHANNEL_NORMAL_TITLE
 
 		# Mark bots in the userlist menu
@@ -2797,7 +2805,7 @@ class Window(QMainWindow):
 			
 			if config.SHOW_AWAY_STATUS_IN_USERLISTS:
 				if self.client.is_away:
-					entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,dstring,CUSTOM_MENU_ICON_SIZE)
+					entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,dstring,fheight)
 					self.userlist_menu.addAction(entry)
 
 					status_text = ''

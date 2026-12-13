@@ -2626,17 +2626,17 @@ class Dialog(QDialog):
 			self.ULIST_PROTECTED_COLOR = newcolor.name()
 			self.protectedButton.setIcon(colorIcon(self.ULIST_PROTECTED_COLOR))
 		elif stype=="default":
-			self.ULIST_OP_COLOR = CHANNEL_OPERATOR_STATUS
+			self.ULIST_OP_COLOR = DEFAULT_OPERATOR_COLOR
 			self.operatorButton.setIcon(colorIcon(self.ULIST_OP_COLOR))
-			self.ULIST_VOICE_COLOR = CHANNEL_VOICED_STATUS
+			self.ULIST_VOICE_COLOR = DEFAULT_VOICED_COLOR
 			self.voicedButton.setIcon(colorIcon(self.ULIST_VOICE_COLOR))
-			self.ULIST_OWNER_COLOR = CHANNEL_OWNER_STATUS
+			self.ULIST_OWNER_COLOR = DEFAULT_OWNER_COLOR
 			self.ownerButton.setIcon(colorIcon(self.ULIST_OWNER_COLOR))
-			self.ULIST_ADMIN_COLOR = CHANNEL_ADMIN_STATUS
+			self.ULIST_ADMIN_COLOR = DEFAULT_ADMIN_COLOR
 			self.adminButton.setIcon(colorIcon(self.ULIST_ADMIN_COLOR))
-			self.ULIST_HALFOP_COLOR = CHANNEL_HALFOP_STATUS
+			self.ULIST_HALFOP_COLOR = DEFAULT_HALFOP_COLOR
 			self.halfopButton.setIcon(colorIcon(self.ULIST_HALFOP_COLOR))
-			self.ULIST_PROTECTED_COLOR = CHANNEL_PROTECTED_STATUS
+			self.ULIST_PROTECTED_COLOR = DEFAULT_PROTECTED_COLOR
 			self.protectedButton.setIcon(colorIcon(self.ULIST_PROTECTED_COLOR))
 
 		self.changed.show()
@@ -3908,12 +3908,12 @@ class Dialog(QDialog):
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list settings</b>"))
 		menuLayout.addLayout(ulistDisplay)
 		menuLayout.addStretch()
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list right click menu</b>"))
+		menuLayout.addLayout(ulistMenu)
+		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel status icon colors</b>"))
 		menuLayout.addStretch()
 		menuLayout.addLayout(statButtonLayout)
-		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list right click menu</b>"))
-		menuLayout.addLayout(ulistMenu)
 		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>show message types in all channels</b>"))
 		menuLayout.addLayout(cfLayout)

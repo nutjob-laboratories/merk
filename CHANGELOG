@@ -92,6 +92,12 @@ What's new:
 * Channel status icon colors can now be set in the "settings" dialog. Setting
   new colors with the "Settings" dialog applies any changes instantly, without
   a restart.
+* The channel status icon in the userlist right-click menu now scales with the
+  font size.
+* Replaced the "non-statused" user icon in the userlist right-click menu with a
+  grey sphere icon.
+* Non-privileged users are now identified as bots in the userlist right-click
+  menu icon.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.150                                 |

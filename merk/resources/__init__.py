@@ -843,12 +843,12 @@ COLOR_REPLACE_REGEX = re.compile(
 
 # Channel status
 
-CHANNEL_OPERATOR_STATUS             = "#00b200"
-CHANNEL_VOICED_STATUS               = "#007acc"
-CHANNEL_OWNER_STATUS                = "#e62e00"
-CHANNEL_ADMIN_STATUS                = "#936fdd"
-CHANNEL_HALFOP_STATUS               = "#cccc00"
-CHANNEL_PROTECTED_STATUS            = "#ed5fed"
+DEFAULT_OPERATOR_COLOR				= "#00b200"
+DEFAULT_VOICED_COLOR				= "#007acc"
+DEFAULT_OWNER_COLOR					= "#e62e00"
+DEFAULT_ADMIN_COLOR					= "#936fdd"
+DEFAULT_HALFOP_COLOR				= "#cccc00"
+DEFAULT_PROTECTED_COLOR				= "#ed5fed"
 
 BOT_ID_COLOR_DARK                   = "black"
 BOT_ID_COLOR_LIGHT                  = "white"
@@ -1946,8 +1946,35 @@ class DisabledMenuLabel(QLabel):
 # | Custom widget helper functions |
 # |--------------------------------|
 
-def colorBotPixmapMenu(color):
-	size = CUSTOM_MENU_ICON_SIZE
+# |~~~~~~~~~~~~~~~~~~~~~~|
+# | Channel status icons |
+# |~~~~~~~~~~~~~~~~~~~~~~|
+
+def pixmapToImg(pixmap):
+	buffer = QBuffer()
+	buffer.open(QIODevice.WriteOnly)
+	pixmap.save(buffer, "PNG")
+	return "data:image/png;base64," + base64.b64encode(buffer.data()).decode("ascii")
+
+def white_text_is_readable(color):
+	def linearize(channel):
+		channel /= 255.0
+		if channel <= 0.04045:
+			return channel / 12.92
+		return ((channel + 0.055) / 1.055) ** 2.4
+
+	r, g, b, _ = color.getRgb()
+
+	luminance = (
+		0.2126 * linearize(r)
+		+ 0.7152 * linearize(g)
+		+ 0.0722 * linearize(b)
+	)
+
+	contrast_ratio = 1.05 / (luminance + 0.05)
+	return contrast_ratio >= 3.0
+
+def colorBotPixmapMenu(color,size=CUSTOM_MENU_ICON_SIZE):
 	pixmap = QPixmap(size, size)
 	pixmap.fill(Qt.transparent)
 
@@ -1974,7 +2001,13 @@ def colorBotPixmapMenu(color):
 	font.setBold(True)
 	font.setPixelSize(max(1, int(size * 0.625)))
 	painter.setFont(font)
-	painter.setPen(QColor("white"))
+
+	if white_text_is_readable(base_color):
+		letter_color = BOT_ID_COLOR_LIGHT
+	else:
+		letter_color = BOT_ID_COLOR_DARK
+
+	painter.setPen(QColor(letter_color))
 
 	metrics = QFontMetricsF(font)
 	ink_bounds = metrics.tightBoundingRect("B")
@@ -1985,8 +2018,7 @@ def colorBotPixmapMenu(color):
 	painter.end()
 	return pixmap
 
-def colorPixmapMenu(color):
-	size = CUSTOM_MENU_ICON_SIZE
+def colorPixmapMenu(color,size=CUSTOM_MENU_ICON_SIZE):
 	pixmap = QPixmap(size, size)
 	pixmap.fill(Qt.transparent)
 
@@ -2011,12 +2043,6 @@ def colorPixmapMenu(color):
 
 	return pixmap
 
-def pixmapToImg(pixmap):
-	buffer = QBuffer()
-	buffer.open(QIODevice.WriteOnly)
-	pixmap.save(buffer, "PNG")
-	return "data:image/png;base64," + base64.b64encode(buffer.data()).decode("ascii")
-
 def nocolorIcon():
 	pixmap = QPixmap(32, 32)
 	pixmap.fill(Qt.transparent)
@@ -2039,7 +2065,7 @@ def nocolorLightBotIcon():
 	painter.setRenderHint(QPainter.Antialiasing)
 
 	# Centered white B
-	painter.setPen(QColor("white"))
+	painter.setPen(QColor(BOT_ID_COLOR_LIGHT))
 	font = QFont()
 	font.setBold(True)
 	font.setPixelSize(20)
@@ -2059,7 +2085,7 @@ def nocolorDarkBotIcon():
 	painter = QPainter(pixmap)
 	painter.setRenderHint(QPainter.Antialiasing)
 
-	# Centered white B
+	# Centered black B
 	painter.setPen(QColor(BOT_ID_COLOR_DARK))
 	font = QFont()
 	font.setBold(True)
@@ -2070,24 +2096,6 @@ def nocolorDarkBotIcon():
 	painter.end()
 
 	return QIcon(pixmap)
-
-def white_text_is_readable(color: QColor) -> bool:
-	def linearize(channel: int) -> float:
-		channel /= 255.0
-		if channel <= 0.04045:
-			return channel / 12.92
-		return ((channel + 0.055) / 1.055) ** 2.4
-
-	r, g, b, _ = color.getRgb()
-
-	luminance = (
-		0.2126 * linearize(r)
-		+ 0.7152 * linearize(g)
-		+ 0.0722 * linearize(b)
-	)
-
-	contrast_ratio = 1.05 / (luminance + 0.05)
-	return contrast_ratio >= 3.0
 
 def colorBotPixmap(color):
 
@@ -2228,6 +2236,10 @@ def colorPixmap(color):
 	painter.end()
 
 	return pixmap
+
+# |~~~~~~~~~~~~~~~~~~~|
+# | All other widgets |
+# |~~~~~~~~~~~~~~~~~~~|
 
 def textSeparatorLabel(obj,text):
 
