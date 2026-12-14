@@ -1303,9 +1303,11 @@ class Dialog(QDialog):
 
 		if self.plainUserLists.isChecked():
 			self.styleBots.setEnabled(False)
+			self.showPlaintextColors.setEnabled(True)
 
 		else:
 			self.styleBots.setEnabled(True)
+			self.showPlaintextColors.setEnabled(False)
 
 		self.changed.show()
 		self.boldApply()
@@ -2039,6 +2041,7 @@ class Dialog(QDialog):
 			self.halfopButton.setEnabled(True)
 			self.protectedButton.setEnabled(True)
 			self.statusDefault.setEnabled(True)
+			self.showPlaintextColors.setEnabled(True)
 
 			if self.ulistContext.isChecked():
 				self.elideAway.setEnabled(True)
@@ -2051,8 +2054,10 @@ class Dialog(QDialog):
 
 			if self.plainUserLists.isChecked():
 				self.styleBots.setEnabled(False)
+				self.showPlaintextColors.setEnabled(True)
 			else:
 				self.styleBots.setEnabled(True)
+				self.showPlaintextColors.setEnabled(False)
 
 		else:
 			self.plainUserLists.setEnabled(False)
@@ -2082,6 +2087,7 @@ class Dialog(QDialog):
 			self.halfopButton.setEnabled(False)
 			self.protectedButton.setEnabled(False)
 			self.statusDefault.setEnabled(False)
+			self.showPlaintextColors.setEnabled(False)
 
 		self.selector.setFocus()
 		self.changed.show()
@@ -3685,6 +3691,11 @@ class Dialog(QDialog):
 		if config.SHOW_AWAY_MESSAGE_IN_NICK_TOOLTIP: self.showAwayUserlistTooltip.setChecked(True)
 		self.showAwayUserlistTooltip.stateChanged.connect(self.changedSettingRerenderUserlists)
 
+		self.showPlaintextColors = HTMLCheckBox(self)
+		self.showPlaintextColors.setHtml(f"Use status colors in plain text userlists")
+		if config.PLAINTEXT_COLOR_STATUS_SYMBOL: self.showPlaintextColors.setChecked(True)
+		self.showPlaintextColors.stateChanged.connect(self.changedSettingRerenderUserlists)
+
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 
@@ -3788,6 +3799,7 @@ class Dialog(QDialog):
 			self.halfopButton.setEnabled(False)
 			self.protectedButton.setEnabled(False)
 			self.statusDefault.setEnabled(False)
+			self.showPlaintextColors.setEnabled(False)
 
 		if not config.USERLIST_CONTEXT_MENU:
 			if config.SHOW_USERLIST:
@@ -3797,6 +3809,10 @@ class Dialog(QDialog):
 
 		if config.PLAIN_USER_LISTS:
 			self.styleBots.setEnabled(False)
+			if config.SHOW_USERLIST:
+				self.showPlaintextColors.setEnabled(True)
+		else:
+			self.showPlaintextColors.setEnabled(False)
 
 		cbL1 = QHBoxLayout()
 		cbL1.addWidget(self.channelName)
@@ -3827,14 +3843,14 @@ class Dialog(QDialog):
 
 		ul2Layout = QHBoxLayout()
 		ul2Layout.addWidget(self.plainUserLists)
-		ul2Layout.addWidget(self.styleBots)
+		ul2Layout.addWidget(self.colorUserlists)
 
 		ul3Layout = QHBoxLayout()
 		ul3Layout.addWidget(self.ignoreUserlist)
 		ul3Layout.addWidget(self.showAwayStatus)
 
 		ul4Layout = QHBoxLayout()
-		ul4Layout.addWidget(self.colorUserlists)
+		ul4Layout.addWidget(self.styleBots)
 		ul4Layout.addWidget(self.underlineSelf)
 
 		ulistDisplay1 = QVBoxLayout()
@@ -3843,6 +3859,7 @@ class Dialog(QDialog):
 		ulistDisplay1.addLayout(ul2Layout)
 		ulistDisplay1.addLayout(ul3Layout)
 		ulistDisplay1.addLayout(ul4Layout)
+		ulistDisplay1.addWidget(self.showPlaintextColors)
 		ulistDisplay1.addWidget(self.styleSelf)
 		ulistDisplay1.addWidget(self.dcPrivate)
 		ulistDisplay1.addWidget(self.noSelectUserlists)
@@ -3951,7 +3968,7 @@ class Dialog(QDialog):
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list right click menu</b>"))
 		menuLayout.addLayout(ulistMenu)
 		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel status icon colors</b>"))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel status colors</b>"))
 		menuLayout.addStretch()
 		menuLayout.addLayout(statButtonLayout)
 		menuLayout.addStretch()
@@ -8963,6 +8980,7 @@ class Dialog(QDialog):
 		config.AUTOCOMPLETE_ALL_NICKNAMES = self.autocompleteAllVis.isChecked()
 		config.INCLUDE_SELF_IN_AUTOCOMPLETE = self.autocompleteMe.isChecked()
 		config.ONLY_SET_KERNING_TO_CHAT = self.kernChat.isChecked()
+		config.PLAINTEXT_COLOR_STATUS_SYMBOL = self.showPlaintextColors.isChecked()
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR

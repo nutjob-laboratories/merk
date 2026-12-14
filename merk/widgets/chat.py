@@ -503,6 +503,7 @@ class Window(QMainWindow):
 
 			# Create the userlist
 			self.userlist = QListWidget(self)
+			self._default_userlist_delegate = self.userlist.itemDelegate()
 			self.userlist.setFocusPolicy(Qt.NoFocus)
 			self.userlist.itemDoubleClicked.connect(self.handleUserlistDoubleClick)
 			self.userlist.installEventFilter(self)
@@ -2636,6 +2637,26 @@ class Window(QMainWindow):
 		nick = nick.replace(self.client.voice_symbol,'')
 		return nick
 
+	def split_prefix_and_name(self,text):
+		symbols = (
+			f"{self.client.admin_symbol}"
+			f"{self.client.owner_symbol}"
+			f"{self.client.op_symbol}"
+			f"{self.client.halfop_symbol}"
+			f"{self.client.protected_symbol}"
+			f"{self.client.voice_symbol}"
+		)
+		i = 0
+
+		while i < len(text) and text[i] in symbols:
+			i += 1
+
+		end = text.find("!", i)
+		if end == -1:
+			end = len(text)
+
+		return text[:i], text[i:end]
+
 	def showUserlistMenu(self,user,position):
 		user_nick = ''
 		user_hostmask = None
@@ -2792,14 +2813,7 @@ class Window(QMainWindow):
 
 		shown_box = False
 
-		if config.SHOW_STATUS_IN_USERLIST_MENU:
-			p = raw_user.split(DEFAULT_PROTECTED_COLOR)
-			if len(p)==2:
-				display_nickname = p[0]
-			else:
-				display_nickname = raw_user
-		else:
-			display_nickname = user_nick
+		display_nickname = user_nick
 
 		if user_nick==self.client.nickname:
 
@@ -2819,6 +2833,26 @@ class Window(QMainWindow):
 					entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,dstring,fheight)
 					self.userlist_menu.addAction(entry)
 
+					full_status = []
+					if config.SHOW_STATUS_IN_USERLIST_MENU:
+						prefix,name = self.split_prefix_and_name(raw_user)
+						if prefix!=None and name!=None:
+							for s in prefix:
+								if s==self.client.op_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OP_TITLE}</small></b></center>"))
+								if s==self.client.owner_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OWNER_TITLE}</small></b></center>"))
+								if s==self.client.admin_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_ADMIN_TITLE}</small></b></center>"))
+								if s==self.client.halfop_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_HALFOP_TITLE}</small></b></center>"))
+								if s==self.client.voice_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_VOICE_TITLE}</small></b></center>"))
+								if s==self.client.protected_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_PROTECTED_TITLE}</small></b></center>"))
+
+							if user_nick in self.client.bots: full_status.insert(0, noSpacePlainTextAction(self,f"<center><b><small>Bot</small></b></center>"))
+
 					status_text = ''
 					if user_is_admin:
 						status_text = CHANNEL_ADMIN_TITLE
@@ -2834,9 +2868,14 @@ class Window(QMainWindow):
 						status_text = CHANNEL_PROTECTED_TITLE
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
-					if status_text!='':
-						entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
-						self.userlist_menu.addAction(entry)
+
+					if len(full_status)>0:
+						for s in full_status:
+							self.userlist_menu.addAction(s)
+					else:
+						if status_text!='':
+							entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
+							self.userlist_menu.addAction(entry)
 
 					if is_hidden:
 						e = BoxPlainTextAction(self,"",f"<small><b><center>You are ignored</center></b></small>")
@@ -2845,9 +2884,10 @@ class Window(QMainWindow):
 
 					if user_is_op or user_is_owner or user_is_admin or user_is_halfop or user_is_protected:
 						if user_is_voiced:
-							e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
-							self.userlist_menu.addAction(e)
-							shown_box = True
+							if not config.SHOW_STATUS_IN_USERLIST_MENU:
+								e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
+								self.userlist_menu.addAction(e)
+								shown_box = True
 
 					if config.ELIDE_AWAY_MSG_IN_USERLIST_CONTEXT:
 						away_msg = strip_color(self.client.away_msg)
@@ -2865,6 +2905,26 @@ class Window(QMainWindow):
 					entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,dstring,CUSTOM_MENU_ICON_SIZE)
 					self.userlist_menu.addAction(entry)
 
+					full_status = []
+					if config.SHOW_STATUS_IN_USERLIST_MENU:
+						prefix,name = self.split_prefix_and_name(raw_user)
+						if prefix!=None and name!=None:
+							for s in prefix:
+								if s==self.client.op_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OP_TITLE}</small></b></center>"))
+								if s==self.client.owner_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OWNER_TITLE}</small></b></center>"))
+								if s==self.client.admin_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_ADMIN_TITLE}</small></b></center>"))
+								if s==self.client.halfop_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_HALFOP_TITLE}</small></b></center>"))
+								if s==self.client.voice_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_VOICE_TITLE}</small></b></center>"))
+								if s==self.client.protected_symbol:
+									full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_PROTECTED_TITLE}</small></b></center>"))
+
+							if user_nick in self.client.bots: full_status.insert(0, noSpacePlainTextAction(self,f"<center><b><small>Bot</small></b></center>"))
+
 					status_text = ''
 					if user_is_admin:
 						status_text = CHANNEL_ADMIN_TITLE
@@ -2880,9 +2940,14 @@ class Window(QMainWindow):
 						status_text = CHANNEL_PROTECTED_TITLE
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 					if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
-					if status_text!='':
-						entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
-						self.userlist_menu.addAction(entry)
+
+					if len(full_status)>0:
+						for s in full_status:
+							self.userlist_menu.addAction(s)
+					else:
+						if status_text!='':
+							entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
+							self.userlist_menu.addAction(entry)
 
 					if is_hidden:
 						e = BoxPlainTextAction(self,"",f"<small><b><center>You are ignored</center></b></small>")
@@ -2891,9 +2956,10 @@ class Window(QMainWindow):
 
 					if user_is_op or user_is_owner or user_is_admin or user_is_halfop or user_is_protected:
 						if user_is_voiced:
-							e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
-							self.userlist_menu.addAction(e)
-							shown_box = True
+							if not config.SHOW_STATUS_IN_USERLIST_MENU:
+								e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
+								self.userlist_menu.addAction(e)
+								shown_box = True
 			else:
 				entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,dstring,CUSTOM_MENU_ICON_SIZE)
 				self.userlist_menu.addAction(entry)
@@ -2905,14 +2971,35 @@ class Window(QMainWindow):
 
 				if user_is_op or user_is_owner or user_is_admin or user_is_halfop or user_is_protected:
 					if user_is_voiced:
-						e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
-						self.userlist_menu.addAction(e)
-						shown_box = True
+						if not config.SHOW_STATUS_IN_USERLIST_MENU:
+							e = BoxPlainTextAction(self,"","<small><center>You are voiced</center></small>")
+							self.userlist_menu.addAction(e)
+							shown_box = True
 
 		else:
 			if user_hostmask!=None:
 				entry = ExtendedMenuItemNoAction(self,ICON,display_nickname,display_hostmask,CUSTOM_MENU_ICON_SIZE)
 				self.userlist_menu.addAction(entry)
+
+				full_status = []
+				if config.SHOW_STATUS_IN_USERLIST_MENU:
+					prefix,name = self.split_prefix_and_name(raw_user)
+					if prefix!=None and name!=None:
+						for s in prefix:
+							if s==self.client.op_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OP_TITLE}</small></b></center>"))
+							if s==self.client.owner_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_OWNER_TITLE}</small></b></center>"))
+							if s==self.client.admin_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_ADMIN_TITLE}</small></b></center>"))
+							if s==self.client.halfop_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_HALFOP_TITLE}</small></b></center>"))
+							if s==self.client.voice_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_VOICE_TITLE}</small></b></center>"))
+							if s==self.client.protected_symbol:
+								full_status.append(noSpacePlainTextAction(self,f"<center><b><small>{CHANNEL_PROTECTED_TITLE}</small></b></center>"))
+
+						if user_nick in self.client.bots: full_status.insert(0, noSpacePlainTextAction(self,f"<center><b><small>Bot</small></b></center>"))
 
 				status_text = ''
 				if user_is_admin:
@@ -2929,9 +3016,14 @@ class Window(QMainWindow):
 					status_text = CHANNEL_PROTECTED_TITLE
 				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text!='': status_text =  f"{status_text} (Bot)"
 				if user_nick in self.client.bots and config.SHOW_BOTS_IN_USERLISTS and status_text=='': status_text = "Bot"
-				if status_text!='':
-					entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
-					self.userlist_menu.addAction(entry)
+
+				if len(full_status)>0:
+					for s in full_status:
+						self.userlist_menu.addAction(s)
+				else:
+					if status_text!='':
+						entry = noSpacePlainTextAction(self,f"<center><b><small>{status_text}</small></b></center>")
+						self.userlist_menu.addAction(entry)
 
 				if is_hidden:
 					e = BoxPlainTextAction(self,"",f"<small><b><center>User is ignored</center></b></small>")
@@ -2948,9 +3040,10 @@ class Window(QMainWindow):
 
 			if user_is_op or user_is_owner or user_is_admin or user_is_halfop or user_is_protected:
 				if user_is_voiced:
-					e = BoxPlainTextAction(self,"","<small><center>User is voiced</center></small>")
-					self.userlist_menu.addAction(e)
-					shown_box = True
+					if not config.SHOW_STATUS_IN_USERLIST_MENU:
+						e = BoxPlainTextAction(self,"","<small><center>User is voiced</center></small>")
+						self.userlist_menu.addAction(e)
+						shown_box = True
 
 		if config.SHOW_AWAY_STATUS_IN_USERLISTS:
 			if user_nick in self.away:
@@ -3432,18 +3525,39 @@ class Window(QMainWindow):
 		self.users_protected = list(protected)
 		self.users_normal = list(normal)
 
+		if config.PLAIN_USER_LISTS:
+			if config.PLAINTEXT_COLOR_STATUS_SYMBOL:
+				self.userlist.setItemDelegate(UserlistStatusSymbolDelegate({
+					self.client.owner_symbol: QColor(config.ULIST_OWNER_COLOR),
+					self.client.admin_symbol: QColor(config.ULIST_ADMIN_COLOR),
+					self.client.halfop_symbol: QColor(config.ULIST_HALFOP_COLOR),
+					self.client.op_symbol: QColor(config.ULIST_OP_COLOR),
+					self.client.voice_symbol: QColor(config.ULIST_VOICE_COLOR),
+					self.client.protected_symbol: QColor(config.ULIST_PROTECTED_COLOR),
+				}, self.userlist))
+			else:
+				foreground = self.getForegroundColor()
+				self.userlist.setItemDelegate(UserlistStatusSymbolDelegate({
+					self.client.owner_symbol: QColor(foreground),
+					self.client.admin_symbol: QColor(foreground),
+					self.client.halfop_symbol: QColor(foreground),
+					self.client.op_symbol: QColor(foreground),
+					self.client.voice_symbol: QColor(foreground),
+					self.client.protected_symbol: QColor(foreground),
+				}, self.userlist))
+		else:
+			self.userlist.setItemDelegate(self._default_userlist_delegate)
+
 		# Add owners
 		for u in owners:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
 				ui.setText(f'{self.client.owner_symbol} '+u)
 			else:
-				# ui.setIcon(QIcon(OWNER_USER))
 				ui.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					# ui.setIcon(QIcon(BOT_OWNER_USER))
 					ui.setIcon(colorBotIcon(config.ULIST_OWNER_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:
@@ -3478,13 +3592,10 @@ class Window(QMainWindow):
 			if config.PLAIN_USER_LISTS:
 				ui.setText(f'{self.client.admin_symbol} '+u)
 			else:
-				# ui.setIcon(QIcon(ADMIN_USER))
-				# ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
 				ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:
-					# ui.setIcon(QIcon(BOT_ADMIN_USER))
 					ui.setIcon(colorBotIcon(config.ULIST_ADMIN_COLOR))
 
 			if config.USERLIST_ITEMS_NON_SELECTABLE:

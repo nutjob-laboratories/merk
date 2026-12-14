@@ -1,4 +1,29 @@
 |------------------------------------------------------------------------------|
+|                                    0.500.250                                 |
+|------------------------------------------------------------------------------|
+
+What's new:
+
+- **Channel status colors are now used for plain text userlists**. These are the same colors selected for "regular" userlists. This can be toggled, and is turned on by default. If turned off, the channel status icon is colored in the normal text color.
+- **Many bugfixes**.
+
+|==============================================================================|
+|                              APPLICATION CHANGES                             |
+|==============================================================================|
+
+* Bugfix: turning on "show full status in the right-click userlist menu" ended
+  up showing the full hostmask of the user.
+* When "show full status in right-click userlist menu" is turned on, rather
+  than just show the status symbols and nick, ALL of a user's statuses are
+  displayed just like the single status: a small text description of the status,
+  like "Channel Operator" followed by "Voiced User".
+* Bugfix: plain text userlists now display the nickname color selected for that
+  nickname.
+* New option: channel status symbols in plain text userlists can now be drawn in
+  the channel status colors. This can be turned off, and when off, channel
+  status symbols will be drawn in the normal foreground color.
+
+|------------------------------------------------------------------------------|
 |                                    0.500.200                                 |
 |------------------------------------------------------------------------------|
 

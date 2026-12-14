@@ -3,7 +3,7 @@
   <b><big>Cross-Platform Open Source IRC Client</big></b><br>
   <i><small><a href="https://en.wikipedia.org/wiki/Multiple-document_interface">Multiple-document interface</a> <a href="https://en.wikipedia.org/wiki/IRC">IRC</a> client for Windows, Linux, and macOS<small></i><br><br>
   <b><big>Current stable release: <a href="https://github.com/nutjob-laboratories/merk/releases/tag/0.500.200">MERK 0.500.200</a></big></b><br>
-  <b><big>Current development build: <a href="https://latest.merk.chat">MERK 0.500.200</a></b></big><br><br>
+  <b><big>Current development build: <a href="https://latest.merk.chat">MERK 0.500.205</a></b></big><br><br>
 </p>
 
 **MERK** is a cross-platform graphical [open source](https://www.gnu.org/licenses/gpl-3.0.en.html) [IRC](https://en.wikipedia.org/wiki/Internet_Relay_Chat) client written in Python 3 with [PyQt5](https://pypi.org/project/PyQt5/) and [Twisted](https://twistedmatrix.com/trac/). It uses a [multiple-document interface](https://en.wikipedia.org/wiki/Multiple-document_interface), much like the classic Windows client [mIRC](https://www.mirc.com/). Unlike mIRC, **MERK** is completely free and open source, and runs on all major platforms. It's designed to be easy and intuitive for new users, while staying powerful and deeply customizable for everyone else. You never have to delve deeper into the interface than you want to.
@@ -36,11 +36,11 @@ All files are packed in [ZIP archives](https://en.wikipedia.org/wiki/ZIP_(file_f
 | :----:    | :----:    | :----:    |
 | User Guide |  PDF  | [MERK User Guide](./MERK_User_Guide.pdf)  |
 | Current Release |  All  | [MERK 0.500.200 Release](https://github.com/nutjob-laboratories/merk/releases/tag/0.500.200)  |
-| Zip Archive |  Cross-Platform Python  | [Download MERK 0.500.200 (~11 MB)](https://www.dropbox.com/scl/fi/cux4yf7ge451jvwqdw1u9/merk-latest.zip?rlkey=7e53i142jtw01lwrfzn259z4h&dl=1)  |
-| Zip Archive |  Linux Executable | [Download MERK 0.500.200 (~97 MB)](https://www.dropbox.com/scl/fi/xma3afmie19kyutf2eo9k/merk-linux-latest.zip?rlkey=1l13ta59fi7o9lyi3ycu9qkb0&st=a2xc713e&dl=1)  |
-| Flatpak |  Linux Flatpak | [Download MERK 0.500.200 (~72 MB)](https://www.dropbox.com/scl/fi/hhcrqrgjacksm6pir8p3u/merk-latest.flatpak?rlkey=cypundhha86v0daloitkfoojn&st=mhxh1wpf&dl=1)  |
-| Zip Archive|  Windows Executable | [Download MERK 0.500.200 (~48 MB)](https://www.dropbox.com/scl/fi/ek2pvk6avluxyupo2zvz1/merk-windows-latest.zip?rlkey=nzgneoqtvrcnepyhy4yq7mzlq&dl=1)|
-| Windows Installer |  Windows Setup | [Download MERK 0.500.200 (~46 MB)](https://www.dropbox.com/scl/fi/30fd0eaeo5vszsy8haeui/merk-windows-setup.zip?rlkey=e44zsw9nle8jkny7ve6tgbh48&dl=1)|
+| Zip Archive |  Cross-Platform Python  | [Download MERK 0.500.205 (~11 MB)](https://www.dropbox.com/scl/fi/cux4yf7ge451jvwqdw1u9/merk-latest.zip?rlkey=7e53i142jtw01lwrfzn259z4h&dl=1)  |
+| Zip Archive |  Linux Executable | [Download MERK 0.500.205 (~97 MB)](https://www.dropbox.com/scl/fi/xma3afmie19kyutf2eo9k/merk-linux-latest.zip?rlkey=1l13ta59fi7o9lyi3ycu9qkb0&st=a2xc713e&dl=1)  |
+| Flatpak |  Linux Flatpak | [Download MERK 0.500.205 (~72 MB)](https://www.dropbox.com/scl/fi/hhcrqrgjacksm6pir8p3u/merk-latest.flatpak?rlkey=cypundhha86v0daloitkfoojn&st=mhxh1wpf&dl=1)  |
+| Zip Archive|  Windows Executable | [Download MERK 0.500.205 (~48 MB)](https://www.dropbox.com/scl/fi/ek2pvk6avluxyupo2zvz1/merk-windows-latest.zip?rlkey=nzgneoqtvrcnepyhy4yq7mzlq&dl=1)|
+| Windows Installer |  Windows Setup | [Download MERK 0.500.205 (~46 MB)](https://www.dropbox.com/scl/fi/30fd0eaeo5vszsy8haeui/merk-windows-setup.zip?rlkey=e44zsw9nle8jkny7ve6tgbh48&dl=1)|
 
 # Quick Start
 
@@ -96,7 +96,7 @@ Four libraries come bundled with **MERK**: [qt5reactor 0.6.3](https://github.com
 - **Runs on Windows, Linux, and macOS**, with stand-alone binaries for Windows and Linux and a Flatpak for Linux
 - **Multiple-document interface**, like the classic mIRC: each server, channel, and private chat gets its own subwindow
 - **Multiple simultaneous connections**. Chat on more than one IRC server at a time, via TCP/IP or SSL/TLS, with SASL support and a built-in list of over 200 IRC servers
-- **Over 400 settings**, almost all changeable in the GUI and applied instantly, no restart or config-file editing required. **MERK** may be the most configurable IRC client ever created
+- **Over 420 settings**, almost all changeable in the GUI and applied instantly, no restart or config-file editing required. **MERK** may be the most configurable IRC client ever created: make **MERK** look and feel *exactly* like you want it to
 - **Full scripting engine** with a built-in syntax-highlighting editor, connection scripts, flow control, aliases, macros, and application-wide hotkeys
 - **Python plugins** that can react to over 40 IRC and application events, with full access to the [Twisted IRC client](https://docs.twisted.org/en/stable/api/twisted.words.protocols.irc.IRCClient.html): written, edited, and exported entirely inside the application
 - **Complete theming**:  all text colors and backgrounds can be customized per-channel with a built-in style editor, plus dark mode and default styles for both light and dark mode
@@ -131,6 +131,8 @@ Yes, **MERK** needs help! It's written by me, [Dan Hetrick](https://github.com/d
 # About MERK
 
 **Why does MERK exist?** I've used many, *many* IRC clients, and none of them felt *right*: not customizable enough, missing features, or just plain ancient-looking. I fell out of love with the "single window" interface most clients use, remembered using [mIRC](https://www.mirc.com/) fondly back in the day, and decided to write a modern client with that multiple-document interface style. **MERK** is my "dream IRC client"; easy to get started with, but *deep*. I hope it can become yours too!
+
+**Why does MERK have so many settings?** Software should give users *options*, not *mandates*. You can make **MERK** look and feel *exactly* like you want it to. You can even turn off all the bells and whistles for that "old school" feeling! **MERK** is easy to use, and easy to configure: no messing around with configuration files or text editors is required, you can change everything right in the GUI.
 
 **What does MERK mean?** If you pronounced "IRC" as a word instead of an acronym, it'd probably sound like  /*Ərk*/ (which was the name of [my previous client](https://github.com/nutjob-laboratories/erk)). Since this client connects to **m**ultiple servers using a **m**ultiple-document interface, and "MDIIRC" doesn't exactly roll off the tongue, we combined the "M" with the word-pronunciation of IRC, and came up with **MERK**!
 

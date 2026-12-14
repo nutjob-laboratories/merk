@@ -501,9 +501,11 @@ ULIST_OWNER_COLOR = DEFAULT_OWNER_COLOR
 ULIST_ADMIN_COLOR = DEFAULT_ADMIN_COLOR
 ULIST_HALFOP_COLOR = DEFAULT_HALFOP_COLOR
 ULIST_PROTECTED_COLOR = DEFAULT_PROTECTED_COLOR
+PLAINTEXT_COLOR_STATUS_SYMBOL = True
 
 def build_settings():
 	settings = {
+		"userlist_plaintext_colors": PLAINTEXT_COLOR_STATUS_SYMBOL,
 		"userlist_operator_color": ULIST_OP_COLOR,
 		"userlist_voiced_color": ULIST_VOICE_COLOR,
 		"userlist_owner_color": ULIST_OWNER_COLOR,
@@ -964,6 +966,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "userlist_plaintext_colors" in settings:
+		settings["userlist_plaintext_colors"] = PLAINTEXT_COLOR_STATUS_SYMBOL
 	if not "userlist_operator_color" in settings:
 		settings["userlist_operator_color"] = ULIST_OP_COLOR
 	if not "userlist_voiced_color" in settings:
@@ -2333,6 +2337,7 @@ def load_settings(filename):
 	global ULIST_ADMIN_COLOR
 	global ULIST_HALFOP_COLOR
 	global ULIST_PROTECTED_COLOR
+	global PLAINTEXT_COLOR_STATUS_SYMBOL
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2342,6 +2347,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		PLAINTEXT_COLOR_STATUS_SYMBOL = settings["userlist_plaintext_colors"]
 		ULIST_OP_COLOR = settings["userlist_operator_color"]
 		ULIST_VOICE_COLOR = settings["userlist_voiced_color"]
 		ULIST_OWNER_COLOR = settings["userlist_owner_color"]

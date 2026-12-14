@@ -2255,6 +2255,75 @@ def colorPixmap(color):
 
 	return pixmap
 
+class UserlistStatusSymbolDelegate(QStyledItemDelegate):
+	def __init__(self, colors, parent=None):
+		super().__init__(parent)
+		self.colors = colors
+
+	def paint(self, painter, option, index):
+		text = str(index.data(Qt.DisplayRole) or "")
+		symbol = next(
+			(candidate for candidate in self.colors if text.startswith(candidate)),
+			None,
+		)
+
+		widget = option.widget
+		style = widget.style() if widget is not None else QApplication.style()
+
+		bg_option = QStyleOptionViewItem(option)
+		bg_option.text = ""
+		style.drawControl(
+			QStyle.CE_ItemViewItem,
+			bg_option,
+			painter,
+			widget,
+		)
+
+		text_rect = style.subElementRect(
+			QStyle.SE_ItemViewItemText,
+			option,
+			widget,
+		)
+
+		if option.state & QStyle.State_Selected:
+			normal_color = option.palette.color(QPalette.HighlightedText)
+		else:
+			foreground = index.data(Qt.ForegroundRole)
+			if foreground is not None and foreground.style() != Qt.NoBrush:
+				normal_color = foreground.color()
+			else:
+				normal_color = option.palette.color(QPalette.Text)
+
+		painter.save()
+		try:
+			painter.setFont(option.font)
+
+			if symbol:
+				painter.setPen(self.colors[symbol])
+				painter.drawText(
+					text_rect,
+					Qt.AlignVCenter | Qt.AlignLeft,
+					symbol,
+				)
+
+				symbol_width = QFontMetrics(option.font).horizontalAdvance(symbol)
+				rest_rect = text_rect.adjusted(symbol_width, 0, 0, 0)
+				painter.setPen(normal_color)
+				painter.drawText(
+					rest_rect,
+					Qt.AlignVCenter | Qt.AlignLeft,
+					text[len(symbol):],
+				)
+			else:
+				painter.setPen(normal_color)
+				painter.drawText(
+					text_rect,
+					Qt.AlignVCenter | Qt.AlignLeft,
+					text,
+				)
+		finally:
+			painter.restore()
+
 # |~~~~~~~~~~~~~~~~~~~|
 # | All other widgets |
 # |~~~~~~~~~~~~~~~~~~~|
@@ -2629,7 +2698,6 @@ def command_math(statement):
 			if iresult==result: result = iresult
 		except:
 			pass
-		# Return result
 		return [result,False]
 	except (SyntaxError, TypeError, ValueError) as e:
 		return [e,True]
