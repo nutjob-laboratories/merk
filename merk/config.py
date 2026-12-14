@@ -502,9 +502,11 @@ ULIST_ADMIN_COLOR = DEFAULT_ADMIN_COLOR
 ULIST_HALFOP_COLOR = DEFAULT_HALFOP_COLOR
 ULIST_PROTECTED_COLOR = DEFAULT_PROTECTED_COLOR
 PLAINTEXT_COLOR_STATUS_SYMBOL = True
+SPACE_USERLIST_NICKS = True
 
 def build_settings():
 	settings = {
+		"userlist_align_unprivileged_nicks": SPACE_USERLIST_NICKS,
 		"userlist_plaintext_colors": PLAINTEXT_COLOR_STATUS_SYMBOL,
 		"userlist_operator_color": ULIST_OP_COLOR,
 		"userlist_voiced_color": ULIST_VOICE_COLOR,
@@ -966,6 +968,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "userlist_align_unprivileged_nicks" in settings:
+		settings["userlist_align_unprivileged_nicks"] = SPACE_USERLIST_NICKS
 	if not "userlist_plaintext_colors" in settings:
 		settings["userlist_plaintext_colors"] = PLAINTEXT_COLOR_STATUS_SYMBOL
 	if not "userlist_operator_color" in settings:
@@ -2338,6 +2342,7 @@ def load_settings(filename):
 	global ULIST_HALFOP_COLOR
 	global ULIST_PROTECTED_COLOR
 	global PLAINTEXT_COLOR_STATUS_SYMBOL
+	global SPACE_USERLIST_NICKS
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2347,6 +2352,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		SPACE_USERLIST_NICKS = settings["userlist_align_unprivileged_nicks"]
 		PLAINTEXT_COLOR_STATUS_SYMBOL = settings["userlist_plaintext_colors"]
 		ULIST_OP_COLOR = settings["userlist_operator_color"]
 		ULIST_VOICE_COLOR = settings["userlist_voiced_color"]

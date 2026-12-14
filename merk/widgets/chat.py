@@ -3552,7 +3552,7 @@ class Window(QMainWindow):
 		for u in owners:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.owner_symbol} '+u)
+				ui.setText(f'{self.client.owner_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_OWNER_COLOR))
 				ui.setText(u)
@@ -3590,7 +3590,7 @@ class Window(QMainWindow):
 		for u in admins:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.admin_symbol} '+u)
+				ui.setText(f'{self.client.admin_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_ADMIN_COLOR))
 				ui.setText(u)
@@ -3628,7 +3628,7 @@ class Window(QMainWindow):
 		for u in halfops:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.halfop_symbol} '+u)
+				ui.setText(f'{self.client.halfop_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_HALFOP_COLOR))
 				ui.setText(u)
@@ -3666,7 +3666,7 @@ class Window(QMainWindow):
 		for u in ops:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.op_symbol} '+u)
+				ui.setText(f'{self.client.op_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_OP_COLOR))
 				ui.setText(u)
@@ -3704,7 +3704,7 @@ class Window(QMainWindow):
 		for u in voiced:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.voice_symbol} '+u)
+				ui.setText(f'{self.client.voice_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_VOICE_COLOR))
 				ui.setText(u)
@@ -3742,7 +3742,7 @@ class Window(QMainWindow):
 		for u in protected:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText(f'{self.client.protected_symbol} '+u)
+				ui.setText(f'{self.client.protected_symbol} {u}')
 			else:
 				ui.setIcon(colorIcon(config.ULIST_PROTECTED_COLOR))
 				ui.setText(u)
@@ -3780,9 +3780,13 @@ class Window(QMainWindow):
 		for u in normal:
 			ui = QListWidgetItem()
 			if config.PLAIN_USER_LISTS:
-				ui.setText('  '+u)
+				if config.SPACE_USERLIST_NICKS:
+					ui.setText(f'  {u}')
+				else:
+					ui.setText(f'{u}')
 			else:
-				ui.setIcon(nocolorIcon())
+				if config.SPACE_USERLIST_NICKS:
+					ui.setIcon(nocolorIcon())
 				ui.setText(u)
 
 				if u in self.client.bots and config.SHOW_BOTS_IN_USERLISTS:

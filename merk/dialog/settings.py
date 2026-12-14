@@ -2042,6 +2042,7 @@ class Dialog(QDialog):
 			self.protectedButton.setEnabled(True)
 			self.statusDefault.setEnabled(True)
 			self.showPlaintextColors.setEnabled(True)
+			self.alignUnprivileged.setEnabled(True)
 
 			if self.ulistContext.isChecked():
 				self.elideAway.setEnabled(True)
@@ -2088,6 +2089,7 @@ class Dialog(QDialog):
 			self.protectedButton.setEnabled(False)
 			self.statusDefault.setEnabled(False)
 			self.showPlaintextColors.setEnabled(False)
+			self.alignUnprivileged.setEnabled(False)
 
 		self.selector.setFocus()
 		self.changed.show()
@@ -3696,6 +3698,11 @@ class Dialog(QDialog):
 		if config.PLAINTEXT_COLOR_STATUS_SYMBOL: self.showPlaintextColors.setChecked(True)
 		self.showPlaintextColors.stateChanged.connect(self.changedSettingRerenderUserlists)
 
+		self.alignUnprivileged = HTMLCheckBox(self)
+		self.alignUnprivileged.setHtml(f"Align unprivileged nicks with privileged nicks")
+		if config.SPACE_USERLIST_NICKS: self.alignUnprivileged.setChecked(True)
+		self.alignUnprivileged.stateChanged.connect(self.changedSettingRerenderUserlists)
+
 		fm = QFontMetrics(self.font())
 		fheight = fm.height()
 
@@ -3800,6 +3807,7 @@ class Dialog(QDialog):
 			self.protectedButton.setEnabled(False)
 			self.statusDefault.setEnabled(False)
 			self.showPlaintextColors.setEnabled(False)
+			self.alignUnprivileged.setEnabled(False)
 
 		if not config.USERLIST_CONTEXT_MENU:
 			if config.SHOW_USERLIST:
@@ -3854,24 +3862,24 @@ class Dialog(QDialog):
 		ul4Layout.addWidget(self.underlineSelf)
 
 		ulistDisplay1 = QVBoxLayout()
-		ulistDisplay1.setSpacing(2)
-		ulistDisplay1.addLayout(ul1Layout)
-		ulistDisplay1.addLayout(ul2Layout)
-		ulistDisplay1.addLayout(ul3Layout)
-		ulistDisplay1.addLayout(ul4Layout)
-		ulistDisplay1.addWidget(self.showPlaintextColors)
-		ulistDisplay1.addWidget(self.styleSelf)
-		ulistDisplay1.addWidget(self.dcPrivate)
-		ulistDisplay1.addWidget(self.noSelectUserlists)
-		ulistDisplay1.addWidget(self.hideScroll)
-		
+		ulistDisplay1.setSpacing(1)
+		ulistDisplay1.addWidget(self.saveWidth)
+		ulistDisplay1.addLayout(ulistWidthLayout)
 
 		ulistDisplay = QVBoxLayout()
-		ulistDisplay.setSpacing(2)
-		ulistDisplay.addLayout(ulistDisplay1)
+		ulistDisplay.setSpacing(0)
+		ulistDisplay.addLayout(ul1Layout)
+		ulistDisplay.addLayout(ul2Layout)
+		ulistDisplay.addLayout(ul3Layout)
+		ulistDisplay.addLayout(ul4Layout)
+		ulistDisplay.addWidget(self.styleSelf)
+		ulistDisplay.addWidget(self.showPlaintextColors)
+		ulistDisplay.addWidget(self.alignUnprivileged)
+		ulistDisplay.addWidget(self.dcPrivate)
 		ulistDisplay.addWidget(self.showAwayUserlistTooltip)
-		ulistDisplay.addWidget(self.saveWidth)
-		ulistDisplay.addLayout(ulistWidthLayout)
+		ulistDisplay.addWidget(self.noSelectUserlists)
+		ulistDisplay.addWidget(self.hideScroll)
+		ulistDisplay.addLayout(ulistDisplay1)
 
 		infoExist = QHBoxLayout()
 		infoExist.addStretch()
@@ -8981,6 +8989,7 @@ class Dialog(QDialog):
 		config.INCLUDE_SELF_IN_AUTOCOMPLETE = self.autocompleteMe.isChecked()
 		config.ONLY_SET_KERNING_TO_CHAT = self.kernChat.isChecked()
 		config.PLAINTEXT_COLOR_STATUS_SYMBOL = self.showPlaintextColors.isChecked()
+		config.SPACE_USERLIST_NICKS = self.alignUnprivileged.isChecked()
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR

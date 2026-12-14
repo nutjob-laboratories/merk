@@ -5,6 +5,7 @@
 What's new:
 
 - **Channel status colors are now used for plain text userlists**. These are the same colors selected for "regular" userlists. This can be toggled, and is turned on by default. If turned off, the channel status icon is colored in the normal text color.
+- **Unprivileged nicknames in userlists can now appear without any spacing**. Turned off by default. This allows users to more closely mimic "old school" IRC clients.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -22,6 +23,11 @@ What's new:
 * New option: channel status symbols in plain text userlists can now be drawn in
   the channel status colors. This can be turned off, and when off, channel
   status symbols will be drawn in the normal foreground color.
+* New option: toggle unprivileged nick alignment with privileged nicks in
+  userlists. By default, unprivileged nicknames are spaced out to the same
+  "column" as privileged nicknames. This can now be turned off, so that
+  unprivileged nicknames no longer has an invisible "normal" icon, and appear
+  at the immediate left of userlists.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |
