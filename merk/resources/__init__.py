@@ -154,6 +154,7 @@ PYQT_ICON                           = ":/icon-pyqt.png"
 PLUS_ICON                           = ":/icon-plus.png"
 MINUS_ICON                          = ":/icon-minus.png"
 SORT_ICON                           = ":/icon-sort.png"
+USERLIST_ICON						= ":/icon-userlist.png"
 
 # |-------------|
 # | 32x32 icons |

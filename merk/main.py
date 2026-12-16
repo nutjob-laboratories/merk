@@ -819,6 +819,7 @@ class Merk(QMainWindow):
 					if window == self.MDI.activeSubWindow():
 						font = button.font()
 						if config.WINDOWBAR_BOLD_ACTIVE_WINDOW: font.setBold(True)
+						if config.WINDOWBAR_ITALICS_ACTIVE_WINDOW: font.setItalic(True)
 						if config.WINDOWBAR_UNDERLINE_ACTIVE_WINDOW: font.setUnderline(True)
 						button.setFont(font)
 
@@ -975,6 +976,7 @@ class Merk(QMainWindow):
 			if len(button_list)>0:
 				font = button_list[0].font()
 				if config.WINDOWBAR_BOLD_ACTIVE_WINDOW: font.setBold(True)
+				if config.WINDOWBAR_ITALICS_ACTIVE_WINDOW: font.setItalic(True)
 				if config.WINDOWBAR_UNDERLINE_ACTIVE_WINDOW: font.setUnderline(True)
 				button_list[0].setFont(font)
 

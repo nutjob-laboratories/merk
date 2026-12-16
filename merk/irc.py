@@ -1418,6 +1418,13 @@ class IRC_Connection(irc.IRCClient):
 			# Sort the now "cleaned" per-channel nicklist
 			self.all_nicks[channel] = sorted(cleaned,key=str.lower)
 
+		# Add in all private chat nicks, if we're not in a channel with them
+		for window in self.gui.getAllSubChatWindows(self):
+				if hasattr(window,"widget"):
+					c = window.widget()
+					if c.window_type==PRIVATE_WINDOW:
+						if not c.name in self.all_visible_nicknames: self.all_visible_nicknames.append(c.name)
+
 		# Sort the list of all visible nicknames
 		self.all_visible_nicknames = sorted(list(set(self.all_visible_nicknames)),key=str.lower)
 

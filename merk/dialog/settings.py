@@ -2167,6 +2167,7 @@ class Dialog(QDialog):
 			self.windowbarChannelTopic.setEnabled(True)
 			self.windowbarSortLabel.setEnabled(True)
 			self.windowbarSort.setEnabled(True)
+			self.windowBarItalix.setEnabled(True)
 		else:
 			self.windowBarFloat.setEnabled(False)
 			self.windowBarTop.setEnabled(False)
@@ -2197,6 +2198,7 @@ class Dialog(QDialog):
 			self.windowbarChannelTopic.setEnabled(False)
 			self.windowbarSortLabel.setEnabled(False)
 			self.windowbarSort.setEnabled(False)
+			self.windowBarItalix.setEnabled(False)
 
 		self.windowbar_change = True
 		self.selector.setFocus()
@@ -2813,7 +2815,7 @@ class Dialog(QDialog):
 
 		self.changed = QLabel("<b>Settings changed.</b>&nbsp;&nbsp;")
 
-		add_factor = 11
+		add_factor = 9
 
 		font_height = self.selector.fontMetrics().height()
 		new_icon_size = QSize(font_height + add_factor, font_height + add_factor)
@@ -2855,19 +2857,19 @@ class Dialog(QDialog):
 		self.simpleConnect.stateChanged.connect(self.changedSetting)
 		
 		self.maxOnStart = HTMLCheckBox(self)
-		self.maxOnStart.setHtml(f"Maximize on startup")
+		self.maxOnStart.setHtml(f"Maximize window on startup")
 		if config.MAXIMIZE_ON_STARTUP: self.maxOnStart.setChecked(True)
 		self.maxOnStart.stateChanged.connect(self.changedSetting)
 
 		self.alwaysOnTop = HTMLCheckBox(self)
-		self.alwaysOnTop.setHtml(f"Always on top")
+		self.alwaysOnTop.setHtml(f"Force window to be always on top")
 		if config.ALWAYS_ON_TOP: self.alwaysOnTop.setChecked(True)
 		self.alwaysOnTop.stateChanged.connect(self.changedSetting)
 
 		if self.parent.ontop: self.alwaysOnTop.setEnabled(False)
 
 		self.askBeforeExit = HTMLCheckBox(self)
-		self.askBeforeExit.setHtml(f"Ask before closing app")
+		self.askBeforeExit.setHtml(f"Ask before closing application")
 		if config.ASK_BEFORE_CLOSE: self.askBeforeExit.setChecked(True)
 		self.askBeforeExit.stateChanged.connect(self.changedSetting)
 
@@ -2882,7 +2884,7 @@ class Dialog(QDialog):
 		self.showConnect.stateChanged.connect(self.changedSetting)
 
 		self.fullScreen = HTMLCheckBox(self)
-		self.fullScreen.setHtml(f"Full screen")
+		self.fullScreen.setHtml(f"Show window full screen")
 		if config.SHOW_FULL_SCREEN: self.fullScreen.setChecked(True)
 		self.fullScreen.stateChanged.connect(self.changedSetting)
 
@@ -2938,7 +2940,7 @@ class Dialog(QDialog):
 		self.saveLocation.stateChanged.connect(self.changedSetting)
 
 		self.appShortcuts = HTMLCheckBox(self)
-		self.appShortcuts.setHtml(f"Application shortcuts")
+		self.appShortcuts.setHtml(f"Enable application dialog shortcuts")
 		if config.APPLICATION_SHORTCUTS: self.appShortcuts.setChecked(True)
 		self.appShortcuts.stateChanged.connect(self.changedSetting)
 
@@ -2972,13 +2974,9 @@ class Dialog(QDialog):
 		logo.setPixmap(pixmap)
 		logo.setAlignment(Qt.AlignCenter)
 
-		mLink = QLabel(f"<center><b><a href={APPLICATION_WEB}>{APPLICATION_WEB}</a></b></center>")
-		mLink.setOpenExternalLinks(True)
-
 		verLayout = QVBoxLayout()
 		verLayout.addStretch()
 		verLayout.addWidget(QLabel(f"<center><b><big>Version {APPLICATION_VERSION}</big></b></center>"))
-		verLayout.addWidget(mLink)
 		verLayout.addStretch()
 
 		logLayout = QHBoxLayout()
@@ -2990,7 +2988,7 @@ class Dialog(QDialog):
 
 		self.appDescription = QLabel(f"""
 			<small>
-			<b>{APPLICATION_NAME}</b> is a free, open source <b>IRC client</b> for <b>Windows</b>, <b>Linux</b>, and <b>macOS</b>.
+			<a href=\"{APPLICATION_WEB}\"><b>{APPLICATION_NAME}</b></a> is a free, open source <b>IRC client</b> for <b>Windows</b>, <b>Linux</b>, and <b>macOS</b>.
 			Here, you can change <b>settings</b> that control almost all aspects of the application, including
 			how it <b>looks</b>, <b>behaves</b>, and <b>connects and communicates with servers</b>. For more information
 			on <b>settings</b>, and how they work, please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>,
@@ -3019,6 +3017,323 @@ class Dialog(QDialog):
 		applicationLayout.addStretch()
 
 		self.applicationPage.setLayout(applicationLayout)
+
+		# Appearance page
+
+		self.appearancePage = QWidget()
+
+		entry = QListWidgetItem()
+		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
+		entry.setText("Appearance")
+		entry.widget = self.appearancePage
+		entry.setIcon(QIcon(STYLE_MENU_ICON))
+		self.selector.addItem(entry)
+
+		self.stack.addWidget(self.appearancePage)
+
+		f = self.parent.app.font()
+		fs = f.toString()
+		pfs = fs.split(',')
+		font_name = pfs[0]
+		font_size = pfs[1]
+
+		self.fontLabel = QLabel(f"&nbsp;<b>{font_name}, {font_size} pt</b>",self)
+
+		fontButton = QPushButton("")
+		fontButton.clicked.connect(self.menuFont)
+		fontButton.setAutoDefault(False)
+
+		fontDefault = QPushButton(" Default font ")
+		fontDefault.clicked.connect(self.setFontDefault)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		fontDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		fontDefault.setAutoDefault(False)
+		fontDefault.setToolTip("Reset to default")
+
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		fontButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		fontButton.setIcon(QIcon(FONT_ICON))
+		fontButton.setToolTip("Change font")
+
+		fontLayout = QHBoxLayout()
+		fontLayout.addWidget(fontButton)
+		fontLayout.addWidget(self.fontLabel)
+		fontLayout.addStretch()
+		fontLayout.addWidget(fontDefault)
+
+		self.qtStyle = QComboBox(self)
+		self.qtStyle.addItem(config.QT_WINDOW_STYLE)
+		for s in QT_STYLES:
+			if s==config.QT_WINDOW_STYLE: continue
+			self.qtStyle.addItem(s)
+		self.qtStyle.currentIndexChanged.connect(self.styleChange)
+
+		styleLayout = QHBoxLayout()
+		styleLayout.addWidget(QLabel("Widget Style: "))
+		styleLayout.addWidget(self.qtStyle)
+		styleLayout.addStretch()
+
+		self.darkDescription = QLabel("""
+			<small><center>
+			Enabling <b>dark mode</b> requires a <b>restart</b> of the application.
+			</center></small>
+			""")
+		self.darkDescription.setWordWrap(True)
+		self.darkDescription.setAlignment(Qt.AlignJustify)
+
+		self.darkMode = QCheckBox("Enable dark mode",self)
+		if config.DARK_MODE: self.darkMode.setChecked(True)
+		self.darkMode.stateChanged.connect(self.settingForceRestart)
+
+		self.forceDefault = QCheckBox("Chat displays",self)
+		if config.FORCE_DEFAULT_STYLE: self.forceDefault.setChecked(True)
+		self.forceDefault.stateChanged.connect(self.changeSettingStyle)
+
+		self.notInputWidget = QCheckBox("Text input widgets",self)
+		if config.DO_NOT_APPLY_STYLE_TO_INPUT_WIDGET: self.notInputWidget.setChecked(True)
+		self.notInputWidget.stateChanged.connect(self.changeSettingStyle)
+
+		self.notUserlist = QCheckBox("Userlists",self)
+		if config.DO_NOT_APPLY_STYLE_TO_USERLIST: self.notUserlist.setChecked(True)
+		self.notUserlist.stateChanged.connect(self.changeSettingStyle)
+
+		if config.FORCE_DEFAULT_STYLE:
+			self.notInputWidget.setEnabled(False)
+			self.notUserlist.setEnabled(False)
+
+		self.noStyles = HTMLCheckBox(self)
+		self.noStyles.setHtml(f"Do not use text styles in chat displays")
+		if config.DO_NOT_APPLY_STYLES_TO_TEXT: self.noStyles.setChecked(True)
+		self.noStyles.stateChanged.connect(self.changedSettingRerender)
+	
+		app1Layout = QHBoxLayout()
+		app1Layout.addStretch()
+		app1Layout.addLayout(styleLayout)
+		app1Layout.addStretch()
+
+		app2Layout = QHBoxLayout()
+		app2Layout.addStretch()
+		app2Layout.addWidget(self.darkMode)
+		app2Layout.addStretch()
+
+		forceLayout = QHBoxLayout()
+		forceLayout.setSpacing(0)
+		forceLayout.addStretch()
+		forceLayout.addWidget(self.forceDefault)
+		forceLayout.addStretch()
+		forceLayout.addWidget(self.notInputWidget)
+		forceLayout.addStretch()
+		forceLayout.addWidget(self.notUserlist)
+		forceLayout.addStretch()
+
+		self.forceMono = HTMLCheckBox(self)
+		self.forceMono.setHtml(f"Force monospace rendering of all message text")
+		if config.FORCE_MONOSPACE_RENDERING: self.forceMono.setChecked(True)
+		self.forceMono.stateChanged.connect(self.changedSettingRerender)
+		
+		self.enableStyle = HTMLCheckBox(self)
+		self.enableStyle.setHtml(f"Enable text style editor")
+		if config.ENABLE_STYLE_EDITOR: self.enableStyle.setChecked(True)
+		self.enableStyle.stateChanged.connect(self.changedSetting)
+
+		self.padLengthLabel = QLabel("Nickname padding in chat displays: ")
+		self.padLengthLabelSpec = QLabel(" characters")
+		self.padLength = QSpinBox()
+		self.padLength.setRange(MINIMUM_NICK_PADDING,MAXIMUM_NICK_PADDING)
+		self.padLength.setValue(self.nicknamePadLength)
+		self.padLength.valueChanged.connect(self.updatePadLength)
+
+		padLayout = QHBoxLayout()
+		padLayout.addWidget(self.padLengthLabel)
+		padLayout.addWidget(self.padLength)
+		padLayout.addWidget(self.padLengthLabelSpec)
+		padLayout.addStretch()
+
+		self.elideNick = QCheckBox("Elide long nicknames",self)
+		if config.ELIDE_LONG_NICKNAMES_IN_CHAT_DISPLAY: self.elideNick.setChecked(True)
+		self.elideNick.stateChanged.connect(self.changedSettingRerender)
+
+		self.noPadding = QCheckBox("Do not pad nicknames",self)
+		if config.STRIP_NICKNAME_PADDING_FROM_DISPLAY: self.noPadding.setChecked(True)
+		self.noPadding.stateChanged.connect(self.changedSettingRerenderPad)
+
+		mLayout = QVBoxLayout()
+		mLayout.setSpacing(0)
+		mLayout.addWidget(self.enableStyle)
+		mLayout.addWidget(self.noStyles)
+		mLayout.addWidget(self.forceMono)
+
+		nLayout1 = QHBoxLayout()
+		nLayout1.addWidget(self.elideNick)
+		nLayout1.addStretch()
+		nLayout1.addWidget(self.noPadding)
+		nLayout1.addStretch()
+
+		nLayout = QVBoxLayout()
+		nLayout.setSpacing(0)
+		nLayout.addLayout(nLayout1)
+		nLayout.addLayout(padLayout)
+
+		self.inputCursorLabel = QLabel("Input widget cursor width: ")
+		self.inputCursorLabelSpec = QLabel(" pixels")
+		self.inputCursor = QSpinBox()
+		self.inputCursor.setRange(MINIMUM_CURSOR_WIDTH,MAXIMUM_CURSOR_WIDTH)
+		self.inputCursor.setValue(self.INPUT_CURSOR_WIDTH)
+		self.inputCursor.valueChanged.connect(self.updateinputCursor)
+
+		cursorLayout = QHBoxLayout()
+		cursorLayout.addWidget(self.inputCursorLabel)
+		cursorLayout.addWidget(self.inputCursor)
+		cursorLayout.addWidget(self.inputCursorLabelSpec)
+		cursorLayout.addStretch()
+
+		self.cursorBlink = QCheckBox("Cursors blink every",self)
+		if config.CURSOR_BLINK: self.cursorBlink.setChecked(True)
+		self.cursorBlink.stateChanged.connect(self.changedSetting)
+
+		self.blinkRateSpec = QLabel(" milliseconds")
+		self.blinkRate = QSpinBox()
+		self.blinkRate.setRange(1,9999)
+		self.blinkRate.setValue(self.CURSOR_BLINK_RATE)
+		self.blinkRate.valueChanged.connect(self.updateBlinkRate)
+
+		blinkLayout = QHBoxLayout()
+		blinkLayout.addWidget(self.cursorBlink)
+		blinkLayout.addWidget(self.blinkRate)
+		blinkLayout.addWidget(self.blinkRateSpec)
+
+		cursLayout = QVBoxLayout()
+		cursLayout.setSpacing(0)
+		cursLayout.addLayout(blinkLayout)
+		cursLayout.addLayout(cursorLayout)
+
+		self.backgroundLabel = QLabel(f" ",self)
+
+		if config.CUSTOM_MDI_BACKGROUND=="":
+			self.backgroundLabel.setText("&nbsp;<b>Default image</b>")
+		else:
+			lt = elide_text(os.path.basename(config.CUSTOM_MDI_BACKGROUND),20)
+			self.backgroundLabel.setText(f"&nbsp;<b>{lt}</b>")
+
+		backgroundButton = QPushButton("")
+		backgroundButton.clicked.connect(self.getBackground)
+		backgroundButton.setAutoDefault(False)
+
+		backgroundDefault = QPushButton(" Default image ")
+		backgroundDefault.clicked.connect(self.backgroundDefault)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		backgroundDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		backgroundDefault.setAutoDefault(False)
+		backgroundDefault.setToolTip("Reset to default")
+
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		backgroundButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		backgroundButton.setIcon(QIcon(IMAGE_ICON))
+		backgroundButton.setToolTip("Change background")
+
+		backgroundLayout = QHBoxLayout()
+		backgroundLayout.addWidget(backgroundButton)
+		backgroundLayout.addWidget(self.backgroundLabel)
+		backgroundLayout.addStretch()
+		backgroundLayout.addWidget(backgroundDefault)
+
+		self.scaleMDI = QRadioButton("Scaled")
+		self.scaleMDI.toggled.connect(self.selScale)
+
+		self.centerMDI = QRadioButton("Centered")
+		self.centerMDI.toggled.connect(self.selCenter)
+
+		self.tileMDI = QRadioButton("Tiled")
+		self.tileMDI.toggled.connect(self.selTile)
+
+		if config.MDI_BACKGROUND_IMAGE_STYLE=="scale": self.scaleMDI.setChecked(True)
+		if config.MDI_BACKGROUND_IMAGE_STYLE=="center": self.centerMDI.setChecked(True)
+		if config.MDI_BACKGROUND_IMAGE_STYLE=="tile": self.tileMDI.setChecked(True)
+
+		if config.CUSTOM_MDI_BACKGROUND=='':
+			self.scaleMDI.setEnabled(False)
+			self.centerMDI.setEnabled(False)
+			self.tileMDI.setEnabled(False)
+
+		self.fontKernLabel = QLabel("<a href=\"https://en.wikipedia.org/wiki/Kerning\"><b>Font kerning</b></a> at ")
+		self.fontKernLabelSpec = QLabel("% of normal")
+		self.fontKern = QSpinBox()
+		self.fontKern.setRange(MINIMUM_FONT_KERNING,MAXIMUM_FONT_KERNING)
+		self.fontKern.setValue(self.FONT_KERNING)
+		self.fontKern.valueChanged.connect(self.updateKern)
+
+		kernDefault = QPushButton(" Default kerning ")
+		kernDefault.clicked.connect(self.setKernDefault)
+		fm = QFontMetrics(self.font())
+		fheight = fm.height()
+		kernDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
+		kernDefault.setAutoDefault(False)
+		kernDefault.setToolTip("Reset to default")
+
+		kernLayout = QHBoxLayout()
+		kernLayout.addWidget(self.fontKernLabel)
+		kernLayout.addWidget(self.fontKern)
+		kernLayout.addWidget(self.fontKernLabelSpec)
+		kernLayout.addStretch()
+		kernLayout.addWidget(kernDefault)
+
+		self.kernChat = HTMLCheckBox(self)
+		self.kernChat.setHtml(f"Set <b>font kerning</b> only for chat displays")
+		if config.ONLY_SET_KERNING_TO_CHAT: self.kernChat.setChecked(True)
+		self.kernChat.stateChanged.connect(self.changedSettingChatKern)
+
+		kcLayout = QHBoxLayout()
+		kcLayout.addStretch()
+		kcLayout.addWidget(self.kernChat)
+		kcLayout.addStretch()
+
+		mdiOpts = QHBoxLayout()
+		mdiOpts.addStretch()
+		mdiOpts.addWidget(self.scaleMDI)
+		mdiOpts.addWidget(self.centerMDI)
+		mdiOpts.addWidget(self.tileMDI)
+		mdiOpts.addStretch()
+		
+		appearanceLayout = QVBoxLayout()
+		appearanceLayout.setSpacing(0)
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font settings</b>"))
+		appearanceLayout.addLayout(fontLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(kernLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(kcLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>dark mode</b>"))
+		appearanceLayout.addWidget(self.darkDescription)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(app2Layout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>widget style</b>"))
+		appearanceLayout.addLayout(app1Layout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>workspace background image</b>"))
+		appearanceLayout.addLayout(backgroundLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addLayout(mdiOpts)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>force default text style on...</b>"))
+		appearanceLayout.addLayout(forceLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>nickname display settings</b>"))
+		appearanceLayout.addLayout(nLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>cursor settings</b>"))
+		appearanceLayout.addLayout(cursLayout)
+		appearanceLayout.addStretch()
+		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
+		appearanceLayout.addLayout(mLayout)
+		appearanceLayout.addStretch()
+
+		self.appearancePage.setLayout(appearanceLayout)
 
 		# User page
 
@@ -3260,12 +3575,12 @@ class Dialog(QDialog):
 		self.requestList.stateChanged.connect(self.changedSettingList)
 		
 		self.autoHostmasks = HTMLCheckBox(self)
-		self.autoHostmasks.setHtml(f"Fetch user hostmasks on channel join")
+		self.autoHostmasks.setHtml(f"Automatically fetch hostmask data from server")
 		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN: self.autoHostmasks.setChecked(True)
 		self.autoHostmasks.stateChanged.connect(self.changedSettingHostmask)
 
 		self.autoBots = HTMLCheckBox(self)
-		self.autoBots.setHtml(f"Fetch user bot status on channel join")
+		self.autoBots.setHtml(f"Automatically fetch user bot status from server")
 		if config.GET_BOTS_ON_CHANNEL_JOIN: self.autoBots.setChecked(True)
 		self.autoBots.stateChanged.connect(self.changedSettingHostmask)
 
@@ -3443,34 +3758,35 @@ class Dialog(QDialog):
 		connTimeoutLayout.addLayout(connTimeoutLayout1)
 		connTimeoutLayout.addStretch()
 
-		csLayout1 = QVBoxLayout()
-		csLayout1.setSpacing(0)
-		csLayout1.addWidget(self.saveHistory)
-		csLayout1.addWidget(self.askBeforeDisconnect)
-		csLayout1.addWidget(self.notifyOnLostConnection)
-		csLayout1.addWidget(self.promptFail)
-		csLayout1.addWidget(self.askBeforeReconnect)
-		csLayout1.addWidget(self.notifyRepeated)
-		csLayout1.addWidget(self.useSasl)
-		csLayout1.addWidget(self.failSasl)
-		csLayout1.addWidget(self.showNetLinks)
-		csLayout1.addWidget(self.connectMultiple)
-		csLayout1.addWidget(self.autoHostmasks)
-		csLayout1.addWidget(self.autoBots)
-
 		csLayout = QVBoxLayout()
-		csLayout.setSpacing(2)
-		csLayout.addLayout(csLayout1)
-		csLayout.addLayout(freqLayout)
-		csLayout.addWidget(self.requestList)
-		csLayout.addWidget(self.showList)
-		csLayout.addLayout(refreshLayout)
-		csLayout.addWidget(self.floodProtection)
-		csLayout.addLayout(maxLayout)
+		csLayout.setSpacing(0)
+		csLayout.addWidget(self.saveHistory)
+		csLayout.addWidget(self.askBeforeDisconnect)
+		csLayout.addWidget(self.notifyOnLostConnection)
+		csLayout.addWidget(self.promptFail)
+		csLayout.addWidget(self.askBeforeReconnect)
+		csLayout.addWidget(self.notifyRepeated)
+		csLayout.addWidget(self.useSasl)
+		csLayout.addWidget(self.failSasl)
+		csLayout.addWidget(self.showNetLinks)
+		csLayout.addWidget(self.connectMultiple)
 		csLayout.addLayout(connTimeoutLayout)
 		csLayout.addLayout(delayLayout)
-
 		csLayout.addLayout(hbLayout)
+		csLayout.addWidget(self.floodProtection)
+		csLayout.addLayout(maxLayout)
+
+		listLayout = QVBoxLayout()
+		listLayout.setSpacing(1)
+		listLayout.addWidget(self.requestList)
+		listLayout.addWidget(self.showList)
+		listLayout.addLayout(refreshLayout)
+
+		autoFetch = QVBoxLayout()
+		autoFetch.setSpacing(0)
+		autoFetch.addWidget(self.autoHostmasks)
+		autoFetch.addWidget(self.autoBots)
+		autoFetch.addLayout(freqLayout)
 
 		self.erroneousDescription = QLabel(f"""
 			<small>
@@ -3494,15 +3810,24 @@ class Dialog(QDialog):
 		eLayout = QFormLayout()
 		eLayout.addRow(self.errNickLabel,self.errNick)
 
+		errLayout = QVBoxLayout()
+		errLayout.setSpacing(2)
+		errLayout.addWidget(self.erroneousDescription)
+		errLayout.addLayout(eLayout)
+
 		connectionsLayout = QVBoxLayout()
 		connectionsLayout.setSpacing(0)
 		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>connection settings</b>"))
 		connectionsLayout.addLayout(csLayout)
-		connectionsLayout.addStretch()
-		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>erroneous nickname fallback</b>"))
-		connectionsLayout.addWidget(self.erroneousDescription)
 		connectionsLayout.addWidget(QLabel(' '))
-		connectionsLayout.addLayout(eLayout)
+		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>fetch user data from server</b>"))
+		connectionsLayout.addLayout(autoFetch)
+		connectionsLayout.addWidget(QLabel(' '))
+		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>server channel list</b>"))
+		connectionsLayout.addLayout(listLayout)
+		connectionsLayout.addWidget(QLabel(' '))
+		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>erroneous nickname fallback</b>"))
+		connectionsLayout.addLayout(errLayout)
 		connectionsLayout.addStretch()
 
 		self.connectionsPage.setLayout(connectionsLayout)
@@ -3590,23 +3915,192 @@ class Dialog(QDialog):
 		self.channelDescription.setWordWrap(True)
 		self.channelDescription.setAlignment(Qt.AlignJustify)
 
+		cbL1 = QHBoxLayout()
+		cbL1.addWidget(self.channelName)
+		cbL1.addWidget(self.channelModes)
+		
+		cbL2 = QHBoxLayout()
+		cbL2.addWidget(self.channelCount)
+		cbL2.addWidget(self.channelColors)
+
+		cbL3 = QHBoxLayout()
+		cbL3.addWidget(self.channelTooltip)
+		cbL3.addWidget(self.topicEditor)
+
+		cbL4 = QHBoxLayout()
+		cbL4.addWidget(self.chanMode)
+		cbL4.addWidget(self.changeChanMode)
+
+		chanButtonLayout = QVBoxLayout()
+		chanButtonLayout.setSpacing(0)
+		chanButtonLayout.addLayout(cbL1)
+		chanButtonLayout.addLayout(cbL4)
+		chanButtonLayout.addLayout(cbL2)
+		chanButtonLayout.addLayout(cbL3)
+
+		infoExist = QHBoxLayout()
+		infoExist.addStretch()
+		infoExist.addWidget(self.topicDisplay)
+		infoExist.addStretch()
+
+		self.nameTitleDisplay = QCheckBox("Show name in title",self)
+		if config.SHOW_CHANNEL_NAME_IN_SUBWINDOW_TITLE: self.nameTitleDisplay.setChecked(True)
+		self.nameTitleDisplay.stateChanged.connect(self.titleChange)
+
+		self.topicTitleDisplay = QCheckBox("Show topic in title",self)
+		if config.SHOW_CHANNEL_TOPIC_IN_WINDOW_TITLE: self.topicTitleDisplay.setChecked(True)
+		self.topicTitleDisplay.stateChanged.connect(self.titleChange)
+
+		boldFont = self.font()
+		boldFont.setBold(True)
+
+		self.showJoin = QCheckBox("JOIN",self)
+		if config.SHOW_CHANNEL_JOIN_MESSAGES: self.showJoin.setChecked(True)
+		self.showJoin.stateChanged.connect(self.changedSettingRerender)
+		self.showJoin.setFont(boldFont)
+
+		self.showPart = QCheckBox("PART",self)
+		if config.SHOW_CHANNEL_PART_MESSAGES: self.showPart.setChecked(True)
+		self.showPart.stateChanged.connect(self.changedSettingRerender)
+		self.showPart.setFont(boldFont)
+
+		self.showQuit = QCheckBox("QUIT",self)
+		if config.SHOW_CHANNEL_QUIT_MESSAGES: self.showQuit.setChecked(True)
+		self.showQuit.stateChanged.connect(self.changedSettingRerender)
+		self.showQuit.setFont(boldFont)
+
+		self.showModes = QCheckBox("MODE",self)
+		if config.SHOW_CHANNEL_MODE_CHANGE_MESSAGES: self.showModes.setChecked(True)
+		self.showModes.stateChanged.connect(self.changedSettingRerender)
+		self.showModes.setFont(boldFont)
+
+		self.showNicks = QCheckBox("NICK",self)
+		if config.SHOW_CHANNEL_NICK_MESSAGES: self.showNicks.setChecked(True)
+		self.showNicks.stateChanged.connect(self.changedSettingRerender)
+		self.showNicks.setFont(boldFont)
+
+		self.showTopic = QCheckBox("TOPIC",self)
+		if config.SHOW_CHANNEL_TOPIC_MESSAGES: self.showTopic.setChecked(True)
+		self.showTopic.stateChanged.connect(self.changedSettingRerender)
+		self.showTopic.setFont(boldFont)
+
+		cfLayout = QHBoxLayout()
+		cfLayout.setSpacing(0)
+		cfLayout.addWidget(self.showJoin)
+		cfLayout.addWidget(self.showPart)
+		cfLayout.addWidget(self.showQuit)
+		cfLayout.addWidget(self.showModes)
+		cfLayout.addWidget(self.showNicks)
+		cfLayout.addWidget(self.showTopic)
+
+		showCM3 = QHBoxLayout()
+		showCM3.setSpacing(0)
+		showCM3.addStretch()
+		showCM3.addWidget(self.nameTitleDisplay)
+		showCM3.addStretch()
+		showCM3.addWidget(self.topicTitleDisplay)
+		showCM3.addStretch()
+
+		showCM = QVBoxLayout()
+		showCM.setSpacing(0)
+		showCM.addLayout(showCM3)
+
+		self.chanShowDescription = QLabel("""
+			<small>
+			Deselecting one of these <b>message types</b> hides that <b>type</b> from channel chat displays. When these <b>message types</b> are received,
+			they will be not be displayed, but will still be saved to logs.
+			</small>
+			""")
+		self.chanShowDescription.setWordWrap(True)
+		self.chanShowDescription.setAlignment(Qt.AlignJustify)
+
+		self.chanTitleDescription = QLabel("""
+			<small>
+			What is displayed in the <b>titlebar</b> of channel subwindows can be set here. If all settings are disabled,
+			no text will be displayed in the <b>titlebar</b>.
+			</small>
+			""")
+		self.chanTitleDescription.setWordWrap(True)
+		self.chanTitleDescription.setAlignment(Qt.AlignJustify)
+
+		self.exeChannel = QCheckBox("Execute channel scripts",self)
+		if config.EXECUTE_CHANNEL_SCRIPTS: self.exeChannel.setChecked(True)
+		self.exeChannel.stateChanged.connect(self.changedSetting)
+
+		self.chanScriptDescription = QLabel(f"""
+			<small>
+			If a <b>channel</b> has a <b>channel script</b> and both <b>channel scripts</b> and <b>scripting</b> are enabled, a channel's <b>channel script</b> will execute
+			every time the <b>channel's</b> subwindow is loaded.
+			For more information, see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
+			</small>
+			""")
+		self.chanScriptDescription.setWordWrap(True)
+		self.chanScriptDescription.setAlignment(Qt.AlignJustify)
+		self.chanScriptDescription.setOpenExternalLinks(True)
+
+		cscriptLayout = QHBoxLayout()
+		cscriptLayout.addStretch()
+		cscriptLayout.addWidget(self.exeChannel)
+		cscriptLayout.addStretch()
+
+		menuLayout = QVBoxLayout()
+		menuLayout.setSpacing(0)
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel information display</b>"))
+		menuLayout.addWidget(self.channelDescription)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addLayout(infoExist)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addLayout(chanButtonLayout)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>show message types in all channels</b>"))
+		menuLayout.addWidget(self.chanShowDescription)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addLayout(cfLayout)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel subwindow titlebar</b>"))
+		menuLayout.addWidget(self.chanTitleDescription)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addLayout(showCM)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel scripts</b>"))
+		menuLayout.addWidget(self.chanScriptDescription)
+		menuLayout.addWidget(QLabel(' '))
+		menuLayout.addLayout(cscriptLayout)
+
+		menuLayout.addStretch()
+
+		self.channelInfoPage.setLayout(menuLayout)
+
+		# Userlists
+
+		self.userlistsPage = QWidget()
+
+		entry = QListWidgetItem()
+		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
+		entry.setText("Userlists")
+		entry.widget = self.userlistsPage
+		entry.setIcon(QIcon(USERLIST_ICON))
+		self.selector.addItem(entry)
+
+		self.stack.addWidget(self.userlistsPage)
+
 		self.showUserlistLeft = HTMLCheckBox(self)
-		self.showUserlistLeft.setHtml(f"Display on left")
+		self.showUserlistLeft.setHtml(f"Display userlist on left")
 		if config.SHOW_USERLIST_ON_LEFT: self.showUserlistLeft.setChecked(True)
 		self.showUserlistLeft.stateChanged.connect(self.swapUserlistSetting)
 
 		self.plainUserLists = HTMLCheckBox(self)
-		self.plainUserLists.setHtml(f"Plain text only")
+		self.plainUserLists.setHtml(f"Plain text userlists, no status icons")
 		if config.PLAIN_USER_LISTS: self.plainUserLists.setChecked(True)
 		self.plainUserLists.stateChanged.connect(self.changedSettingRerenderUserlistsPlain)
 
 		self.showUserlists = HTMLCheckBox(self)
-		self.showUserlists.setHtml(f"Show user lists")
+		self.showUserlists.setHtml(f"Show channel userlists")
 		if config.SHOW_USERLIST: self.showUserlists.setChecked(True)
 		self.showUserlists.stateChanged.connect(self.changedUserlistVisibility)
 
 		self.hideScroll = HTMLCheckBox(self)
-		self.hideScroll.setHtml(f"Hide horizontal scrollbars")
+		self.hideScroll.setHtml(f"Fit all items horizontally into userlist")
 		if config.HIDE_USERLIST_HORIZONTAL_SCROLLBAR: self.hideScroll.setChecked(True)
 		self.hideScroll.stateChanged.connect(self.changedSettingScrollbar)
 
@@ -3616,12 +4110,12 @@ class Dialog(QDialog):
 		self.noSelectUserlists.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.ignoreUserlist = HTMLCheckBox(self)
-		self.ignoreUserlist.setHtml(f"Mark ignored")
+		self.ignoreUserlist.setHtml(f"Mark ignored users in userlists")
 		if config.SHOW_IGNORE_STATUS_IN_USERLISTS: self.ignoreUserlist.setChecked(True)
 		self.ignoreUserlist.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.showAwayStatus = HTMLCheckBox(self)
-		self.showAwayStatus.setHtml(f"Mark away users")
+		self.showAwayStatus.setHtml(f"Mark away users in userlists")
 		if config.SHOW_AWAY_STATUS_IN_USERLISTS: self.showAwayStatus.setChecked(True)
 		self.showAwayStatus.stateChanged.connect(self.changedSettingRerenderUserlists)
 
@@ -3641,7 +4135,7 @@ class Dialog(QDialog):
 		self.elideHostmask.stateChanged.connect(self.changedSetting)
 
 		self.ulistContext = HTMLCheckBox(self)
-		self.ulistContext.setHtml(f"Enable right click menu")
+		self.ulistContext.setHtml(f"Enable userlist right-click menu")
 		if config.USERLIST_CONTEXT_MENU: self.ulistContext.setChecked(True)
 		self.ulistContext.stateChanged.connect(self.changedSettingContext)
 
@@ -3659,17 +4153,17 @@ class Dialog(QDialog):
 		ulistWidthLayout.addStretch()
 
 		self.colorUserlists = HTMLCheckBox(self)
-		self.colorUserlists.setHtml(f"Colorable nicknames")
+		self.colorUserlists.setHtml(f"Show custom nickname colors")
 		if config.SHOW_COLORS_IN_USERLISTS: self.colorUserlists.setChecked(True)
 		self.colorUserlists.stateChanged.connect(self.changedSettingRerenderUserlistsColor)
 
 		self.underlineSelf = HTMLCheckBox(self)
-		self.underlineSelf.setHtml(f"Underline self")
+		self.underlineSelf.setHtml(f"Underline your nickname")
 		if config.UNDERLINE_SELF_IN_USERLISTS: self.underlineSelf.setChecked(True)
 		self.underlineSelf.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.styleSelf = HTMLCheckBox(self)
-		self.styleSelf.setHtml(f"Use style color for self")
+		self.styleSelf.setHtml(f"Use text style color for the your nickname")
 		if config.USE_STYLE_COLOR_FOR_SELF_IN_USERLISTS: self.styleSelf.setChecked(True)
 		self.styleSelf.stateChanged.connect(self.changedSettingRerenderUserlists)
 
@@ -3679,12 +4173,12 @@ class Dialog(QDialog):
 		self.saveWidth.stateChanged.connect(self.changedSetting)
 
 		self.styleBots = HTMLCheckBox(self)
-		self.styleBots.setHtml(f"Show bots in userlist")
+		self.styleBots.setHtml(f"Mark bots in userlist")
 		if config.SHOW_BOTS_IN_USERLISTS: self.styleBots.setChecked(True)
 		self.styleBots.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.statusMenus = HTMLCheckBox(self)
-		self.statusMenus.setHtml(f"Full channel status")
+		self.statusMenus.setHtml(f"Show all user's channel statuses")
 		if config.SHOW_STATUS_IN_USERLIST_MENU: self.statusMenus.setChecked(True)
 		self.statusMenus.stateChanged.connect(self.changedSetting)
 
@@ -3699,7 +4193,7 @@ class Dialog(QDialog):
 		self.showPlaintextColors.stateChanged.connect(self.changedSettingRerenderUserlists)
 
 		self.alignUnprivileged = HTMLCheckBox(self)
-		self.alignUnprivileged.setHtml(f"Align unprivileged nicks with privileged nicks")
+		self.alignUnprivileged.setHtml(f"Align all nicknames in list with status icons")
 		if config.SPACE_USERLIST_NICKS: self.alignUnprivileged.setChecked(True)
 		self.alignUnprivileged.stateChanged.connect(self.changedSettingRerenderUserlists)
 
@@ -3822,58 +4316,30 @@ class Dialog(QDialog):
 		else:
 			self.showPlaintextColors.setEnabled(False)
 
-		cbL1 = QHBoxLayout()
-		cbL1.addWidget(self.channelName)
-		cbL1.addWidget(self.channelModes)
-		
-		cbL2 = QHBoxLayout()
-		cbL2.addWidget(self.channelCount)
-		cbL2.addWidget(self.channelColors)
-
-		cbL3 = QHBoxLayout()
-		cbL3.addWidget(self.channelTooltip)
-		cbL3.addWidget(self.topicEditor)
-
-		cbL4 = QHBoxLayout()
-		cbL4.addWidget(self.chanMode)
-		cbL4.addWidget(self.changeChanMode)
-
-		chanButtonLayout = QVBoxLayout()
-		chanButtonLayout.setSpacing(0)
-		chanButtonLayout.addLayout(cbL1)
-		chanButtonLayout.addLayout(cbL4)
-		chanButtonLayout.addLayout(cbL2)
-		chanButtonLayout.addLayout(cbL3)
-
-		ul1Layout = QHBoxLayout()
-		ul1Layout.addWidget(self.showUserlists)
-		ul1Layout.addWidget(self.showUserlistLeft)
-
-		ul2Layout = QHBoxLayout()
-		ul2Layout.addWidget(self.plainUserLists)
-		ul2Layout.addWidget(self.colorUserlists)
-
-		ul3Layout = QHBoxLayout()
-		ul3Layout.addWidget(self.ignoreUserlist)
-		ul3Layout.addWidget(self.showAwayStatus)
-
-		ul4Layout = QHBoxLayout()
-		ul4Layout.addWidget(self.styleBots)
-		ul4Layout.addWidget(self.underlineSelf)
 
 		ulistDisplay1 = QVBoxLayout()
 		ulistDisplay1.setSpacing(1)
 		ulistDisplay1.addWidget(self.saveWidth)
 		ulistDisplay1.addLayout(ulistWidthLayout)
 
+		ulTitle = QHBoxLayout()
+		ulTitle.addStretch()
+		ulTitle.addWidget(self.showUserlists)
+		ulTitle.addStretch()
+
 		ulistDisplay = QVBoxLayout()
 		ulistDisplay.setSpacing(0)
-		ulistDisplay.addLayout(ul1Layout)
-		ulistDisplay.addLayout(ul2Layout)
-		ulistDisplay.addLayout(ul3Layout)
-		ulistDisplay.addLayout(ul4Layout)
-		ulistDisplay.addWidget(self.styleSelf)
+		ulistDisplay.addLayout(ulTitle)
+		ulistDisplay.addStretch()
+		ulistDisplay.addWidget(self.showUserlistLeft)
+		ulistDisplay.addWidget(self.plainUserLists)
 		ulistDisplay.addWidget(self.showPlaintextColors)
+		ulistDisplay.addWidget(self.styleBots)
+		ulistDisplay.addWidget(self.ignoreUserlist)
+		ulistDisplay.addWidget(self.showAwayStatus)
+		ulistDisplay.addWidget(self.colorUserlists)
+		ulistDisplay.addWidget(self.underlineSelf)
+		ulistDisplay.addWidget(self.styleSelf)
 		ulistDisplay.addWidget(self.alignUnprivileged)
 		ulistDisplay.addWidget(self.dcPrivate)
 		ulistDisplay.addWidget(self.showAwayUserlistTooltip)
@@ -3881,113 +4347,287 @@ class Dialog(QDialog):
 		ulistDisplay.addWidget(self.hideScroll)
 		ulistDisplay.addLayout(ulistDisplay1)
 
-		infoExist = QHBoxLayout()
-		infoExist.addStretch()
-		infoExist.addWidget(self.topicDisplay)
-		infoExist.addStretch()
-
-		self.nameTitleDisplay = QCheckBox("Show name in title",self)
-		if config.SHOW_CHANNEL_NAME_IN_SUBWINDOW_TITLE: self.nameTitleDisplay.setChecked(True)
-		self.nameTitleDisplay.stateChanged.connect(self.titleChange)
-
-		self.topicTitleDisplay = QCheckBox("Show topic in title",self)
-		if config.SHOW_CHANNEL_TOPIC_IN_WINDOW_TITLE: self.topicTitleDisplay.setChecked(True)
-		self.topicTitleDisplay.stateChanged.connect(self.titleChange)
-
-		boldFont = self.font()
-		boldFont.setBold(True)
-
-		self.showJoin = QCheckBox("JOIN",self)
-		if config.SHOW_CHANNEL_JOIN_MESSAGES: self.showJoin.setChecked(True)
-		self.showJoin.stateChanged.connect(self.changedSettingRerender)
-		self.showJoin.setFont(boldFont)
-
-		self.showPart = QCheckBox("PART",self)
-		if config.SHOW_CHANNEL_PART_MESSAGES: self.showPart.setChecked(True)
-		self.showPart.stateChanged.connect(self.changedSettingRerender)
-		self.showPart.setFont(boldFont)
-
-		self.showQuit = QCheckBox("QUIT",self)
-		if config.SHOW_CHANNEL_QUIT_MESSAGES: self.showQuit.setChecked(True)
-		self.showQuit.stateChanged.connect(self.changedSettingRerender)
-		self.showQuit.setFont(boldFont)
-
-		self.showModes = QCheckBox("MODE",self)
-		if config.SHOW_CHANNEL_MODE_CHANGE_MESSAGES: self.showModes.setChecked(True)
-		self.showModes.stateChanged.connect(self.changedSettingRerender)
-		self.showModes.setFont(boldFont)
-
-		self.showNicks = QCheckBox("NICK",self)
-		if config.SHOW_CHANNEL_NICK_MESSAGES: self.showNicks.setChecked(True)
-		self.showNicks.stateChanged.connect(self.changedSettingRerender)
-		self.showNicks.setFont(boldFont)
-
-		self.showTopic = QCheckBox("TOPIC",self)
-		if config.SHOW_CHANNEL_TOPIC_MESSAGES: self.showTopic.setChecked(True)
-		self.showTopic.stateChanged.connect(self.changedSettingRerender)
-		self.showTopic.setFont(boldFont)
-
-		cfLayout = QHBoxLayout()
-		cfLayout.setSpacing(0)
-		cfLayout.addWidget(self.showJoin)
-		cfLayout.addWidget(self.showPart)
-		cfLayout.addWidget(self.showQuit)
-		cfLayout.addWidget(self.showModes)
-		cfLayout.addWidget(self.showNicks)
-		cfLayout.addWidget(self.showTopic)
-
-		showCM3 = QHBoxLayout()
-		showCM3.setSpacing(0)
-		showCM3.addStretch()
-		showCM3.addWidget(self.nameTitleDisplay)
-		showCM3.addStretch()
-		showCM3.addWidget(self.topicTitleDisplay)
-		showCM3.addStretch()
-
-		showCM = QVBoxLayout()
-		showCM.setSpacing(0)
-		showCM.addLayout(showCM3)
-
 		ulm1layout = QHBoxLayout()
+		ulm1layout.addStretch()
 		ulm1layout.addWidget(self.ulistContext)
-		ulm1layout.addWidget(self.elideHostmask)
+		ulm1layout.addStretch()
 
 		ulm2layout = QHBoxLayout()
+		ulm2layout.addStretch()
+		ulm2layout.addWidget(self.elideHostmask)
+		ulm2layout.addStretch()
 		ulm2layout.addWidget(self.elideAway)
-		ulm2layout.addWidget(self.statusMenus)
+		ulm2layout.addStretch()
+
+		ulm3layout = QHBoxLayout()
+		ulm3layout.addStretch()
+		ulm3layout.addWidget(self.statusMenus)
+		ulm3layout.addStretch()
 
 		ulistMenu = QVBoxLayout()
-		ulistMenu.setSpacing(0)
+		ulistMenu.setSpacing(2)
 		ulistMenu.addLayout(ulm1layout)
 		ulistMenu.addLayout(ulm2layout)
+		ulistMenu.addLayout(ulm3layout)
+
+		self.ulMenuDescription = QLabel("""
+			<small>
+			<b>Right-clicking</b> on a nickname in the <b>userlist</b> brings up a <b>menu</b>
+			that displays information about the user, set the nickname's color, ignore the user,
+			and more.
+			</small>
+			""")
+		self.ulMenuDescription.setWordWrap(True)
+		self.ulMenuDescription.setAlignment(Qt.AlignJustify)
+
+		self.scDescription = QLabel("""
+			<small>
+			These are the <b>colors</b> used for <b>channel status icons</b> (and <b>symbols</b> in \"plain text\" <b>userlists</b>).
+			Hover the mouse over a <b>button</b> to see what status the <b>color</b> is for. Click <b>Reset to default</b> to reset
+			all <b>colors</b> to the default.
+			</small>
+			""")
+		self.scDescription.setWordWrap(True)
+		self.scDescription.setAlignment(Qt.AlignJustify)
 
 		menuLayout = QVBoxLayout()
 		menuLayout.setSpacing(0)
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel information display</b>"))
-		menuLayout.addWidget(self.channelDescription)
-		menuLayout.addStretch()
-		menuLayout.addLayout(infoExist)
-		menuLayout.addStretch()
-		menuLayout.addLayout(chanButtonLayout)
-		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list settings</b>"))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel userlist settings</b>"))
 		menuLayout.addLayout(ulistDisplay)
 		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>user list right click menu</b>"))
+		menuLayout.addWidget(textSeparatorLabel(self,"<b>userlist right-click menu</b>"))
+		menuLayout.addWidget(self.ulMenuDescription)
+		menuLayout.addStretch()
 		menuLayout.addLayout(ulistMenu)
 		menuLayout.addStretch()
 		menuLayout.addWidget(textSeparatorLabel(self,"<b>channel status colors</b>"))
+		menuLayout.addWidget(self.scDescription)
 		menuLayout.addStretch()
 		menuLayout.addLayout(statButtonLayout)
 		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>show message types in all channels</b>"))
-		menuLayout.addLayout(cfLayout)
-		menuLayout.addStretch()
-		menuLayout.addWidget(textSeparatorLabel(self,"<b>subwindow title settings</b>"))
-		menuLayout.addLayout(showCM)
-		menuLayout.addStretch()
 
-		self.channelInfoPage.setLayout(menuLayout)
+		self.userlistsPage.setLayout(menuLayout)
+
+		# Messages
+
+		self.messagePage = QWidget()
+
+		entry = QListWidgetItem()
+		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
+		entry.setText("Messages")
+		entry.widget = self.messagePage
+		entry.setIcon(QIcon(MESSAGE_ICON))
+		self.selector.addItem(entry)
+
+		self.stack.addWidget(self.messagePage)
+
+		self.showColors = HTMLCheckBox(self)
+		self.showColors.setHtml(f"Show IRC colors and formatting")
+		if config.DISPLAY_IRC_COLORS: self.showColors.setChecked(True)
+		self.showColors.stateChanged.connect(self.changedSettingRerender)
+
+		self.showLinks = HTMLCheckBox(self)
+		self.showLinks.setHtml(f"Convert URLs to hyperlinks in chat displays")
+		if config.CONVERT_URLS_TO_LINKS: self.showLinks.setChecked(True)
+		self.showLinks.stateChanged.connect(self.changedSettingRerender)
+
+		self.createWindow = HTMLCheckBox(self)
+		self.createWindow.setHtml(f"Create subwindows for incoming messages")
+		if config.CREATE_WINDOW_FOR_INCOMING_PRIVATE_MESSAGES: self.createWindow.setChecked(True)
+		self.createWindow.stateChanged.connect(self.changedSetting)
+		
+		self.createWindowOut = HTMLCheckBox(self)
+		self.createWindowOut.setHtml(f"Create subwindows for outgoing messages")
+		if config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES: self.createWindowOut.setChecked(True)
+		self.createWindowOut.stateChanged.connect(self.changedSettingOutgoing)
+		
+		self.writePrivate = HTMLCheckBox(self)
+		self.writePrivate.setHtml(f"Write messages to server subwindow")
+		if config.WRITE_PRIVATE_MESSAGES_TO_SERVER_WINDOW: self.writePrivate.setChecked(True)
+		self.writePrivate.stateChanged.connect(self.changedSetting)
+		
+		self.writeScroll = HTMLCheckBox(self)
+		self.writeScroll.setHtml(f"Always scroll to bottom when displaying text")
+		if config.ALWAYS_SCROLL_TO_BOTTOM: self.writeScroll.setChecked(True)
+		self.writeScroll.stateChanged.connect(self.changedSetting)
+		
+		self.sysPrepend = QComboBox(self)
+		if config.SYSTEM_MESSAGE_PREFIX=='':
+			current = "Nothing"
+		else:
+			current = config.SYSTEM_MESSAGE_PREFIX
+		self.sysPrepend.addItem(current)
+		for s in SYSTEM_PREPEND_OPTIONS:
+			if s==current: continue
+			self.sysPrepend.addItem(s)
+		self.sysPrepend.currentIndexChanged.connect(self.prependChange)
+
+		self.setSystemPrepend = QLabel(f"Currently selected: <big>{current}</big> ")
+
+		prepLayout = QHBoxLayout()
+		prepLayout.addWidget(self.setSystemPrepend)
+		prepLayout.addWidget(self.sysPrepend)
+		prepLayout.addStretch()
+	
+		self.ignoreCreateWindow = HTMLCheckBox(self)
+		self.ignoreCreateWindow.setHtml(f"Do not create subwindows for ignored users")
+		if config.DO_NOT_CREATE_PRIVATE_CHAT_WINDOWS_FOR_IGNORED_USERS: self.ignoreCreateWindow.setChecked(True)
+		self.ignoreCreateWindow.stateChanged.connect(self.changedSetting)
+		
+		self.createNotice = HTMLCheckBox(self)
+		self.createNotice.setHtml(f"Create subwindows for incoming notices")
+		if config.CREATE_WINDOW_FOR_INCOMING_PRIVATE_NOTICES: self.createNotice.setChecked(True)
+		self.createNotice.stateChanged.connect(self.changedSetting)
+
+		self.writeMessageOut = HTMLCheckBox(self)
+		self.writeMessageOut.setHtml(f"Write outgoing messages to the current subwindow")
+		if config.WRITE_OUTGOING_PRIVATE_MESSAGES_TO_CURRENT_WINDOW: self.writeMessageOut.setChecked(True)
+		self.writeMessageOut.stateChanged.connect(self.changedSetting)
+
+		if config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES:
+			self.writeMessageOut.setEnabled(False)
+
+		self.showFullMode = HTMLCheckBox(self)
+		self.showFullMode.setHtml(f"Show full hostmask in mode messages")
+		if config.DISPLAY_FULL_USER_INFO_IN_MODE_MESSAGES: self.showFullMode.setChecked(True)
+		self.showFullMode.stateChanged.connect(self.changedSettingRerender)
+
+		self.ignoreChannelNotice = HTMLCheckBox(self)
+		self.ignoreChannelNotice.setHtml(f"Reject all channel notices")
+		if config.REJECT_ALL_CHANNEL_NOTICES: self.ignoreChannelNotice.setChecked(True)
+		self.ignoreChannelNotice.stateChanged.connect(self.changedSetting)
+
+		self.enableIgnore = HTMLCheckBox(self)
+		self.enableIgnore.setHtml(f"Enable ignoring users")
+		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
+		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
+
+		self.showLusers = HTMLCheckBox(self)
+		self.showLusers.setHtml(f"Show <b>LUSERS</b> in the current subwindow")
+		if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW: self.showLusers.setChecked(True)
+		self.showLusers.stateChanged.connect(self.changedSetting)
+
+		self.showIson = HTMLCheckBox(self)
+		self.showIson.setHtml(f"Show <b>ISON</b> in the current subwindow")
+		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW: self.showIson.setChecked(True)
+		self.showIson.stateChanged.connect(self.changedSetting)
+
+		self.autoJoin = HTMLCheckBox(self)
+		self.autoJoin.setHtml(f"Automatically join channel on invite")
+		if config.JOIN_ON_INVITE: self.autoJoin.setChecked(True)
+		self.autoJoin.stateChanged.connect(self.changedSetting)
+
+		self.dblNick = HTMLCheckBox(self)
+		self.dblNick.setHtml(f"Double-click nicks in chat to private message")
+		if config.CLICK_NICK_IN_CHAT_FOR_PRIVATE: self.dblNick.setChecked(True)
+		self.dblNick.stateChanged.connect(self.changedSetting)
+
+		self.undMention = HTMLCheckBox(self)
+		self.undMention.setHtml(f"Underline users that mention nick")
+		if config.UNDERLINE_MENTION: self.undMention.setChecked(True)
+		self.undMention.stateChanged.connect(self.changedSettingRerender)
+
+		self.ircErrors = HTMLCheckBox(self)
+		self.ircErrors.setHtml(f"Display server errors in the current subwindow")
+		if config.DISPLAY_IRC_ERRORS_IN_CURRENT_WINDOW: self.ircErrors.setChecked(True)
+		self.ircErrors.stateChanged.connect(self.changedSetting)
+
+		self.ircAllErrors = HTMLCheckBox(self)
+		self.ircAllErrors.setHtml(f"Display all server errors")
+		if config.SHOW_ALL_SERVER_ERRORS: self.ircAllErrors.setChecked(True)
+		self.ircAllErrors.stateChanged.connect(self.changedSetting)
+
+		msLayout = QVBoxLayout()
+		msLayout.setSpacing(2)
+		msLayout.addWidget(self.enableIgnore)
+		msLayout.addWidget(self.showColors)
+		msLayout.addWidget(self.showLinks)
+		msLayout.addWidget(self.undMention)
+		msLayout.addWidget(self.dblNick)
+		msLayout.addWidget(self.writeScroll)
+		msLayout.addWidget(self.showFullMode)
+		msLayout.addWidget(self.ignoreChannelNotice)
+		msLayout.addWidget(self.showLusers)
+		msLayout.addWidget(self.showIson)
+		msLayout.addWidget(self.autoJoin)
+		msLayout.addWidget(self.ircErrors)
+		msLayout.addWidget(self.ircAllErrors)
+
+		pmLayout = QVBoxLayout()
+		pmLayout.setSpacing(2)
+		pmLayout.addWidget(self.createWindow)
+		pmLayout.addWidget(self.createNotice)
+		pmLayout.addWidget(self.createWindowOut)
+		pmLayout.addWidget(self.writeMessageOut)
+		pmLayout.addWidget(self.writePrivate)
+		pmLayout.addWidget(self.ignoreCreateWindow)
+
+		self.partMsg = EmojiQuitAutocomplete(self)
+		self.partMsg.setText(self.default_quit_part)
+		self.partMsg.enter.connect(self.setQuitMsg)
+
+		fm = self.partMsg.fontMetrics()
+		self.partMsg.setFixedHeight(fm.height()+10)
+		self.partMsg.setWordWrapMode(QTextOption.NoWrap)
+		self.partMsg.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+		self.partMsg.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		self.partMsg.textChanged.connect(self.setQuitMsg)
+
+		self.autoEmojiQuit = HTMLCheckBox(self)
+		self.autoEmojiQuit.setHtml(f"<i><small>Autocomplete</small></i>")
+		if config.AUTOCOMPLETE_SHORTCODES_IN_QUIT_MESSAGE_WIDGET: self.autoEmojiQuit.setChecked(True)
+		self.autoEmojiQuit.stateChanged.connect(self.changeEmojiQuit)
+
+		if not config.ENABLE_EMOJI_SHORTCODES:
+			self.autoEmojiQuit.setEnabled(False)
+
+		self.autoAliasQuit = HTMLCheckBox(self)
+		self.autoAliasQuit.setHtml(f"<i><small>Interpolate aliases</small></i>")
+		if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE: self.autoAliasQuit.setChecked(True)
+		self.autoAliasQuit.stateChanged.connect(self.changedSetting)
+
+		if not config.ENABLE_ALIASES:
+			self.autoAliasQuit.setEnabled(False)
+
+		pmoLayout = QHBoxLayout()
+		pmoLayout.addStretch()
+		pmoLayout.addWidget(self.autoEmojiQuit)
+		pmoLayout.addStretch()
+		pmoLayout.addWidget(self.autoAliasQuit)
+		pmoLayout.addStretch()
+
+		qmLayout = QVBoxLayout()
+		qmLayout.setSpacing(2)
+		qmLayout.addWidget(self.partMsg)
+		qmLayout.addLayout(pmoLayout)
+
+		self.quitMsgDescription = QLabel(f"""
+			<small>
+			This is the default <b>quit message</b> that will be used if one is not provided, or when <b>{APPLICATION_NAME}</b> exits.
+			</small>
+			""")
+		self.quitMsgDescription.setWordWrap(True)
+		self.quitMsgDescription.setAlignment(Qt.AlignJustify)
+
+		messageLayout = QVBoxLayout()
+		messageLayout.setSpacing(0)
+		messageLayout.addWidget(textSeparatorLabel(self,"<b>default quit message</b>"))
+		messageLayout.addWidget(self.quitMsgDescription)
+		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addLayout(qmLayout)
+		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addWidget(textSeparatorLabel(self,"<b>message settings</b>"))
+		messageLayout.addLayout(msLayout)
+		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addWidget(textSeparatorLabel(self,"<b>private message settings</b>"))
+		messageLayout.addLayout(pmLayout)
+		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addWidget(textSeparatorLabel(self,"<b>system message prefix</b>"))
+		messageLayout.addLayout(prepLayout)
+		messageLayout.addStretch()
+
+		self.messagePage.setLayout(messageLayout)
 
 		# Time
 
@@ -4088,6 +4728,7 @@ class Dialog(QDialog):
 		tsLayout = QVBoxLayout()
 		tsLayout.setSpacing(0)
 		tsLayout.addWidget(self.timestampDescription)
+		tsLayout.addWidget(QLabel(' '))
 		tsLayout.addLayout(stsLayout)
 		
 		upLayout = QVBoxLayout()
@@ -4108,6 +4749,7 @@ class Dialog(QDialog):
 		timestampLayout.setSpacing(0)
 		timestampLayout.addWidget(textSeparatorLabel(self,"<b>timestamp settings</b>"))
 		timestampLayout.addLayout(tsLayout)
+		timestampLayout.addWidget(QLabel(' '))
 		timestampLayout.addLayout(tmLayout)
 		timestampLayout.addWidget(QLabel(' '))
 		timestampLayout.addWidget(textSeparatorLabel(self,"<b>uptime display settings</b>"))
@@ -4485,23 +5127,28 @@ class Dialog(QDialog):
 		self.logFullDescription.setAlignment(Qt.AlignJustify)
 		self.logFullDescription.setOpenExternalLinks(True)
 
-		self.topicLog = QCheckBox("TOPIC",self)
+		self.topicLog = HTMLCheckBox(self)
+		self.topicLog.setHtml(f"<b>TOPIC</b>")
 		if config.LOG_CHANNEL_TOPICS: self.topicLog.setChecked(True)
 		self.topicLog.stateChanged.connect(self.changedSetting)
 
-		self.joinLog = QCheckBox("JOIN",self)
+		self.joinLog = HTMLCheckBox(self)
+		self.joinLog.setHtml(f"<b>JOIN</b>")
 		if config.LOG_CHANNEL_JOIN: self.joinLog.setChecked(True)
 		self.joinLog.stateChanged.connect(self.changedSetting)
 
-		self.partLog = QCheckBox("PART",self)
+		self.partLog = HTMLCheckBox(self)
+		self.partLog.setHtml(f"<b>PART</b>")
 		if config.LOG_CHANNEL_PART: self.partLog.setChecked(True)
 		self.partLog.stateChanged.connect(self.changedSetting)
 
-		self.quitLog = QCheckBox("QUIT",self)
+		self.quitLog = HTMLCheckBox(self)
+		self.quitLog.setHtml(f"<b>QUIT</b>")
 		if config.LOG_CHANNEL_QUIT: self.quitLog.setChecked(True)
 		self.quitLog.stateChanged.connect(self.changedSetting)
 
-		self.nickLog = QCheckBox("Nick changes",self)
+		self.nickLog = HTMLCheckBox(self)
+		self.nickLog.setHtml(f"<b>NICK</b>")
 		if config.LOG_CHANNEL_NICKNAME_CHANGE: self.nickLog.setChecked(True)
 		self.nickLog.stateChanged.connect(self.changedSetting)
 
@@ -4625,543 +5272,485 @@ class Dialog(QDialog):
 
 		self.logPage.setLayout(logLayout)
 
-		# Messages
+		# Input page
 
-		self.messagePage = QWidget()
+		self.inputPage = QWidget()
 
 		entry = QListWidgetItem()
 		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
-		entry.setText("Messages")
-		entry.widget = self.messagePage
-		entry.setIcon(QIcon(MESSAGE_ICON))
+		entry.setText("Input")
+		entry.widget = self.inputPage
+		entry.setIcon(QIcon(CURSOR_ICON))
 		self.selector.addItem(entry)
 
-		self.stack.addWidget(self.messagePage)
+		self.stack.addWidget(self.inputPage)
 
-		self.showColors = HTMLCheckBox(self)
-		self.showColors.setHtml(f"Show IRC colors and formatting")
-		if config.DISPLAY_IRC_COLORS: self.showColors.setChecked(True)
-		self.showColors.stateChanged.connect(self.changedSettingRerender)
+		self.historySizeLabel = QLabel("Number of lines to save in history: ")
+		self.historySizeBox = QSpinBox()
+		self.historySizeBox.setRange(MINIMUM_COMMAND_HISTORY,MAXIMUM_COMMAND_HISTORY)
+		self.historySizeBox.setValue(self.historysize)
+		self.historySizeBox.valueChanged.connect(self.setHistorySize)
 
-		self.showLinks = HTMLCheckBox(self)
-		self.showLinks.setHtml(f"Convert URLs to hyperlinks")
-		if config.CONVERT_URLS_TO_LINKS: self.showLinks.setChecked(True)
-		self.showLinks.stateChanged.connect(self.changedSettingRerender)
+		historyLayout = QHBoxLayout()
+		historyLayout.addStretch()
+		historyLayout.addWidget(self.historySizeLabel)
+		historyLayout.addWidget(self.historySizeBox)
+		historyLayout.addStretch()
 
-		self.createWindow = HTMLCheckBox(self)
-		self.createWindow.setHtml(f"Create subwindows for incoming messages")
-		if config.CREATE_WINDOW_FOR_INCOMING_PRIVATE_MESSAGES: self.createWindow.setChecked(True)
-		self.createWindow.stateChanged.connect(self.changedSetting)
-		
-		self.createWindowOut = HTMLCheckBox(self)
-		self.createWindowOut.setHtml(f"Create subwindows for outgoing messages")
-		if config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES: self.createWindowOut.setChecked(True)
-		self.createWindowOut.stateChanged.connect(self.changedSettingOutgoing)
-		
-		self.writePrivate = HTMLCheckBox(self)
-		self.writePrivate.setHtml(f"Write messages to server subwindow")
-		if config.WRITE_PRIVATE_MESSAGES_TO_SERVER_WINDOW: self.writePrivate.setChecked(True)
-		self.writePrivate.stateChanged.connect(self.changedSetting)
-		
-		self.writeScroll = HTMLCheckBox(self)
-		self.writeScroll.setHtml(f"Always scroll to bottom when displaying text")
-		if config.ALWAYS_SCROLL_TO_BOTTOM: self.writeScroll.setChecked(True)
-		self.writeScroll.stateChanged.connect(self.changedSetting)
-		
-		self.sysPrepend = QComboBox(self)
-		if config.SYSTEM_MESSAGE_PREFIX=='':
-			current = "Nothing"
-		else:
-			current = config.SYSTEM_MESSAGE_PREFIX
-		self.sysPrepend.addItem(current)
-		for s in SYSTEM_PREPEND_OPTIONS:
-			if s==current: continue
-			self.sysPrepend.addItem(s)
-		self.sysPrepend.currentIndexChanged.connect(self.prependChange)
-
-		self.setSystemPrepend = QLabel(f"Currently selected: <big>{current}</big> ")
-
-		prepLayout = QHBoxLayout()
-		prepLayout.addWidget(self.setSystemPrepend)
-		prepLayout.addWidget(self.sysPrepend)
-		prepLayout.addStretch()
-	
-		self.ignoreCreateWindow = HTMLCheckBox(self)
-		self.ignoreCreateWindow.setHtml(f"Do not create subwindows for ignored users")
-		if config.DO_NOT_CREATE_PRIVATE_CHAT_WINDOWS_FOR_IGNORED_USERS: self.ignoreCreateWindow.setChecked(True)
-		self.ignoreCreateWindow.stateChanged.connect(self.changedSetting)
-		
-		self.createNotice = HTMLCheckBox(self)
-		self.createNotice.setHtml(f"Create subwindows for incoming notices")
-		if config.CREATE_WINDOW_FOR_INCOMING_PRIVATE_NOTICES: self.createNotice.setChecked(True)
-		self.createNotice.stateChanged.connect(self.changedSetting)
-
-		self.writeMessageOut = HTMLCheckBox(self)
-		self.writeMessageOut.setHtml(f"Write outgoing messages to the current subwindow")
-		if config.WRITE_OUTGOING_PRIVATE_MESSAGES_TO_CURRENT_WINDOW: self.writeMessageOut.setChecked(True)
-		self.writeMessageOut.stateChanged.connect(self.changedSetting)
-
-		if config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES:
-			self.writeMessageOut.setEnabled(False)
-
-		self.showFullMode = HTMLCheckBox(self)
-		self.showFullMode.setHtml(f"Full user info in mode messages")
-		if config.DISPLAY_FULL_USER_INFO_IN_MODE_MESSAGES: self.showFullMode.setChecked(True)
-		self.showFullMode.stateChanged.connect(self.changedSettingRerender)
-
-		self.ignoreChannelNotice = HTMLCheckBox(self)
-		self.ignoreChannelNotice.setHtml(f"Reject all channel notices")
-		if config.REJECT_ALL_CHANNEL_NOTICES: self.ignoreChannelNotice.setChecked(True)
-		self.ignoreChannelNotice.stateChanged.connect(self.changedSetting)
-
-		self.enableIgnore = HTMLCheckBox(self)
-		self.enableIgnore.setHtml(f"Enable ignoring users")
-		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
-		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
-
-		self.showLusers = HTMLCheckBox(self)
-		self.showLusers.setHtml(f"Show <b>LUSERS</b> in the current subwindow")
-		if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW: self.showLusers.setChecked(True)
-		self.showLusers.stateChanged.connect(self.changedSetting)
-
-		self.showIson = HTMLCheckBox(self)
-		self.showIson.setHtml(f"Show <b>ISON</b> in the current subwindow")
-		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW: self.showIson.setChecked(True)
-		self.showIson.stateChanged.connect(self.changedSetting)
-
-		self.autoJoin = HTMLCheckBox(self)
-		self.autoJoin.setHtml(f"Automatically join channel on invite")
-		if config.JOIN_ON_INVITE: self.autoJoin.setChecked(True)
-		self.autoJoin.stateChanged.connect(self.changedSetting)
-
-		self.dblNick = HTMLCheckBox(self)
-		self.dblNick.setHtml(f"Double-click nicks in chat to private message")
-		if config.CLICK_NICK_IN_CHAT_FOR_PRIVATE: self.dblNick.setChecked(True)
-		self.dblNick.stateChanged.connect(self.changedSetting)
-
-		self.undMention = HTMLCheckBox(self)
-		self.undMention.setHtml(f"Underline users that mention nick")
-		if config.UNDERLINE_MENTION: self.undMention.setChecked(True)
-		self.undMention.stateChanged.connect(self.changedSettingRerender)
-
-		self.ircErrors = HTMLCheckBox(self)
-		self.ircErrors.setHtml(f"Display server errors in the current subwindow")
-		if config.DISPLAY_IRC_ERRORS_IN_CURRENT_WINDOW: self.ircErrors.setChecked(True)
-		self.ircErrors.stateChanged.connect(self.changedSetting)
-
-		self.ircAllErrors = HTMLCheckBox(self)
-		self.ircAllErrors.setHtml(f"Display all server errors")
-		if config.SHOW_ALL_SERVER_ERRORS: self.ircAllErrors.setChecked(True)
-		self.ircAllErrors.stateChanged.connect(self.changedSetting)
-
-		msLayout = QVBoxLayout()
-		msLayout.setSpacing(2)
-		msLayout.addWidget(self.showColors)
-		msLayout.addWidget(self.showLinks)
-		msLayout.addWidget(self.undMention)
-		msLayout.addWidget(self.dblNick)
-		msLayout.addWidget(self.writeScroll)
-		msLayout.addWidget(self.showFullMode)
-		msLayout.addWidget(self.ignoreChannelNotice)
-		msLayout.addWidget(self.enableIgnore)
-		msLayout.addWidget(self.showLusers)
-		msLayout.addWidget(self.showIson)
-		msLayout.addWidget(self.autoJoin)
-		msLayout.addWidget(self.ircErrors)
-		msLayout.addWidget(self.ircAllErrors)
-
-		pmLayout = QVBoxLayout()
-		pmLayout.setSpacing(2)
-		pmLayout.addWidget(self.createWindow)
-		pmLayout.addWidget(self.createNotice)
-		pmLayout.addWidget(self.createWindowOut)
-		pmLayout.addWidget(self.writeMessageOut)
-		pmLayout.addWidget(self.writePrivate)
-		pmLayout.addWidget(self.ignoreCreateWindow)
-
-		self.partMsg = EmojiQuitAutocomplete(self)
-		self.partMsg.setText(self.default_quit_part)
-		self.partMsg.enter.connect(self.setQuitMsg)
-
-		fm = self.partMsg.fontMetrics()
-		self.partMsg.setFixedHeight(fm.height()+10)
-		self.partMsg.setWordWrapMode(QTextOption.NoWrap)
-		self.partMsg.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-		self.partMsg.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-
-		self.partMsg.textChanged.connect(self.setQuitMsg)
-
-		self.autoEmojiQuit = HTMLCheckBox(self)
-		self.autoEmojiQuit.setHtml(f"<i><small>Autocomplete</small></i>")
-		if config.AUTOCOMPLETE_SHORTCODES_IN_QUIT_MESSAGE_WIDGET: self.autoEmojiQuit.setChecked(True)
-		self.autoEmojiQuit.stateChanged.connect(self.changeEmojiQuit)
-
-		if not config.ENABLE_EMOJI_SHORTCODES:
-			self.autoEmojiQuit.setEnabled(False)
-
-		self.autoAliasQuit = HTMLCheckBox(self)
-		self.autoAliasQuit.setHtml(f"<i><small>Interpolate aliases</small></i>")
-		if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE: self.autoAliasQuit.setChecked(True)
-		self.autoAliasQuit.stateChanged.connect(self.changedSetting)
-
-		if not config.ENABLE_ALIASES:
-			self.autoAliasQuit.setEnabled(False)
-
-		pmoLayout = QHBoxLayout()
-		pmoLayout.addStretch()
-		pmoLayout.addWidget(self.autoEmojiQuit)
-		pmoLayout.addStretch()
-		pmoLayout.addWidget(self.autoAliasQuit)
-		pmoLayout.addStretch()
-
-		qmLayout = QVBoxLayout()
-		qmLayout.setSpacing(2)
-		qmLayout.addWidget(self.partMsg)
-		qmLayout.addLayout(pmoLayout)
-
-		self.quitMsgDescription = QLabel(f"""
+		self.historyDescription = QLabel("""
 			<small>
-			This is the default <b>quit message</b> that will be used if one is not provided, or when <b>{APPLICATION_NAME}</b> exits.
+			If enabled, any text typed into the text input widget is saved to the <b>command history</b>.
+			Use the <b>arrow keys</b> to move backwards (<b>&uarr;</b>) and forwards (<b>&darr;</b>) in the 
+			<b>command history</b> to issue any previously issued commands.
 			</small>
 			""")
-		self.quitMsgDescription.setWordWrap(True)
-		self.quitMsgDescription.setAlignment(Qt.AlignJustify)
+		self.historyDescription.setWordWrap(True)
+		self.historyDescription.setAlignment(Qt.AlignJustify)
 
-		messageLayout = QVBoxLayout()
-		messageLayout.setSpacing(0)
-		messageLayout.addWidget(textSeparatorLabel(self,"<b>default quit message</b>"))
-		messageLayout.addWidget(self.quitMsgDescription)
-		messageLayout.addWidget(QLabel(' '))
-		messageLayout.addLayout(qmLayout)
-		messageLayout.addWidget(QLabel(' '))
-		messageLayout.addWidget(textSeparatorLabel(self,"<b>message settings</b>"))
-		messageLayout.addLayout(msLayout)
-		messageLayout.addWidget(QLabel(' '))
-		messageLayout.addWidget(textSeparatorLabel(self,"<b>private message settings</b>"))
-		messageLayout.addLayout(pmLayout)
-		messageLayout.addWidget(QLabel(' '))
-		messageLayout.addWidget(textSeparatorLabel(self,"<b>system message prefix</b>"))
-		messageLayout.addLayout(prepLayout)
-		messageLayout.addStretch()
+		self.autocompleteDescription = QLabel(f"""
+			<small>
+			To use autocomplete, type the first few characters of a <b>nickname</b>, <b>command</b>,
+			<b>channel</b>, <b>ASCIImoji</b> or <b>emoji shortcode</b>, <b>filename</b>, <b>alias</b>,
+			<b>plugin method</b>, <b>setting</b>, <b>server</b>,
+			or <b>macro</b> and then hit <b>tab</b> to complete the entry.
+			</small>
+			""")
+		self.autocompleteDescription.setWordWrap(True)
+		self.autocompleteDescription.setAlignment(Qt.AlignJustify)
 
-		self.messagePage.setLayout(messageLayout)
+		self.autocompleteCommands = HTMLCheckBox(self)
+		self.autocompleteCommands.setHtml(f"Commands")
+		if config.AUTOCOMPLETE_COMMANDS: self.autocompleteCommands.setChecked(True)
+		self.autocompleteCommands.stateChanged.connect(self.changedSetting)
 
-		# Appearance page
+		self.autocompleteNicks = HTMLCheckBox(self)
+		self.autocompleteNicks.setHtml(f"Nicknames in current channel")
+		if config.AUTOCOMPLETE_NICKS: self.autocompleteNicks.setChecked(True)
+		self.autocompleteNicks.stateChanged.connect(self.changedSetting)
 
-		self.appearancePage = QWidget()
+		self.autocompleteChans = HTMLCheckBox(self)
+		self.autocompleteChans.setHtml(f"Channels")
+		if config.AUTOCOMPLETE_CHANNELS: self.autocompleteChans.setChecked(True)
+		self.autocompleteChans.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteEmojis = HTMLCheckBox(self)
+		self.autocompleteEmojis.setHtml(f"Shortcodes")
+		if config.AUTOCOMPLETE_SHORTCODES: self.autocompleteEmojis.setChecked(True)
+		self.autocompleteEmojis.stateChanged.connect(self.changedSetting)
+
+		if config.ENABLE_EMOJI_SHORTCODES or config.ENABLE_ASCIIMOJI_SHORTCODES:
+			self.autocompleteEmojis.setEnabled(True)
+		else:
+			self.autocompleteEmojis.setEnabled(False)
+
+		self.autocompleteAlias = HTMLCheckBox(self)
+		self.autocompleteAlias.setHtml(f"Aliases")
+		if config.AUTOCOMPLETE_ALIAS: self.autocompleteAlias.setChecked(True)
+		self.autocompleteAlias.stateChanged.connect(self.changedSetting)
+
+		self.enableHistory = QCheckBox("Enable command history",self)
+		if config.ENABLE_COMMAND_INPUT_HISTORY: self.enableHistory.setChecked(True)
+		self.enableHistory.stateChanged.connect(self.changedHistory)
+
+		if not config.ENABLE_COMMAND_INPUT_HISTORY:
+			self.historySizeBox.setEnabled(False)
+			self.historySizeLabel.setEnabled(False)
+
+		self.enableAutocomplete = QCheckBox("Enable autocomplete",self)
+		if config.ENABLE_AUTOCOMPLETE: self.enableAutocomplete.setChecked(True)
+		self.enableAutocomplete.stateChanged.connect(self.changedAutocomplete)
+
+		self.autocompleteScripts = HTMLCheckBox(self)
+		self.autocompleteScripts.setHtml(f"Filenames")
+		if config.AUTOCOMPLETE_FILENAMES: self.autocompleteScripts.setChecked(True)
+		self.autocompleteScripts.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteSettings = HTMLCheckBox(self)
+		self.autocompleteSettings.setHtml(f"Settings")
+		if config.AUTOCOMPLETE_SETTINGS: self.autocompleteSettings.setChecked(True)
+		self.autocompleteSettings.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteUser = HTMLCheckBox(self)
+		self.autocompleteUser.setHtml(f"User settings")
+		if config.AUTOCOMPLETE_USER: self.autocompleteUser.setChecked(True)
+		self.autocompleteUser.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteMacro = HTMLCheckBox(self)
+		self.autocompleteMacro.setHtml(f"Macros")
+		if config.AUTOCOMPLETE_MACROS: self.autocompleteMacro.setChecked(True)
+		self.autocompleteMacro.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteMethods = HTMLCheckBox(self)
+		self.autocompleteMethods.setHtml(f"Plugin methods")
+		if config.AUTOCOMPLETE_METHODS: self.autocompleteMethods.setChecked(True)
+		self.autocompleteMethods.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteServers = HTMLCheckBox(self)
+		self.autocompleteServers.setHtml(f"Servers")
+		if config.AUTOCOMPLETE_SERVERS: self.autocompleteServers.setChecked(True)
+		self.autocompleteServers.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteAllVis = HTMLCheckBox(self)
+		self.autocompleteAllVis.setHtml(f"All visible nicknames on a server")
+		if config.AUTOCOMPLETE_ALL_NICKNAMES: self.autocompleteAllVis.setChecked(True)
+		self.autocompleteAllVis.stateChanged.connect(self.changedSetting)
+
+		self.autocompleteMe = HTMLCheckBox(self)
+		self.autocompleteMe.setHtml(f"Your nickname")
+		if config.INCLUDE_SELF_IN_AUTOCOMPLETE: self.autocompleteMe.setChecked(True)
+		self.autocompleteMe.stateChanged.connect(self.changedSetting)
+
+		if not config.ENABLE_AUTOCOMPLETE:
+			self.autocompleteCommands.setEnabled(False)
+			self.autocompleteNicks.setEnabled(False)
+			self.autocompleteChans.setEnabled(False)
+			self.autocompleteEmojis.setEnabled(False)
+			self.autocompleteAlias.setEnabled(False)
+			self.autocompleteScripts.setEnabled(False)
+			self.autocompleteSettings.setEnabled(False)
+			self.autocompleteUser.setEnabled(False)
+			self.autocompleteMacro.setEnabled(False)
+			self.autocompleteMethods.setEnabled(False)
+			self.autocompleteServers.setEnabled(False)
+			self.autocompleteAllVis.setEnabled(False)
+			self.autocompleteMe.setEnabled(False)
+
+		if not config.ENABLE_ALIASES:
+			self.autocompleteAlias.setEnabled(False)
+
+		if not config.ENABLE_USER_COMMAND:
+			self.autocompleteUser.setEnabled(False)
+
+		if not config.ENABLE_CONFIG_COMMAND:
+			self.autocompleteSettings.setEnabled(False)
+
+		if not config.ENABLE_PLUGINS:
+			self.autocompleteMethods.setEnabled(False)
+
+		autoMaster = QHBoxLayout()
+		autoMaster.addStretch()
+		autoMaster.addWidget(self.enableAutocomplete)
+		autoMaster.addStretch()
+
+		historyMaster = QHBoxLayout()
+		historyMaster.addStretch()
+		historyMaster.addWidget(self.enableHistory)
+		historyMaster.addStretch()
+
+		asL1 = QHBoxLayout()
+		asL1.addWidget(self.autocompleteAlias)
+		asL1.addWidget(self.autocompleteChans)
+		asL1.addWidget(self.autocompleteCommands)
+
+		asL2 = QHBoxLayout()
+		asL2.addWidget(self.autocompleteScripts)
+		asL2.addWidget(self.autocompleteMacro)
+		asL2.addWidget(self.autocompleteSettings)
+
+		asL3 = QHBoxLayout()
+		asL3.addWidget(self.autocompleteMethods)
+		asL3.addWidget(self.autocompleteServers)
+		asL3.addWidget(self.autocompleteUser)
+
+		asL4 = QHBoxLayout()
+		asL4.addWidget(self.autocompleteEmojis)
+		asL4.addStretch()
+
+		asL6 = QHBoxLayout()
+		asL6.addStretch()
+		asL6.addWidget(self.autocompleteAllVis)
+		asL6.addStretch()
+
+		nickLayout1 = QHBoxLayout()
+		nickLayout1.addStretch()
+		nickLayout1.addWidget(self.autocompleteMe)
+		nickLayout1.addStretch()
+		nickLayout1.addWidget(self.autocompleteNicks)
+		nickLayout1.addStretch()
+
+
+		autoSetCenter = QVBoxLayout()
+		autoSetCenter.addLayout(asL1)
+		autoSetCenter.addLayout(asL2)
+		autoSetCenter.addLayout(asL3)
+		autoSetCenter.addLayout(asL4)
+
+		self.badCommandDescription = QLabel(f"""
+			<small>
+			If this option is enabled,
+			<b>input</b> that begins with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\" that is not followed
+			by a valid command will <i>not</i> be sent to server, and an error will be shown. To send a chat message that
+			starts with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\", start the message with \"<b>{config.ISSUE_COMMAND_SYMBOL*2}</b>\" instead.
+			</small>
+			""")
+		self.badCommandDescription.setWordWrap(True)
+		self.badCommandDescription.setAlignment(Qt.AlignJustify)
+
+		self.badCommands = QCheckBox("Prevent sending \"bad\" commands as chat",self)
+		if config.COMMAND_ERROR_PROTECTION: self.badCommands.setChecked(True)
+		self.badCommands.stateChanged.connect(self.changedSetting)
+
+		bcLayout = QHBoxLayout()
+		bcLayout.addStretch()
+		bcLayout.addWidget(self.badCommands)
+		bcLayout.addStretch()
+
+		nickautoLayout = QVBoxLayout()
+		nickautoLayout.setSpacing(2)
+		nickautoLayout.addLayout(nickLayout1)
+		nickautoLayout.addLayout(asL6)
+
+		self.visibleDescription = QLabel(f"""
+			<small>
+			A <b>nickname</b> is considered <b>visible</b> if the <b>nickname</b> is any <b>channel</b> or <b>private chat</b> that the client is also in.
+			</small>
+			""")
+		self.visibleDescription.setWordWrap(True)
+		self.visibleDescription.setAlignment(Qt.AlignJustify)
+
+		inputLayout = QVBoxLayout()
+		inputLayout.setSpacing(0)
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>command history</b>"))
+		inputLayout.addWidget(self.historyDescription)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addLayout(historyMaster)
+		inputLayout.addLayout(historyLayout)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete</b>"))
+		inputLayout.addWidget(self.autocompleteDescription)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addLayout(autoMaster)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete nicknames</b>"))
+		inputLayout.addWidget(self.visibleDescription)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addLayout(nickautoLayout)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete enabled for...</b>"))
+		inputLayout.addLayout(autoSetCenter)
+		inputLayout.addWidget(QLabel(' '))
+		inputLayout.addWidget(textSeparatorLabel(self,"<b>\"bad\" input protection</b>"))
+		inputLayout.addWidget(self.badCommandDescription)
+		inputLayout.addLayout(bcLayout)
+		inputLayout.addStretch()
+
+		self.inputPage.setLayout(inputLayout)
+
+		# Spellcheck page
+
+		self.spellcheckPage = QWidget()
 
 		entry = QListWidgetItem()
 		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
-		entry.setText("Appearance")
-		entry.widget = self.appearancePage
-		entry.setIcon(QIcon(STYLE_MENU_ICON))
+		entry.setText("Spellcheck")
+		entry.widget = self.spellcheckPage
+		entry.setIcon(QIcon(SPELLCHECK_ICON))
 		self.selector.addItem(entry)
 
-		self.stack.addWidget(self.appearancePage)
+		self.stack.addWidget(self.spellcheckPage)
 
-		f = self.parent.app.font()
-		fs = f.toString()
-		pfs = fs.split(',')
-		font_name = pfs[0]
-		font_size = pfs[1]
+		self.enableSpellcheck = QCheckBox("Enable spellcheck",self)
+		if config.ENABLE_SPELLCHECK: self.enableSpellcheck.setChecked(True)
+		self.enableSpellcheck.stateChanged.connect(self.changedSpellcheck)
 
-		self.fontLabel = QLabel(f"&nbsp;<b>{font_name}, {font_size} pt</b>",self)
+		self.englishSC = QRadioButton("English")
+		self.englishSC.toggled.connect(self.selEnglish)
 
-		fontButton = QPushButton("")
-		fontButton.clicked.connect(self.menuFont)
-		fontButton.setAutoDefault(False)
+		self.frenchSC = QRadioButton("Française")
+		self.frenchSC.toggled.connect(self.selFrench)
 
-		fontDefault = QPushButton(" Default font ")
-		fontDefault.clicked.connect(self.setFontDefault)
-		fm = QFontMetrics(self.font())
-		fheight = fm.height()
-		fontDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
-		fontDefault.setAutoDefault(False)
-		fontDefault.setToolTip("Reset to default")
+		self.spanishSC = QRadioButton("Español")
+		self.spanishSC.toggled.connect(self.selSpanish)
 
-		fm = QFontMetrics(self.font())
-		fheight = fm.height()
-		fontButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
-		fontButton.setIcon(QIcon(FONT_ICON))
-		fontButton.setToolTip("Change font")
+		self.germanSC = QRadioButton("Deutsche")
+		self.germanSC.toggled.connect(self.selGerman)
 
-		fontLayout = QHBoxLayout()
-		fontLayout.addWidget(fontButton)
-		fontLayout.addWidget(self.fontLabel)
-		fontLayout.addStretch()
-		fontLayout.addWidget(fontDefault)
+		self.portugueseSC = QRadioButton("Português")
+		self.portugueseSC.toggled.connect(self.selPortuguese)
 
-		self.qtStyle = QComboBox(self)
-		self.qtStyle.addItem(config.QT_WINDOW_STYLE)
-		for s in QT_STYLES:
-			if s==config.QT_WINDOW_STYLE: continue
-			self.qtStyle.addItem(s)
-		self.qtStyle.currentIndexChanged.connect(self.styleChange)
+		self.italianSC = QRadioButton("Italiano")
+		self.italianSC.toggled.connect(self.selItalian)
 
-		styleLayout = QHBoxLayout()
-		styleLayout.addWidget(QLabel("Widget Style: "))
-		styleLayout.addWidget(self.qtStyle)
-		styleLayout.addStretch()
+		self.dutchSC = QRadioButton("Nederlands")
+		self.dutchSC.toggled.connect(self.selDutch)
 
-		self.darkDescription = QLabel("""
-			<small><center>
-			Enabling <b>dark mode</b> requires a <b>restart</b> of the application.
-			</center></small>
+		self.russianSC = QRadioButton("Русский")
+		self.russianSC.toggled.connect(self.selRussian)
+
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="en": self.englishSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="fr": self.frenchSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="es": self.spanishSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="de": self.germanSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="pt": self.portugueseSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="it": self.italianSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="nl": self.dutchSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="ru": self.russianSC.setChecked(True)
+
+		self.allowSpellcheck = QCheckBox("Show spellcheck settings in menus",self)
+		if config.ALLOW_MENUS_TO_CHANGE_SPELLCHECK_SETTINGS: self.allowSpellcheck.setChecked(True)
+		self.allowSpellcheck.stateChanged.connect(self.changedSpellcheck)
+
+		self.spellcheckDistance = QComboBox(self)
+		self.spellcheckDistance.addItem(f"{config.SPELLCHECKER_DISTANCE}")
+		if config.SPELLCHECKER_DISTANCE!=1: self.spellcheckDistance.addItem('1')
+		if config.SPELLCHECKER_DISTANCE!=2: self.spellcheckDistance.addItem('2')
+		if config.SPELLCHECKER_DISTANCE!=3: self.spellcheckDistance.addItem('3')
+		self.spellcheckDistance.currentIndexChanged.connect(self.distanceChange)
+
+		self.distanceLabel = QLabel("Levenshtein distance: ")
+
+		self.spellcheckColor = SyntaxTextColor('underline', "<b>Underline Color</b>",self.SPELLCHECK_UNDERLINE_COLOR,self)
+		self.spellcheckColor.syntaxChanged.connect(self.underlineChanged)
+
+		distanceLayout = QHBoxLayout()
+		distanceLayout.addStretch()
+		distanceLayout.addWidget(self.distanceLabel)
+		distanceLayout.addWidget(self.spellcheckDistance)
+		distanceLayout.addStretch()
+
+		b = self.font()
+		b.setBold(True)
+
+		i = self.font()
+		i.setItalic(True)
+
+		s = self.font()
+		s.setStrikeOut(True)
+
+		self.spellcheckBold = QCheckBox("Bold",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_BOLD: self.spellcheckBold.setChecked(True)
+		self.spellcheckBold.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckBold.setFont(b)
+
+		self.spellcheckItalics = QCheckBox("Italics",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_ITALICS: self.spellcheckItalics.setChecked(True)
+		self.spellcheckItalics.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckItalics.setFont(i)
+
+		self.spellcheckStrikout = QCheckBox("Strikeout",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_STRIKEOUT: self.spellcheckStrikout.setChecked(True)
+		self.spellcheckStrikout.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckStrikout.setFont(s)
+
+		self.spellcheckMissColor = QCheckBox("Underline color",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_COLOR: self.spellcheckMissColor.setChecked(True)
+		self.spellcheckMissColor.stateChanged.connect(self.changedSpellcheck)
+
+		if not config.ENABLE_SPELLCHECK:
+			self.englishSC.setEnabled(False)
+			self.frenchSC.setEnabled(False)
+			self.spanishSC.setEnabled(False)
+			self.germanSC.setEnabled(False)
+			self.portugueseSC.setEnabled(False)
+			self.italianSC.setEnabled(False)
+			self.dutchSC.setEnabled(False)
+			self.russianSC.setEnabled(False)
+			self.allowSpellcheck.setEnabled(False)
+			self.distanceLabel.setEnabled(False)
+			self.spellcheckDistance.setEnabled(False)
+			self.spellcheckColor.setEnabled(False)
+			self.spellcheckBold.setEnabled(False)
+			self.spellcheckItalics.setEnabled(False)
+			self.spellcheckStrikout.setEnabled(False)
+			self.spellcheckMissColor.setEnabled(False)
+
+		langLayout = QFormLayout()
+		langLayout.setSpacing(0)
+		langLayout.addRow(self.englishSC, self.frenchSC)
+		langLayout.addRow(self.spanishSC, self.germanSC)
+		langLayout.addRow(self.portugueseSC, self.italianSC)
+		langLayout.addRow(self.dutchSC,self.russianSC)
+
+		lanSubLayout = QHBoxLayout()
+		lanSubLayout.setSpacing(10)
+		lanSubLayout.addStretch()
+		lanSubLayout.addLayout(langLayout)
+		lanSubLayout.addStretch()
+
+		spColorLayout = QHBoxLayout()
+		spColorLayout.setSpacing(0)
+		spColorLayout.addStretch()
+		spColorLayout.addWidget(self.spellcheckColor)
+		spColorLayout.addStretch()
+
+		spFormatLayout = QHBoxLayout()
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckBold)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckItalics)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckStrikout)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckMissColor)
+		spFormatLayout.addStretch()
+
+		self.spellcheckDescription = QLabel(f"""
+			<small>
+			Misspelled words in the input widget are marked with a <b><span style='text-decoration: underline; color: {self.SPELLCHECK_UNDERLINE_COLOR};'>
+			colored underline</span></b>. <b>Right-click</b> on a <b>marked word</b> to get <b>suggestions to replace
+			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
+			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
+			longer words. The default <b>Levenshtein distance</b> is <b>{DEFAULT_LEVENSHTEIN}</b>.
+			</small>
+			
 			""")
-		self.darkDescription.setWordWrap(True)
-		self.darkDescription.setAlignment(Qt.AlignJustify)
+		self.spellcheckDescription.setWordWrap(True)
+		self.spellcheckDescription.setAlignment(Qt.AlignJustify)
+		self.spellcheckDescription.setOpenExternalLinks(True)
 
-		self.darkMode = QCheckBox("Enable dark mode",self)
-		if config.DARK_MODE: self.darkMode.setChecked(True)
-		self.darkMode.stateChanged.connect(self.settingForceRestart)
+		spellMaster = QHBoxLayout()
+		spellMaster.addStretch()
+		spellMaster.addWidget(self.enableSpellcheck)
+		spellMaster.addStretch()
 
-		self.forceDefault = QCheckBox("Chat displays",self)
-		if config.FORCE_DEFAULT_STYLE: self.forceDefault.setChecked(True)
-		self.forceDefault.stateChanged.connect(self.changeSettingStyle)
+		spellMaster2 = QHBoxLayout()
+		spellMaster2.addStretch()
+		spellMaster2.addWidget(self.allowSpellcheck)
+		spellMaster2.addStretch()
 
-		self.notInputWidget = QCheckBox("Text input widgets",self)
-		if config.DO_NOT_APPLY_STYLE_TO_INPUT_WIDGET: self.notInputWidget.setChecked(True)
-		self.notInputWidget.stateChanged.connect(self.changeSettingStyle)
+		spellSet = QVBoxLayout()
+		spellSet.setSpacing(0)
+		spellSet.addLayout(spellMaster)
+		spellSet.addLayout(spellMaster2)
+		spellSet.addLayout(distanceLayout)
 
-		self.notUserlist = QCheckBox("Userlists",self)
-		if config.DO_NOT_APPLY_STYLE_TO_USERLIST: self.notUserlist.setChecked(True)
-		self.notUserlist.stateChanged.connect(self.changeSettingStyle)
+		spellApp = QVBoxLayout()
+		spellApp.setSpacing(0)
+		spellApp.addLayout(spColorLayout)
+		spellApp.addLayout(spFormatLayout)
 
-		if config.FORCE_DEFAULT_STYLE:
-			self.notInputWidget.setEnabled(False)
-			self.notUserlist.setEnabled(False)
+		self.scLangDescription = QLabel(f"""
+			<small>
+			This sets the <b>default spellcheck language</b> for all subwindows. Individual server and chat subwindows can set their
+			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from this menu
+			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
+			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
+			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
+			to the new selected <b>language</b>.
+			</small>
+			
+			""")
+		self.scLangDescription.setWordWrap(True)
+		self.scLangDescription.setAlignment(Qt.AlignJustify)
+		self.scLangDescription.setOpenExternalLinks(True)
 
-		self.noStyles = HTMLCheckBox(self)
-		self.noStyles.setHtml(f"Do not use text styles in chat displays")
-		if config.DO_NOT_APPLY_STYLES_TO_TEXT: self.noStyles.setChecked(True)
-		self.noStyles.stateChanged.connect(self.changedSettingRerender)
-	
-		app1Layout = QHBoxLayout()
-		app1Layout.addStretch()
-		app1Layout.addLayout(styleLayout)
-		app1Layout.addStretch()
+		spellcheckLayout = QVBoxLayout()
+		spellcheckLayout.setSpacing(0)
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>spellcheck settings</b>"))
+		spellcheckLayout.addWidget(self.spellcheckDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addLayout(spellSet)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>default spellcheck language</b>"))
+		spellcheckLayout.addWidget(self.scLangDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addLayout(lanSubLayout)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>misspelled word appearance</b>"))
+		spellcheckLayout.addLayout(spellApp)
+		spellcheckLayout.addStretch()
 
-		app2Layout = QHBoxLayout()
-		app2Layout.addStretch()
-		app2Layout.addWidget(self.darkMode)
-		app2Layout.addStretch()
-
-		forceLayout = QHBoxLayout()
-		forceLayout.setSpacing(0)
-		forceLayout.addStretch()
-		forceLayout.addWidget(self.forceDefault)
-		forceLayout.addStretch()
-		forceLayout.addWidget(self.notInputWidget)
-		forceLayout.addStretch()
-		forceLayout.addWidget(self.notUserlist)
-		forceLayout.addStretch()
-
-		self.forceMono = HTMLCheckBox(self)
-		self.forceMono.setHtml(f"Force monospace rendering of all message text")
-		if config.FORCE_MONOSPACE_RENDERING: self.forceMono.setChecked(True)
-		self.forceMono.stateChanged.connect(self.changedSettingRerender)
-		
-		self.enableStyle = HTMLCheckBox(self)
-		self.enableStyle.setHtml(f"Enable text style editor")
-		if config.ENABLE_STYLE_EDITOR: self.enableStyle.setChecked(True)
-		self.enableStyle.stateChanged.connect(self.changedSetting)
-
-		self.padLengthLabel = QLabel("Nickname padding in chat displays: ")
-		self.padLengthLabelSpec = QLabel(" characters")
-		self.padLength = QSpinBox()
-		self.padLength.setRange(MINIMUM_NICK_PADDING,MAXIMUM_NICK_PADDING)
-		self.padLength.setValue(self.nicknamePadLength)
-		self.padLength.valueChanged.connect(self.updatePadLength)
-
-		padLayout = QHBoxLayout()
-		padLayout.addWidget(self.padLengthLabel)
-		padLayout.addWidget(self.padLength)
-		padLayout.addWidget(self.padLengthLabelSpec)
-		padLayout.addStretch()
-
-		self.elideNick = QCheckBox("Elide long nicknames",self)
-		if config.ELIDE_LONG_NICKNAMES_IN_CHAT_DISPLAY: self.elideNick.setChecked(True)
-		self.elideNick.stateChanged.connect(self.changedSettingRerender)
-
-		self.noPadding = QCheckBox("Do not pad nicknames",self)
-		if config.STRIP_NICKNAME_PADDING_FROM_DISPLAY: self.noPadding.setChecked(True)
-		self.noPadding.stateChanged.connect(self.changedSettingRerenderPad)
-
-		mLayout = QVBoxLayout()
-		mLayout.setSpacing(0)
-		mLayout.addWidget(self.enableStyle)
-		mLayout.addWidget(self.noStyles)
-		mLayout.addWidget(self.forceMono)
-
-		nLayout1 = QHBoxLayout()
-		nLayout1.addWidget(self.elideNick)
-		nLayout1.addStretch()
-		nLayout1.addWidget(self.noPadding)
-		nLayout1.addStretch()
-
-		nLayout = QVBoxLayout()
-		nLayout.setSpacing(0)
-		nLayout.addLayout(nLayout1)
-		nLayout.addLayout(padLayout)
-
-		self.inputCursorLabel = QLabel("Input widget cursor width: ")
-		self.inputCursorLabelSpec = QLabel(" pixels")
-		self.inputCursor = QSpinBox()
-		self.inputCursor.setRange(MINIMUM_CURSOR_WIDTH,MAXIMUM_CURSOR_WIDTH)
-		self.inputCursor.setValue(self.INPUT_CURSOR_WIDTH)
-		self.inputCursor.valueChanged.connect(self.updateinputCursor)
-
-		cursorLayout = QHBoxLayout()
-		cursorLayout.addWidget(self.inputCursorLabel)
-		cursorLayout.addWidget(self.inputCursor)
-		cursorLayout.addWidget(self.inputCursorLabelSpec)
-		cursorLayout.addStretch()
-
-		self.cursorBlink = QCheckBox("Cursors blink every",self)
-		if config.CURSOR_BLINK: self.cursorBlink.setChecked(True)
-		self.cursorBlink.stateChanged.connect(self.changedSetting)
-
-		self.blinkRateSpec = QLabel(" milliseconds")
-		self.blinkRate = QSpinBox()
-		self.blinkRate.setRange(1,9999)
-		self.blinkRate.setValue(self.CURSOR_BLINK_RATE)
-		self.blinkRate.valueChanged.connect(self.updateBlinkRate)
-
-		blinkLayout = QHBoxLayout()
-		blinkLayout.addWidget(self.cursorBlink)
-		blinkLayout.addWidget(self.blinkRate)
-		blinkLayout.addWidget(self.blinkRateSpec)
-
-		cursLayout = QVBoxLayout()
-		cursLayout.setSpacing(0)
-		cursLayout.addLayout(blinkLayout)
-		cursLayout.addLayout(cursorLayout)
-
-		self.backgroundLabel = QLabel(f" ",self)
-
-		if config.CUSTOM_MDI_BACKGROUND=="":
-			self.backgroundLabel.setText("&nbsp;<b>Default image</b>")
-		else:
-			lt = elide_text(os.path.basename(config.CUSTOM_MDI_BACKGROUND),20)
-			self.backgroundLabel.setText(f"&nbsp;<b>{lt}</b>")
-
-		backgroundButton = QPushButton("")
-		backgroundButton.clicked.connect(self.getBackground)
-		backgroundButton.setAutoDefault(False)
-
-		backgroundDefault = QPushButton(" Default image ")
-		backgroundDefault.clicked.connect(self.backgroundDefault)
-		fm = QFontMetrics(self.font())
-		fheight = fm.height()
-		backgroundDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
-		backgroundDefault.setAutoDefault(False)
-		backgroundDefault.setToolTip("Reset to default")
-
-		fm = QFontMetrics(self.font())
-		fheight = fm.height()
-		backgroundButton.setFixedSize(fheight + SETTINGS_BUTTON_ADDON_SIZE,fheight + SETTINGS_BUTTON_ADDON_SIZE)
-		backgroundButton.setIcon(QIcon(IMAGE_ICON))
-		backgroundButton.setToolTip("Change background")
-
-		backgroundLayout = QHBoxLayout()
-		backgroundLayout.addWidget(backgroundButton)
-		backgroundLayout.addWidget(self.backgroundLabel)
-		backgroundLayout.addStretch()
-		backgroundLayout.addWidget(backgroundDefault)
-
-		self.scaleMDI = QRadioButton("Scaled")
-		self.scaleMDI.toggled.connect(self.selScale)
-
-		self.centerMDI = QRadioButton("Centered")
-		self.centerMDI.toggled.connect(self.selCenter)
-
-		self.tileMDI = QRadioButton("Tiled")
-		self.tileMDI.toggled.connect(self.selTile)
-
-		if config.MDI_BACKGROUND_IMAGE_STYLE=="scale": self.scaleMDI.setChecked(True)
-		if config.MDI_BACKGROUND_IMAGE_STYLE=="center": self.centerMDI.setChecked(True)
-		if config.MDI_BACKGROUND_IMAGE_STYLE=="tile": self.tileMDI.setChecked(True)
-
-		if config.CUSTOM_MDI_BACKGROUND=='':
-			self.scaleMDI.setEnabled(False)
-			self.centerMDI.setEnabled(False)
-			self.tileMDI.setEnabled(False)
-
-		self.fontKernLabel = QLabel("<a href=\"https://en.wikipedia.org/wiki/Kerning\"><b>Font kerning</b></a> at ")
-		self.fontKernLabelSpec = QLabel("% of normal")
-		self.fontKern = QSpinBox()
-		self.fontKern.setRange(MINIMUM_FONT_KERNING,MAXIMUM_FONT_KERNING)
-		self.fontKern.setValue(self.FONT_KERNING)
-		self.fontKern.valueChanged.connect(self.updateKern)
-
-		kernDefault = QPushButton(" Default kerning ")
-		kernDefault.clicked.connect(self.setKernDefault)
-		fm = QFontMetrics(self.font())
-		fheight = fm.height()
-		kernDefault.setFixedHeight(fheight + SETTINGS_BUTTON_ADDON_SIZE)
-		kernDefault.setAutoDefault(False)
-		kernDefault.setToolTip("Reset to default")
-
-		kernLayout = QHBoxLayout()
-		kernLayout.addWidget(self.fontKernLabel)
-		kernLayout.addWidget(self.fontKern)
-		kernLayout.addWidget(self.fontKernLabelSpec)
-		kernLayout.addStretch()
-		kernLayout.addWidget(kernDefault)
-
-		self.kernChat = HTMLCheckBox(self)
-		self.kernChat.setHtml(f"Set <b>font kerning</b> only for chat displays")
-		if config.ONLY_SET_KERNING_TO_CHAT: self.kernChat.setChecked(True)
-		self.kernChat.stateChanged.connect(self.changedSettingChatKern)
-
-		kcLayout = QHBoxLayout()
-		kcLayout.addStretch()
-		kcLayout.addWidget(self.kernChat)
-		kcLayout.addStretch()
-
-		mdiOpts = QHBoxLayout()
-		mdiOpts.addStretch()
-		mdiOpts.addWidget(self.scaleMDI)
-		mdiOpts.addWidget(self.centerMDI)
-		mdiOpts.addWidget(self.tileMDI)
-		mdiOpts.addStretch()
-		
-		appearanceLayout = QVBoxLayout()
-		appearanceLayout.setSpacing(0)
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>font settings</b>"))
-		appearanceLayout.addLayout(fontLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addLayout(kernLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addLayout(kcLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>dark mode</b>"))
-		appearanceLayout.addWidget(self.darkDescription)
-		appearanceLayout.addStretch()
-		appearanceLayout.addLayout(app2Layout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>widget style</b>"))
-		appearanceLayout.addLayout(app1Layout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>workspace background image</b>"))
-		appearanceLayout.addLayout(backgroundLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addLayout(mdiOpts)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>force default text style on...</b>"))
-		appearanceLayout.addLayout(forceLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>nickname display settings</b>"))
-		appearanceLayout.addLayout(nLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>cursor settings</b>"))
-		appearanceLayout.addLayout(cursLayout)
-		appearanceLayout.addStretch()
-		appearanceLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
-		appearanceLayout.addLayout(mLayout)
-		appearanceLayout.addStretch()
-
-		self.appearancePage.setLayout(appearanceLayout)
+		self.spellcheckPage.setLayout(spellcheckLayout)
 
 		# Menubar page
 
@@ -5203,7 +5792,7 @@ class Dialog(QDialog):
 		if config.MENUBAR_JUSTIFY!='right': self.menubarJustify.addItem('right')
 		self.menubarJustify.currentIndexChanged.connect(self.menuJustifyChange)
 
-		self.menubarMenu = QCheckBox("Right click menu",self)
+		self.menubarMenu = QCheckBox("Right-click menu",self)
 		if config.MENUBAR_MENU: self.menubarMenu.setChecked(True)
 		self.menubarMenu.stateChanged.connect(self.menuChange)
 
@@ -5359,11 +5948,13 @@ class Dialog(QDialog):
 		self.menuNameDescription.setWordWrap(True)
 		self.menuNameDescription.setAlignment(Qt.AlignJustify)
 
-		self.menubarTop = QCheckBox("Display at top",self)
+		self.menubarTop = HTMLCheckBox(self)
+		self.menubarTop.setHtml(f"Display at top")
 		if config.MENUBAR_DOCKED_AT_TOP: self.menubarTop.setChecked(True)
 		self.menubarTop.stateChanged.connect(self.menuChange)
 
-		self.menubarBold = QCheckBox("Bold on mouse hover",self)
+		self.menubarBold = HTMLCheckBox(self)
+		self.menubarBold.setHtml(f"<b>Bold</b> on mouse hover")
 		if config.MENUBAR_HOVER_EFFECT: self.menubarBold.setChecked(True)
 		self.menubarBold.stateChanged.connect(self.menuChange)
 
@@ -5507,7 +6098,7 @@ class Dialog(QDialog):
 			The <b>windowbar</b> is a toolbar widget that lists all (or some) of the open
 			subwindows and allows you to switch between them by clicking on
 			the subwindow's name. Individual windows can be hidden, shown, or manipulated
-			by right clicking on their entries. <b>Auto-hide</b> hides the <b>windowbar</b>
+			by right-clicking on their entries. <b>Auto-hide</b> hides the <b>windowbar</b>
 			when there are no entries to display.
 			</small>
 			""")
@@ -5561,7 +6152,7 @@ class Dialog(QDialog):
 		self.windowBarFirst.stateChanged.connect(self.menuChange)
 
 		self.windowbarMenu = HTMLCheckBox(self)
-		self.windowbarMenu.setHtml(f"Right click menu")
+		self.windowbarMenu.setHtml(f"Right-click menu")
 		if config.WINDOWBAR_MENU: self.windowbarMenu.setChecked(True)
 		self.windowbarMenu.stateChanged.connect(self.menuChange)
 
@@ -5580,7 +6171,8 @@ class Dialog(QDialog):
 		if config.WINDOWBAR_INCLUDE_LIST: self.windowbarLists.setChecked(True)
 		self.windowbarLists.stateChanged.connect(self.menuChange)
 
-		self.windowBarUnderline = QCheckBox(f"Underlined text",self)
+		self.windowBarUnderline = HTMLCheckBox(self)
+		self.windowBarUnderline.setHtml(f"<u>Underlined text</u>")
 		if config.WINDOWBAR_UNDERLINE_ACTIVE_WINDOW: self.windowBarUnderline.setChecked(True)
 		self.windowBarUnderline.stateChanged.connect(self.menuChange)
 
@@ -5595,11 +6187,12 @@ class Dialog(QDialog):
 		self.windowbarUnread.stateChanged.connect(self.menuChange)
 
 		self.windowbarEntryMenu = HTMLCheckBox(self)
-		self.windowbarEntryMenu.setHtml(f"Entry right click menu")
+		self.windowbarEntryMenu.setHtml(f"Entry right-click menu")
 		if config.WINDOWBAR_ENTRY_MENU: self.windowbarEntryMenu.setChecked(True)
 		self.windowbarEntryMenu.stateChanged.connect(self.menuChange)
 
-		self.serverHidden = QCheckBox(f"Server",self)
+		self.serverHidden = HTMLCheckBox(self)
+		self.serverHidden.setHtml(f"Server")
 		if config.SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR: self.serverHidden.setChecked(True)
 		self.serverHidden.stateChanged.connect(self.menuChange)
 
@@ -5608,15 +6201,18 @@ class Dialog(QDialog):
 		if config.WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS: self.windowbarItalics.setChecked(True)
 		self.windowbarItalics.stateChanged.connect(self.menuChange)
 
-		self.channelHidden = QCheckBox(f"Channel",self)
+		self.channelHidden = HTMLCheckBox(self)
+		self.channelHidden.setHtml(f"Channel")
 		if config.SHOW_HIDDEN_CHANNEL_WINDOWS_IN_WINDOWBAR: self.channelHidden.setChecked(True)
 		self.channelHidden.stateChanged.connect(self.menuChange)
 
-		self.privateHidden = QCheckBox(f"Private chats",self)
+		self.privateHidden = HTMLCheckBox(self)
+		self.privateHidden.setHtml(f"Private chats")
 		if config.SHOW_HIDDEN_PRIVATE_WINDOWS_IN_WINDOWBAR: self.privateHidden.setChecked(True)
 		self.privateHidden.stateChanged.connect(self.menuChange)
 
-		self.autoHide = QCheckBox(f"Auto-hide",self)
+		self.autoHide = HTMLCheckBox(self)
+		self.autoHide.setHtml(f"Auto-hide")
 		if config.HIDE_WINDOWBAR_IF_EMPTY: self.autoHide.setChecked(True)
 		self.autoHide.stateChanged.connect(self.menuChange)
 
@@ -5625,7 +6221,8 @@ class Dialog(QDialog):
 		if config.WINDOWBAR_INCLUDE_README: self.windowbarReadme.setChecked(True)
 		self.windowbarReadme.stateChanged.connect(self.menuChange)
 
-		self.windowBarBold = QCheckBox(f"Bold text",self)
+		self.windowBarBold = HTMLCheckBox(self)
+		self.windowBarBold.setHtml(f"<b>Bold text</b>")
 		if config.WINDOWBAR_BOLD_ACTIVE_WINDOW: self.windowBarBold.setChecked(True)
 		self.windowBarBold.stateChanged.connect(self.menuChange)
 
@@ -5640,7 +6237,7 @@ class Dialog(QDialog):
 		self.windowbarChannelTopic.stateChanged.connect(self.menuChange)
 
 		self.windowBarHover = HTMLCheckBox(self)
-		self.windowBarHover.setHtml(f"Bold on mouse hover")
+		self.windowBarHover.setHtml(f"<b>Bold</b> on mouse hover")
 		if config.WINDOWBAR_HOVER_EFFECT: self.windowBarHover.setChecked(True)
 		self.windowBarHover.stateChanged.connect(self.menuChange)
 
@@ -5666,6 +6263,11 @@ class Dialog(QDialog):
 		sortLayout.addWidget(self.windowbarSortLabel)
 		sortLayout.addWidget(self.windowbarSort)
 		sortLayout.addStretch()
+
+		self.windowBarItalix = HTMLCheckBox(self)
+		self.windowBarItalix.setHtml(f"<i>Italics</i>")
+		if config.WINDOWBAR_ITALICS_ACTIVE_WINDOW: self.windowBarItalix.setChecked(True)
+		self.windowBarItalix.stateChanged.connect(self.menuChange)
 
 		if not config.SHOW_WINDOWBAR:
 			self.windowBarFloat.setEnabled(False)
@@ -5697,6 +6299,7 @@ class Dialog(QDialog):
 			self.windowbarChannelTopic.setEnabled(False)
 			self.windowbarSortLabel.setEnabled(False)
 			self.windowbarSort.setEnabled(False)
+			self.windowBarItalix.setEnabled(False)
 
 		incLayout1 = QHBoxLayout()
 		incLayout1.setSpacing(0)
@@ -5756,6 +6359,8 @@ class Dialog(QDialog):
 		wbAppearLayout.addWidget(self.windowBarBold)
 		wbAppearLayout.addStretch()
 		wbAppearLayout.addWidget(self.windowBarUnderline)
+		wbAppearLayout.addStretch()
+		wbAppearLayout.addWidget(self.windowBarItalix)
 		wbAppearLayout.addStretch()
 
 		wbAppearMaster = QVBoxLayout()
@@ -5836,7 +6441,7 @@ class Dialog(QDialog):
 		self.showInputMenu.stateChanged.connect(self.changedSettingInputMenu)
 
 		self.showContext = HTMLCheckBox(self)
-		self.showContext.setHtml(f"Right click menus on <b>channel</b>, <b>private</b>, and")
+		self.showContext.setHtml(f"Right-click menus on <b>channel</b>, <b>private</b>, and")
 		if config.SHOW_CHAT_CONTEXT_MENUS: self.showContext.setChecked(True)
 		self.showContext.stateChanged.connect(self.changedSetting)
 
@@ -6105,487 +6710,21 @@ class Dialog(QDialog):
 		statusLayout2.setSpacing(0)
 		statusLayout2.addWidget(textSeparatorLabel(self,"<b>show status bars on these subwindow types</b>"))
 		statusLayout2.addLayout(statusLayout)
+
 		subwindowLayout = QVBoxLayout()
 		subwindowLayout.addWidget(textSeparatorLabel(self,"<b>subwindow settings</b>"))
 		subwindowLayout.addLayout(sizeLayoutCenter)
 		subwindowLayout.addLayout(swsSettings)
+		subwindowLayout.addWidget(textSeparatorLabel(self,"<b>server subwindow settings</b>"))
+		subwindowLayout.addLayout(ssLayout)
 		subwindowLayout.addWidget(textSeparatorLabel(self,"<b>subwindow background image</b>"))
 		subwindowLayout.addLayout(subwbackgroundLayout)
 		subwindowLayout.addLayout(orderLayout2)
 		subwindowLayout.addLayout(statusLayout2)
-		subwindowLayout.addWidget(textSeparatorLabel(self,"<b>server subwindow settings</b>"))
-		subwindowLayout.addLayout(ssLayout)
+		
 		subwindowLayout.addStretch()
 
 		self.subwindowPage.setLayout(subwindowLayout)
-
-		# Input page
-
-		self.inputPage = QWidget()
-
-		entry = QListWidgetItem()
-		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
-		entry.setText("Input")
-		entry.widget = self.inputPage
-		entry.setIcon(QIcon(CURSOR_ICON))
-		self.selector.addItem(entry)
-
-		self.stack.addWidget(self.inputPage)
-
-		self.historySizeLabel = QLabel("Number of lines to save in history: ")
-		self.historySizeBox = QSpinBox()
-		self.historySizeBox.setRange(MINIMUM_COMMAND_HISTORY,MAXIMUM_COMMAND_HISTORY)
-		self.historySizeBox.setValue(self.historysize)
-		self.historySizeBox.valueChanged.connect(self.setHistorySize)
-
-		historyLayout = QHBoxLayout()
-		historyLayout.addStretch()
-		historyLayout.addWidget(self.historySizeLabel)
-		historyLayout.addWidget(self.historySizeBox)
-		historyLayout.addStretch()
-
-		self.historyDescription = QLabel("""
-			<small>
-			If enabled, any text typed into the text input widget is saved to the <b>command history</b>.
-			Use the <b>arrow keys</b> to move backwards (<b>&uarr;</b>) and forwards (<b>&darr;</b>) in the 
-			<b>command history</b> to issue any previously issued commands.
-			</small>
-			""")
-		self.historyDescription.setWordWrap(True)
-		self.historyDescription.setAlignment(Qt.AlignJustify)
-
-		self.autocompleteDescription = QLabel(f"""
-			<small>
-			To use autocomplete, type the first few characters of a <b>nickname</b>, <b>command</b>,
-			<b>channel</b>, <b>ASCIImoji</b> or <b>emoji shortcode</b>, <b>filename</b>, <b>alias</b>,
-			<b>plugin method</b>, <b>setting</b>, <b>server</b>,
-			or <b>macro</b> and then hit <b>tab</b> to complete the entry.
-			</small>
-			""")
-		self.autocompleteDescription.setWordWrap(True)
-		self.autocompleteDescription.setAlignment(Qt.AlignJustify)
-
-		self.autocompleteCommands = HTMLCheckBox(self)
-		self.autocompleteCommands.setHtml(f"Commands")
-		if config.AUTOCOMPLETE_COMMANDS: self.autocompleteCommands.setChecked(True)
-		self.autocompleteCommands.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteNicks = HTMLCheckBox(self)
-		self.autocompleteNicks.setHtml(f"Nicknames in current channel")
-		if config.AUTOCOMPLETE_NICKS: self.autocompleteNicks.setChecked(True)
-		self.autocompleteNicks.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteChans = HTMLCheckBox(self)
-		self.autocompleteChans.setHtml(f"Channels")
-		if config.AUTOCOMPLETE_CHANNELS: self.autocompleteChans.setChecked(True)
-		self.autocompleteChans.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteEmojis = HTMLCheckBox(self)
-		self.autocompleteEmojis.setHtml(f"Shortcodes")
-		if config.AUTOCOMPLETE_SHORTCODES: self.autocompleteEmojis.setChecked(True)
-		self.autocompleteEmojis.stateChanged.connect(self.changedSetting)
-
-		if config.ENABLE_EMOJI_SHORTCODES or config.ENABLE_ASCIIMOJI_SHORTCODES:
-			self.autocompleteEmojis.setEnabled(True)
-		else:
-			self.autocompleteEmojis.setEnabled(False)
-
-		self.autocompleteAlias = HTMLCheckBox(self)
-		self.autocompleteAlias.setHtml(f"Aliases")
-		if config.AUTOCOMPLETE_ALIAS: self.autocompleteAlias.setChecked(True)
-		self.autocompleteAlias.stateChanged.connect(self.changedSetting)
-
-		self.enableHistory = QCheckBox("Enable command history",self)
-		if config.ENABLE_COMMAND_INPUT_HISTORY: self.enableHistory.setChecked(True)
-		self.enableHistory.stateChanged.connect(self.changedHistory)
-
-		if not config.ENABLE_COMMAND_INPUT_HISTORY:
-			self.historySizeBox.setEnabled(False)
-			self.historySizeLabel.setEnabled(False)
-
-		self.enableAutocomplete = QCheckBox("Enable autocomplete",self)
-		if config.ENABLE_AUTOCOMPLETE: self.enableAutocomplete.setChecked(True)
-		self.enableAutocomplete.stateChanged.connect(self.changedAutocomplete)
-
-		self.autocompleteScripts = HTMLCheckBox(self)
-		self.autocompleteScripts.setHtml(f"Filenames")
-		if config.AUTOCOMPLETE_FILENAMES: self.autocompleteScripts.setChecked(True)
-		self.autocompleteScripts.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteSettings = HTMLCheckBox(self)
-		self.autocompleteSettings.setHtml(f"Settings")
-		if config.AUTOCOMPLETE_SETTINGS: self.autocompleteSettings.setChecked(True)
-		self.autocompleteSettings.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteUser = HTMLCheckBox(self)
-		self.autocompleteUser.setHtml(f"User settings")
-		if config.AUTOCOMPLETE_USER: self.autocompleteUser.setChecked(True)
-		self.autocompleteUser.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteMacro = HTMLCheckBox(self)
-		self.autocompleteMacro.setHtml(f"Macros")
-		if config.AUTOCOMPLETE_MACROS: self.autocompleteMacro.setChecked(True)
-		self.autocompleteMacro.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteMethods = HTMLCheckBox(self)
-		self.autocompleteMethods.setHtml(f"Plugin methods")
-		if config.AUTOCOMPLETE_METHODS: self.autocompleteMethods.setChecked(True)
-		self.autocompleteMethods.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteServers = HTMLCheckBox(self)
-		self.autocompleteServers.setHtml(f"Servers")
-		if config.AUTOCOMPLETE_SERVERS: self.autocompleteServers.setChecked(True)
-		self.autocompleteServers.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteAllVis = HTMLCheckBox(self)
-		self.autocompleteAllVis.setHtml(f"All \"visible\" nicknames on a server")
-		if config.AUTOCOMPLETE_ALL_NICKNAMES: self.autocompleteAllVis.setChecked(True)
-		self.autocompleteAllVis.stateChanged.connect(self.changedSetting)
-
-		self.autocompleteMe = HTMLCheckBox(self)
-		self.autocompleteMe.setHtml(f"Your nickname")
-		if config.INCLUDE_SELF_IN_AUTOCOMPLETE: self.autocompleteMe.setChecked(True)
-		self.autocompleteMe.stateChanged.connect(self.changedSetting)
-
-		if not config.ENABLE_AUTOCOMPLETE:
-			self.autocompleteCommands.setEnabled(False)
-			self.autocompleteNicks.setEnabled(False)
-			self.autocompleteChans.setEnabled(False)
-			self.autocompleteEmojis.setEnabled(False)
-			self.autocompleteAlias.setEnabled(False)
-			self.autocompleteScripts.setEnabled(False)
-			self.autocompleteSettings.setEnabled(False)
-			self.autocompleteUser.setEnabled(False)
-			self.autocompleteMacro.setEnabled(False)
-			self.autocompleteMethods.setEnabled(False)
-			self.autocompleteServers.setEnabled(False)
-			self.autocompleteAllVis.setEnabled(False)
-			self.autocompleteMe.setEnabled(False)
-
-		if not config.ENABLE_ALIASES:
-			self.autocompleteAlias.setEnabled(False)
-
-		if not config.ENABLE_USER_COMMAND:
-			self.autocompleteUser.setEnabled(False)
-
-		if not config.ENABLE_CONFIG_COMMAND:
-			self.autocompleteSettings.setEnabled(False)
-
-		if not config.ENABLE_PLUGINS:
-			self.autocompleteMethods.setEnabled(False)
-
-		autoMaster = QHBoxLayout()
-		autoMaster.addStretch()
-		autoMaster.addWidget(self.enableAutocomplete)
-		autoMaster.addStretch()
-
-		historyMaster = QHBoxLayout()
-		historyMaster.addStretch()
-		historyMaster.addWidget(self.enableHistory)
-		historyMaster.addStretch()
-
-		asL1 = QHBoxLayout()
-		asL1.addWidget(self.autocompleteAlias)
-		asL1.addWidget(self.autocompleteChans)
-		asL1.addWidget(self.autocompleteCommands)
-
-		asL2 = QHBoxLayout()
-		asL2.addWidget(self.autocompleteScripts)
-		asL2.addWidget(self.autocompleteMacro)
-		asL2.addWidget(self.autocompleteSettings)
-
-		asL3 = QHBoxLayout()
-		asL3.addWidget(self.autocompleteMethods)
-		asL3.addWidget(self.autocompleteServers)
-		asL3.addWidget(self.autocompleteUser)
-
-		asL4 = QHBoxLayout()
-		asL4.addWidget(self.autocompleteEmojis)
-		asL4.addStretch()
-
-		asL6 = QHBoxLayout()
-		asL6.addStretch()
-		asL6.addWidget(self.autocompleteAllVis)
-		asL6.addStretch()
-
-		nickLayout1 = QHBoxLayout()
-		nickLayout1.addStretch()
-		nickLayout1.addWidget(self.autocompleteMe)
-		nickLayout1.addStretch()
-		nickLayout1.addWidget(self.autocompleteNicks)
-		nickLayout1.addStretch()
-
-
-		autoSetCenter = QVBoxLayout()
-		autoSetCenter.addLayout(asL1)
-		autoSetCenter.addLayout(asL2)
-		autoSetCenter.addLayout(asL3)
-		autoSetCenter.addLayout(asL4)
-
-		self.badCommandDescription = QLabel(f"""
-			<small>
-			If this option is enabled,
-			<b>input</b> that begins with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\" that is not followed
-			by a valid command will <i>not</i> be sent to server, and an error will be shown. To send a chat message that
-			starts with \"<b>{config.ISSUE_COMMAND_SYMBOL}</b>\", start the message with \"<b>{config.ISSUE_COMMAND_SYMBOL*2}</b>\" instead.
-			</small>
-			""")
-		self.badCommandDescription.setWordWrap(True)
-		self.badCommandDescription.setAlignment(Qt.AlignJustify)
-
-		self.badCommands = QCheckBox("Prevent sending \"bad\" commands as chat",self)
-		if config.COMMAND_ERROR_PROTECTION: self.badCommands.setChecked(True)
-		self.badCommands.stateChanged.connect(self.changedSetting)
-
-		bcLayout = QHBoxLayout()
-		bcLayout.addStretch()
-		bcLayout.addWidget(self.badCommands)
-		bcLayout.addStretch()
-
-		nickautoLayout = QVBoxLayout()
-		nickautoLayout.setSpacing(2)
-		nickautoLayout.addLayout(nickLayout1)
-		nickautoLayout.addLayout(asL6)
-
-		inputLayout = QVBoxLayout()
-		inputLayout.setSpacing(0)
-		inputLayout.addWidget(textSeparatorLabel(self,"<b>command history</b>"))
-		inputLayout.addWidget(self.historyDescription)
-		inputLayout.addLayout(historyMaster)
-		inputLayout.addLayout(historyLayout)
-		inputLayout.addWidget(QLabel(' '))
-		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete</b>"))
-		inputLayout.addWidget(self.autocompleteDescription)
-		inputLayout.addLayout(autoMaster)
-		inputLayout.addWidget(QLabel(' '))
-		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete nicknames</b>"))
-		inputLayout.addLayout(nickautoLayout)
-		inputLayout.addWidget(QLabel(' '))
-		inputLayout.addWidget(textSeparatorLabel(self,"<b>autocomplete enabled for...</b>"))
-		inputLayout.addLayout(autoSetCenter)
-		inputLayout.addWidget(QLabel(' '))
-		inputLayout.addWidget(textSeparatorLabel(self,"<b>\"bad\" input protection</b>"))
-		inputLayout.addWidget(self.badCommandDescription)
-		inputLayout.addLayout(bcLayout)
-		inputLayout.addStretch()
-
-		self.inputPage.setLayout(inputLayout)
-
-		# Spellcheck page
-
-		self.spellcheckPage = QWidget()
-
-		entry = QListWidgetItem()
-		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
-		entry.setText("Spellcheck")
-		entry.widget = self.spellcheckPage
-		entry.setIcon(QIcon(SPELLCHECK_ICON))
-		self.selector.addItem(entry)
-
-		self.stack.addWidget(self.spellcheckPage)
-
-		self.enableSpellcheck = QCheckBox("Enable spellcheck",self)
-		if config.ENABLE_SPELLCHECK: self.enableSpellcheck.setChecked(True)
-		self.enableSpellcheck.stateChanged.connect(self.changedSpellcheck)
-
-		self.englishSC = QRadioButton("English")
-		self.englishSC.toggled.connect(self.selEnglish)
-
-		self.frenchSC = QRadioButton("Française")
-		self.frenchSC.toggled.connect(self.selFrench)
-
-		self.spanishSC = QRadioButton("Español")
-		self.spanishSC.toggled.connect(self.selSpanish)
-
-		self.germanSC = QRadioButton("Deutsche")
-		self.germanSC.toggled.connect(self.selGerman)
-
-		self.portugueseSC = QRadioButton("Português")
-		self.portugueseSC.toggled.connect(self.selPortuguese)
-
-		self.italianSC = QRadioButton("Italiano")
-		self.italianSC.toggled.connect(self.selItalian)
-
-		self.dutchSC = QRadioButton("Nederlands")
-		self.dutchSC.toggled.connect(self.selDutch)
-
-		self.russianSC = QRadioButton("Русский")
-		self.russianSC.toggled.connect(self.selRussian)
-
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="en": self.englishSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="fr": self.frenchSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="es": self.spanishSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="de": self.germanSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="pt": self.portugueseSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="it": self.italianSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="nl": self.dutchSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="ru": self.russianSC.setChecked(True)
-
-		self.allowSpellcheck = QCheckBox("Show spellcheck settings in menus",self)
-		if config.ALLOW_MENUS_TO_CHANGE_SPELLCHECK_SETTINGS: self.allowSpellcheck.setChecked(True)
-		self.allowSpellcheck.stateChanged.connect(self.changedSpellcheck)
-
-		self.spellcheckDistance = QComboBox(self)
-		self.spellcheckDistance.addItem(f"{config.SPELLCHECKER_DISTANCE}")
-		if config.SPELLCHECKER_DISTANCE!=1: self.spellcheckDistance.addItem('1')
-		if config.SPELLCHECKER_DISTANCE!=2: self.spellcheckDistance.addItem('2')
-		if config.SPELLCHECKER_DISTANCE!=3: self.spellcheckDistance.addItem('3')
-		self.spellcheckDistance.currentIndexChanged.connect(self.distanceChange)
-
-		self.distanceLabel = QLabel("Levenshtein distance: ")
-
-		self.spellcheckColor = SyntaxTextColor('underline', "<b>Underline Color</b>",self.SPELLCHECK_UNDERLINE_COLOR,self)
-		self.spellcheckColor.syntaxChanged.connect(self.underlineChanged)
-
-		distanceLayout = QHBoxLayout()
-		distanceLayout.addStretch()
-		distanceLayout.addWidget(self.distanceLabel)
-		distanceLayout.addWidget(self.spellcheckDistance)
-		distanceLayout.addStretch()
-
-		b = self.font()
-		b.setBold(True)
-
-		i = self.font()
-		i.setItalic(True)
-
-		s = self.font()
-		s.setStrikeOut(True)
-
-		self.spellcheckBold = QCheckBox("Bold",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_BOLD: self.spellcheckBold.setChecked(True)
-		self.spellcheckBold.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckBold.setFont(b)
-
-		self.spellcheckItalics = QCheckBox("Italics",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_ITALICS: self.spellcheckItalics.setChecked(True)
-		self.spellcheckItalics.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckItalics.setFont(i)
-
-		self.spellcheckStrikout = QCheckBox("Strikeout",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_STRIKEOUT: self.spellcheckStrikout.setChecked(True)
-		self.spellcheckStrikout.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckStrikout.setFont(s)
-
-		self.spellcheckMissColor = QCheckBox("Underline color",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_COLOR: self.spellcheckMissColor.setChecked(True)
-		self.spellcheckMissColor.stateChanged.connect(self.changedSpellcheck)
-
-		if not config.ENABLE_SPELLCHECK:
-			self.englishSC.setEnabled(False)
-			self.frenchSC.setEnabled(False)
-			self.spanishSC.setEnabled(False)
-			self.germanSC.setEnabled(False)
-			self.portugueseSC.setEnabled(False)
-			self.italianSC.setEnabled(False)
-			self.dutchSC.setEnabled(False)
-			self.russianSC.setEnabled(False)
-			self.allowSpellcheck.setEnabled(False)
-			self.distanceLabel.setEnabled(False)
-			self.spellcheckDistance.setEnabled(False)
-			self.spellcheckColor.setEnabled(False)
-			self.spellcheckBold.setEnabled(False)
-			self.spellcheckItalics.setEnabled(False)
-			self.spellcheckStrikout.setEnabled(False)
-			self.spellcheckMissColor.setEnabled(False)
-
-		langLayout = QFormLayout()
-		langLayout.setSpacing(0)
-		langLayout.addRow(self.englishSC, self.frenchSC)
-		langLayout.addRow(self.spanishSC, self.germanSC)
-		langLayout.addRow(self.portugueseSC, self.italianSC)
-		langLayout.addRow(self.dutchSC,self.russianSC)
-
-		lanSubLayout = QHBoxLayout()
-		lanSubLayout.setSpacing(10)
-		lanSubLayout.addStretch()
-		lanSubLayout.addLayout(langLayout)
-		lanSubLayout.addStretch()
-
-		spColorLayout = QHBoxLayout()
-		spColorLayout.setSpacing(0)
-		spColorLayout.addStretch()
-		spColorLayout.addWidget(self.spellcheckColor)
-		spColorLayout.addStretch()
-
-		spFormatLayout = QHBoxLayout()
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckBold)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckItalics)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckStrikout)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckMissColor)
-		spFormatLayout.addStretch()
-
-		self.spellcheckDescription = QLabel(f"""
-			<small>
-			Misspelled words in the input widget are marked with a <b><span style='text-decoration: underline; color: {self.SPELLCHECK_UNDERLINE_COLOR};'>
-			colored underline</span></b>. <b>Right click</b> on a <b>marked word</b> to get <b>suggestions to replace
-			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
-			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
-			longer words. The default <b>Levenshtein distance</b> is <b>{DEFAULT_LEVENSHTEIN}</b>.
-			</small>
-			
-			""")
-		self.spellcheckDescription.setWordWrap(True)
-		self.spellcheckDescription.setAlignment(Qt.AlignJustify)
-		self.spellcheckDescription.setOpenExternalLinks(True)
-
-		spellMaster = QHBoxLayout()
-		spellMaster.addStretch()
-		spellMaster.addWidget(self.enableSpellcheck)
-		spellMaster.addStretch()
-
-		spellMaster2 = QHBoxLayout()
-		spellMaster2.addStretch()
-		spellMaster2.addWidget(self.allowSpellcheck)
-		spellMaster2.addStretch()
-
-		spellSet = QVBoxLayout()
-		spellSet.setSpacing(0)
-		spellSet.addLayout(spellMaster)
-		spellSet.addLayout(spellMaster2)
-		spellSet.addLayout(distanceLayout)
-
-		spellApp = QVBoxLayout()
-		spellApp.setSpacing(0)
-		spellApp.addLayout(spColorLayout)
-		spellApp.addLayout(spFormatLayout)
-
-		self.scLangDescription = QLabel(f"""
-			<small>
-			This sets the <b>default spellcheck language</b> for all subwindows. Individual server and chat subwindows can set their
-			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from this menu
-			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
-			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
-			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
-			to the new selected <b>language</b>.
-			</small>
-			
-			""")
-		self.scLangDescription.setWordWrap(True)
-		self.scLangDescription.setAlignment(Qt.AlignJustify)
-		self.scLangDescription.setOpenExternalLinks(True)
-
-		spellcheckLayout = QVBoxLayout()
-		spellcheckLayout.setSpacing(0)
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>spellcheck settings</b>"))
-		spellcheckLayout.addWidget(self.spellcheckDescription)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addLayout(spellSet)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>default spellcheck language</b>"))
-		spellcheckLayout.addWidget(self.scLangDescription)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addLayout(lanSubLayout)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>misspelled word appearance</b>"))
-		spellcheckLayout.addLayout(spellApp)
-		spellcheckLayout.addStretch()
-
-		self.spellcheckPage.setLayout(spellcheckLayout)
 
 		# Systray page
 
@@ -6601,7 +6740,7 @@ class Dialog(QDialog):
 		self.stack.addWidget(self.systrayPage)
 
 		self.showSystrayMenu = HTMLCheckBox(self)
-		self.showSystrayMenu.setHtml(f"Show right click menu")
+		self.showSystrayMenu.setHtml(f"Show right-click menu")
 		if config.SYSTRAY_MENU: self.showSystrayMenu.setChecked(True)
 		self.showSystrayMenu.stateChanged.connect(self.changedSystrayMin)
 
@@ -7093,16 +7232,19 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.scriptingPage)
 
-		self.interpolateAlias = QCheckBox("Interpolate aliases into input",self)
+		self.interpolateAlias = HTMLCheckBox(self)
+		self.interpolateAlias.setHtml(f"Interpolate aliases into input")
 		if config.INTERPOLATE_ALIASES_INTO_INPUT: self.interpolateAlias.setChecked(True)
 		self.interpolateAlias.stateChanged.connect(self.changedInterpolate)
 		if not config.INTERPOLATE_ALIASES_INTO_INPUT: self.autocompleteAlias.setEnabled(False)
 
-		self.enableAlias = QCheckBox("Enable aliases",self)
+		self.enableAlias = HTMLCheckBox(self)
+		self.enableAlias.setHtml(f"Enable aliases")
 		if config.ENABLE_ALIASES: self.enableAlias.setChecked(True)
 		self.enableAlias.stateChanged.connect(self.changedAlias)
 
-		self.enableScripts = QCheckBox("Enable scripting",self)
+		self.enableScripts = HTMLCheckBox(self)
+		self.enableScripts.setHtml(f"Enable scripting")
 		if config.ENABLE_SCRIPTING_ENGINE: self.enableScripts.setChecked(True)
 		self.enableScripts.stateChanged.connect(self.changedScripting)
 
@@ -7114,10 +7256,6 @@ class Dialog(QDialog):
 		self.executeGlobal = QCheckBox(f"Execute {os.path.basename(config.GLOBAL_SCRIPT_FILE)} on first connection",self)
 		if config.EXECUTE_GLOBAL_SCRIPT: self.executeGlobal.setChecked(True)
 		self.executeGlobal.stateChanged.connect(self.changedSetting)
-
-		self.exeChannel = QCheckBox("Execute channel scripts",self)
-		if config.EXECUTE_CHANNEL_SCRIPTS: self.exeChannel.setChecked(True)
-		self.exeChannel.stateChanged.connect(self.changedSetting)
 		
 		fm = QFontMetrics(self.font())
 		wwidth = fm.horizontalAdvance("AA")
@@ -7125,7 +7263,7 @@ class Dialog(QDialog):
 		self.alias_symbol = QNoSpaceLineEdit(config.ALIAS_INTERPOLATION_SYMBOL)
 		self.alias_symbol.setMaximumWidth(wwidth)
 		self.alias_symbol.textChanged.connect(self.changedSettingAdvancedSymbol)
-		self.alias_symbol_label = QLabel("Alias interpolation symbol")
+		self.alias_symbol_label = QLabel(" Alias interpolation symbol")
 
 		aliasLayout = QHBoxLayout()
 		aliasLayout.addWidget(self.alias_symbol)
@@ -7154,16 +7292,10 @@ class Dialog(QDialog):
 		seLayout2.addWidget(self.executeGlobal)
 		seLayout2.addStretch()
 
-		seLayout3 = QHBoxLayout()
-		seLayout3.addStretch()
-		seLayout3.addWidget(self.exeChannel)
-		seLayout3.addStretch()
-
 		seLayout = QVBoxLayout()
 		seLayout.setSpacing(0)
 		seLayout.addLayout(seLayout1)
 		seLayout.addLayout(seLayout2)
-		seLayout.addLayout(seLayout3)
 
 		self.haltError = HTMLCheckBox(self)
 		self.haltError.setHtml(f"Halt script execution on error")
@@ -7203,7 +7335,8 @@ class Dialog(QDialog):
 		if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION: self.restrictError.setChecked(True)
 		self.restrictError.stateChanged.connect(self.changedSetting)
 
-		self.enableBuiltin = QCheckBox("Built-in aliases",self)
+		self.enableBuiltin = HTMLCheckBox(self)
+		self.enableBuiltin.setHtml(f"Enable built-in aliases")
 		if config.ENABLE_BUILT_IN_ALIASES: self.enableBuiltin.setChecked(True)
 		self.enableBuiltin.stateChanged.connect(self.changedSettingEditor)
 
@@ -7332,6 +7465,16 @@ class Dialog(QDialog):
 		aLayout2.addWidget(self.escapeHTML)
 		aLayout2.addLayout(alowMulLayout)
 
+		self.aliasDescription = QLabel(f"""
+			<small>
+			<b>Aliases</b> are like variables that can be <b><a href=\"https://en.wikipedia.org/wiki/String_interpolation\">interpolated</a></b> into input and scripts.
+			For more information, see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>
+			</small>
+			""")
+		self.aliasDescription.setWordWrap(True)
+		self.aliasDescription.setAlignment(Qt.AlignJustify)
+		self.aliasDescription.setOpenExternalLinks(True)
+
 		scriptingLayout = QVBoxLayout()
 		scriptingLayout.setSpacing(0)
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>commands and scripting settings</b>"))
@@ -7340,6 +7483,8 @@ class Dialog(QDialog):
 		scriptingLayout.addLayout(seLayout)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>alias settings</b>"))
+		scriptingLayout.addWidget(self.aliasDescription)
+		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addLayout(aLayout)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>error and command settings</b>"))
@@ -8407,9 +8552,10 @@ class Dialog(QDialog):
 
 		self.ioDescription = QLabel(f"""
 			<small>
-			<b>Write all network input and output as text</b> will write a <b><i>large</i></b> amount of data to the hard drive in
-			a relativeley short amount of time. <b>Save all system messages to logs</b> will greatly increase the size of all logs;
+			<b>Save all system messages to logs</b> will greatly increase the size of all logs;
 			system messages are viewable in the <b>Log Manager</b>.
+			<b>Write all network input and output as text</b> will write a <b><i>large</i></b> amount of data to the hard drive in
+			a relativeley short amount of time.
 			</small>
 			
 			""")
@@ -8453,6 +8599,7 @@ class Dialog(QDialog):
 		font = self.restart.font()
 		font.setBold(True)
 		self.restart.setFont(font)
+		self.restart.setIcon(QIcon(RELOAD_ICON))
 
 		self.saveButton = QPushButton("Apply")
 		self.saveButton.clicked.connect(self.save)
@@ -8990,6 +9137,7 @@ class Dialog(QDialog):
 		config.ONLY_SET_KERNING_TO_CHAT = self.kernChat.isChecked()
 		config.PLAINTEXT_COLOR_STATUS_SYMBOL = self.showPlaintextColors.isChecked()
 		config.SPACE_USERLIST_NICKS = self.alignUnprivileged.isChecked()
+		config.WINDOWBAR_ITALICS_ACTIVE_WINDOW = self.windowBarItalix.isChecked()
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR

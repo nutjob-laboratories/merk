@@ -255,7 +255,7 @@ PROMPT_FOR_SCRIPT_FILE = False
 SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR = True
 HIDE_SERVER_WINDOWS_ON_SIGNON = False
 ENABLE_DELAY_COMMAND = True
-WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = True
+WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = False
 DOUBLECLICK_TO_OPEN_PRIVATE_CHAT = True
 AUTOCOMPLETE_FILENAMES = True
 MAXIMIZE_SUBWINDOWS_ON_CREATION = False
@@ -503,9 +503,11 @@ ULIST_HALFOP_COLOR = DEFAULT_HALFOP_COLOR
 ULIST_PROTECTED_COLOR = DEFAULT_PROTECTED_COLOR
 PLAINTEXT_COLOR_STATUS_SYMBOL = True
 SPACE_USERLIST_NICKS = True
+WINDOWBAR_ITALICS_ACTIVE_WINDOW = False
 
 def build_settings():
 	settings = {
+		"windowbar_italics_active_window": WINDOWBAR_ITALICS_ACTIVE_WINDOW,
 		"userlist_align_unprivileged_nicks": SPACE_USERLIST_NICKS,
 		"userlist_plaintext_colors": PLAINTEXT_COLOR_STATUS_SYMBOL,
 		"userlist_operator_color": ULIST_OP_COLOR,
@@ -752,7 +754,7 @@ def build_settings():
 		"maximize_subwindows_on_creation": MAXIMIZE_SUBWINDOWS_ON_CREATION,
 		"autocomplete_filenames": AUTOCOMPLETE_FILENAMES,
 		"doubleclick_userlist_to_open_private_chat": DOUBLECLICK_TO_OPEN_PRIVATE_CHAT,
-		"windowbar_show_connecting_server_windows_in_italics": WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS,
+		"windowbar_connecting_server_windows_in_italics": WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS,
 		"enable_delay_command": ENABLE_DELAY_COMMAND,
 		"hide_server_windows_when_registration_completes": HIDE_SERVER_WINDOWS_ON_SIGNON,
 		"show_hidden_server_windows_in_windowbar": SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR,
@@ -968,6 +970,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "windowbar_italics_active_window" in settings:
+		settings["windowbar_italics_active_window"] = WINDOWBAR_ITALICS_ACTIVE_WINDOW
 	if not "userlist_align_unprivileged_nicks" in settings:
 		settings["userlist_align_unprivileged_nicks"] = SPACE_USERLIST_NICKS
 	if not "userlist_plaintext_colors" in settings:
@@ -1460,8 +1464,8 @@ def patch_settings(settings):
 		settings["autocomplete_filenames"] = AUTOCOMPLETE_FILENAMES
 	if not "doubleclick_userlist_to_open_private_chat" in settings:
 		settings["doubleclick_userlist_to_open_private_chat"] = DOUBLECLICK_TO_OPEN_PRIVATE_CHAT
-	if not "windowbar_show_connecting_server_windows_in_italics" in settings:
-		settings["windowbar_show_connecting_server_windows_in_italics"] = WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS
+	if not "windowbar_connecting_server_windows_in_italics" in settings:
+		settings["windowbar_connecting_server_windows_in_italics"] = WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS
 	if not "enable_delay_command" in settings:
 		settings["enable_delay_command"] = ENABLE_DELAY_COMMAND
 	if not "hide_server_windows_when_registration_completes" in settings:
@@ -2343,6 +2347,7 @@ def load_settings(filename):
 	global ULIST_PROTECTED_COLOR
 	global PLAINTEXT_COLOR_STATUS_SYMBOL
 	global SPACE_USERLIST_NICKS
+	global WINDOWBAR_ITALICS_ACTIVE_WINDOW
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2352,6 +2357,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		WINDOWBAR_ITALICS_ACTIVE_WINDOW = settings["windowbar_italics_active_window"]
 		SPACE_USERLIST_NICKS = settings["userlist_align_unprivileged_nicks"]
 		PLAINTEXT_COLOR_STATUS_SYMBOL = settings["userlist_plaintext_colors"]
 		ULIST_OP_COLOR = settings["userlist_operator_color"]
@@ -2598,7 +2604,7 @@ def load_settings(filename):
 		MAXIMIZE_SUBWINDOWS_ON_CREATION = settings["maximize_subwindows_on_creation"]
 		AUTOCOMPLETE_FILENAMES = settings["autocomplete_filenames"]
 		DOUBLECLICK_TO_OPEN_PRIVATE_CHAT = settings["doubleclick_userlist_to_open_private_chat"]
-		WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = settings["windowbar_show_connecting_server_windows_in_italics"]
+		WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = settings["windowbar_connecting_server_windows_in_italics"]
 		ENABLE_DELAY_COMMAND = settings["enable_delay_command"]
 		HIDE_SERVER_WINDOWS_ON_SIGNON = settings["hide_server_windows_when_registration_completes"]
 		SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR = settings["show_hidden_server_windows_in_windowbar"]

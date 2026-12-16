@@ -6,6 +6,11 @@ What's new:
 
 - **Channel status colors are now used for plain text userlists**. These are the same colors selected for "regular" userlists. This can be toggled, and is turned on by default. If turned off, the channel status icon is colored in the normal text color.
 - **Unprivileged nicknames in userlists can now appear without any spacing**. Turned off by default. This allows users to more closely mimic "old school" IRC clients.
+- **Channel userlist settings now have their own "page" in the Settings dialog**.
+- **The Settings dialog "pages" have been re-arranged**. More commonly used settings now appear towards the top of the "list".
+- **Descriptions in the Settings dialog have been expanded**. Many options have had their text re-written, and more descriptions have been added.
+- **New "page" in the Settings dialog: "Userlists"**. Since channel userlists have so many options for display, they have been given their own "page".
+- **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -28,6 +33,20 @@ What's new:
   "column" as privileged nicknames. This can now be turned off, so that
   unprivileged nicknames no longer has an invisible "normal" icon, and appear
   at the immediate left of userlists.
+* Moved channel userlist settings to their own "page" in the "settings" dialog.
+  Channel settings (overall) are now split across two "pages". More descriptions
+  have been added to userlist settings, better explaining what they do.
+* Re-arranged the order of some of the "pages" in the "settings" dialog.
+  "Pages" that contain settings that users may want to change now appear
+  towards the top.
+* New windowbar option: show the active window in italics.
+* Showing connecting server subwindows in the windowbar is now set to "false"
+  by default. The saved setting name in the configuration file has been changed
+  to force this new setting on users. It can still be turned on in "settings".
+* Added explanations of how "Apply & Restart" works in the "settings" dialog to
+  the documentation.
+* Bugfix: users that are not in a channel with the client, but ARE in a private
+  chat with the client, are now added to the "all visible nicknames" list.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |
