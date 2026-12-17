@@ -324,7 +324,8 @@ class IRC_Connection(irc.IRCClient):
 				return
 
 		for n in online:
-			if n in self.ison_request: self.ison_request.remove(n)
+			if n.lower() in self.ison_request:
+				self.ison_request.remove(n.lower())
 
 		cleaned = {}
 		for n in self.ison_checks:
