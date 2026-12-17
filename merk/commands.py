@@ -3515,9 +3515,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison' and len(tokens)>=2:
 			tokens.pop(0)
-			target = ' '.join(tokens)
-			window.client.ison_request.append(target)
-			window.client.sendLine(f'ISON {target}')
+			for t in tokens:
+				window.client.ison_request.append(t)
+				window.client.sendLine(f'ISON {t}')
 			return True
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison':
 			if is_script:

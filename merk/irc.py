@@ -319,9 +319,12 @@ class IRC_Connection(irc.IRCClient):
 
 		if len(online)==0:
 			if len(self.ison_request)>0:
-				nick = self.ison_request.pop()
+				nick = self.ison_request.pop(0)
 				self.gui.isNoton(self,nick)
 				return
+
+		for n in online:
+			if n in self.ison_request: self.ison_request.remove(n)
 
 		cleaned = {}
 		for n in self.ison_checks:
