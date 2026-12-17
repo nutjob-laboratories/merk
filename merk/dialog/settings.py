@@ -2157,7 +2157,6 @@ class Dialog(QDialog):
 			self.windowbarUnread.setEnabled(True)
 			self.windowbarEntryMenu.setEnabled(True)
 			self.serverHidden.setEnabled(True)
-			self.windowbarItalics.setEnabled(True)
 			self.channelHidden.setEnabled(True)
 			self.privateHidden.setEnabled(True)
 			self.autoHide.setEnabled(True)
@@ -2188,7 +2187,6 @@ class Dialog(QDialog):
 			self.windowbarUnread.setEnabled(False)
 			self.windowbarEntryMenu.setEnabled(False)
 			self.serverHidden.setEnabled(False)
-			self.windowbarItalics.setEnabled(False)
 			self.channelHidden.setEnabled(False)
 			self.privateHidden.setEnabled(False)
 			self.autoHide.setEnabled(False)
@@ -3384,10 +3382,8 @@ class Dialog(QDialog):
 		udataLayout.addRow(self.usernameLabel,self.username)
 		udataLayout.addRow(self.realnameLabel,self.realname)
 
-		self.uinfoLabel = QLabel("USERINFO ")
-		self.uinfoLabel.setFont(font)
-		self.finLabel = QLabel("FINGER ")
-		self.finLabel.setFont(font)
+		self.uinfoLabel = QLabel("<b><code>USERINFO</code></b>&nbsp;")
+		self.finLabel = QLabel("<b><code>FINGER</code></b>&nbsp;")
 
 		ctcpLayout = QFormLayout()
 		ctcpLayout.addRow(self.uinfoLabel,self.userinfo)
@@ -3405,22 +3401,22 @@ class Dialog(QDialog):
 
 		self.ctcpDescription = QLabel(f"""
 			<small>
-			Control how <b>{APPLICATION_NAME}</b> responds to and displays <b>CTCP</b> queries here.
-			Changes to <b>USERINFO</b> and <b>FINGER</b> replies will be used immediately.
+			Control how <b>{APPLICATION_NAME}</b> responds to and displays <b><code>CTCP</code></b> queries here.
+			Changes to <b><code>USERINFO</code></b> and <b><code>FINGER</code></b> replies will be used immediately.
 			Both of these values are optional; if not set to a value, <b>{APPLICATION_NAME}</b>
-			will not reply to the <b>CTCP</b> query.
+			will not reply to the <b><code>CTCP</code></b> query.
 			</small>
 			""")
 		self.ctcpDescription.setWordWrap(True)
 		self.ctcpDescription.setAlignment(Qt.AlignJustify)
 
 		self.noEnviron = HTMLCheckBox(self)
-		self.noEnviron.setHtml(f"Do not show environment in <b>CTCP VERSION</b>")
+		self.noEnviron.setHtml(f"Do not show environment in <b><code>CTCP VERSION</code></b>")
 		if config.NO_ENVIRONMENT_IN_CTCP_REPLIES: self.noEnviron.setChecked(True)
 		self.noEnviron.stateChanged.connect(self.changedSetting)
 		
 		self.noVersion = HTMLCheckBox(self)
-		self.noVersion.setHtml(f"Do not reply to <b>CTCP VERSION</b> queries")
+		self.noVersion.setHtml(f"Do not reply to <b><code>CTCP VERSION</code></b> queries")
 		if config.DO_NOT_REPLY_TO_CTCP_VERSION: self.noVersion.setChecked(True)
 		self.noVersion.stateChanged.connect(self.changedSettingVersion)
 
@@ -3428,7 +3424,7 @@ class Dialog(QDialog):
 			self.noEnviron.setEnabled(False)
 
 		self.noSource = HTMLCheckBox(self)
-		self.noSource.setHtml(f"Do not reply to <b>CTCP SOURCE</b> queries")
+		self.noSource.setHtml(f"Do not reply to <b><code>CTCP SOURCE</code></b> queries")
 		if config.DO_NOT_REPLY_TO_CTCP_SOURCE: self.noSource.setChecked(True)
 		self.noSource.stateChanged.connect(self.changedSetting)
 
@@ -3478,17 +3474,17 @@ class Dialog(QDialog):
 		profLayout.addStretch()
 
 		self.notifyCTCP = HTMLCheckBox(self)
-		self.notifyCTCP.setHtml(f"Notify when a <b>CTCP</b> query is received")
+		self.notifyCTCP.setHtml(f"Notify when a <b><code>CTCP</code></b> query is received")
 		if config.NOTIFY_ON_CTCP_REQUESTS: self.notifyCTCP.setChecked(True)
 		self.notifyCTCP.stateChanged.connect(self.changedSetting)
 
 		self.noCTCP = HTMLCheckBox(self)
-		self.noCTCP.setHtml(f"Do not reply to <b>CTCP</b> queries")
+		self.noCTCP.setHtml(f"Do not reply to <b><code>CTCP</code></b> queries")
 		if config.DO_NOT_RESPOND_TO_CTCP: self.noCTCP.setChecked(True)
 		self.noCTCP.stateChanged.connect(self.changedSettingCTCP)
 
 		self.showFullUser = HTMLCheckBox(self)
-		self.showFullUser.setHtml(f"Show full user data in <b>CTCP</b> replies")
+		self.showFullUser.setHtml(f"Show full user data in <b><code>CTCP</code></b> replies")
 		if config.SHOW_FULL_USER_IN_CTCP_REPLY: self.showFullUser.setChecked(True)
 		self.showFullUser.stateChanged.connect(self.changedSetting)
 
@@ -3511,7 +3507,7 @@ class Dialog(QDialog):
 		userLayout.addWidget(textSeparatorLabel(self,"<b>server profiles</b>"))
 		userLayout.addLayout(profLayout)
 		userLayout.addStretch()
-		userLayout.addWidget(textSeparatorLabel(self,"<b>CTCP settings</b>"))
+		userLayout.addWidget(textSeparatorLabel(self,"<b><code>CTCP</code> settings</b>"))
 		userLayout.addWidget(self.ctcpDescription)
 		userLayout.addWidget(QLabel(' '))
 		userLayout.addLayout(ctcpLayout)
@@ -3674,7 +3670,7 @@ class Dialog(QDialog):
 			self.listInterval.setEnabled(False)
 
 		self.failSasl = HTMLCheckBox(self)
-		self.failSasl.setHtml(f"Disconnect on <b>SASL</b> authentication failure")
+		self.failSasl.setHtml(f"Disconnect on <b><code>SASL</code></b> authentication failure")
 		if config.DISCONNECT_ON_SASL_FAIL: self.failSasl.setChecked(True)
 		self.failSasl.stateChanged.connect(self.changedSetting)
 
@@ -3692,7 +3688,7 @@ class Dialog(QDialog):
 			self.timeoutLength.setEnabled(False)
 
 		self.useSasl = HTMLCheckBox(self)
-		self.useSasl.setHtml(f"Always use <b>SASL</b> logins")
+		self.useSasl.setHtml(f"Always use <b><code>SASL</code></b> logins")
 		if config.ALWAYS_USE_SASL_LOGINS: self.useSasl.setChecked(True)
 		self.useSasl.stateChanged.connect(self.changedSetting)
 
@@ -3951,38 +3947,35 @@ class Dialog(QDialog):
 		if config.SHOW_CHANNEL_TOPIC_IN_WINDOW_TITLE: self.topicTitleDisplay.setChecked(True)
 		self.topicTitleDisplay.stateChanged.connect(self.titleChange)
 
-		boldFont = self.font()
-		boldFont.setBold(True)
-
-		self.showJoin = QCheckBox("JOIN",self)
+		self.showJoin = HTMLCheckBox(self)
+		self.showJoin.setHtml(f"<b><code>JOIN</code></b>")
 		if config.SHOW_CHANNEL_JOIN_MESSAGES: self.showJoin.setChecked(True)
 		self.showJoin.stateChanged.connect(self.changedSettingRerender)
-		self.showJoin.setFont(boldFont)
 
-		self.showPart = QCheckBox("PART",self)
+		self.showPart = HTMLCheckBox(self)
+		self.showPart.setHtml(f"<b><code>PART</code></b>")
 		if config.SHOW_CHANNEL_PART_MESSAGES: self.showPart.setChecked(True)
 		self.showPart.stateChanged.connect(self.changedSettingRerender)
-		self.showPart.setFont(boldFont)
 
-		self.showQuit = QCheckBox("QUIT",self)
+		self.showQuit = HTMLCheckBox(self)
+		self.showQuit.setHtml(f"<b><code>QUIT</code></b>")
 		if config.SHOW_CHANNEL_QUIT_MESSAGES: self.showQuit.setChecked(True)
 		self.showQuit.stateChanged.connect(self.changedSettingRerender)
-		self.showQuit.setFont(boldFont)
 
-		self.showModes = QCheckBox("MODE",self)
+		self.showModes = HTMLCheckBox(self)
+		self.showModes.setHtml(f"<b><code>MODE</code></b>")
 		if config.SHOW_CHANNEL_MODE_CHANGE_MESSAGES: self.showModes.setChecked(True)
 		self.showModes.stateChanged.connect(self.changedSettingRerender)
-		self.showModes.setFont(boldFont)
 
-		self.showNicks = QCheckBox("NICK",self)
+		self.showNicks = HTMLCheckBox(self)
+		self.showNicks.setHtml(f"<b><code>NICK</code></b>")
 		if config.SHOW_CHANNEL_NICK_MESSAGES: self.showNicks.setChecked(True)
 		self.showNicks.stateChanged.connect(self.changedSettingRerender)
-		self.showNicks.setFont(boldFont)
 
-		self.showTopic = QCheckBox("TOPIC",self)
+		self.showTopic = HTMLCheckBox(self)
+		self.showTopic.setHtml(f"<b><code>TOPIC</code></b>")
 		if config.SHOW_CHANNEL_TOPIC_MESSAGES: self.showTopic.setChecked(True)
 		self.showTopic.stateChanged.connect(self.changedSettingRerender)
-		self.showTopic.setFont(boldFont)
 
 		cfLayout = QHBoxLayout()
 		cfLayout.setSpacing(0)
@@ -4503,12 +4496,12 @@ class Dialog(QDialog):
 		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
 
 		self.showLusers = HTMLCheckBox(self)
-		self.showLusers.setHtml(f"Show <b>LUSERS</b> in the current subwindow")
+		self.showLusers.setHtml(f"Show <b><code>LUSERS</code></b> in the current subwindow")
 		if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW: self.showLusers.setChecked(True)
 		self.showLusers.stateChanged.connect(self.changedSetting)
 
 		self.showIson = HTMLCheckBox(self)
-		self.showIson.setHtml(f"Show <b>ISON</b> in the current subwindow")
+		self.showIson.setHtml(f"Show <b><code>ISON</code></b> in the current subwindow")
 		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW: self.showIson.setChecked(True)
 		self.showIson.stateChanged.connect(self.changedSetting)
 
@@ -4614,15 +4607,15 @@ class Dialog(QDialog):
 		messageLayout.setSpacing(0)
 		messageLayout.addWidget(textSeparatorLabel(self,"<b>default quit message</b>"))
 		messageLayout.addWidget(self.quitMsgDescription)
-		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addStretch()
 		messageLayout.addLayout(qmLayout)
-		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addStretch()
 		messageLayout.addWidget(textSeparatorLabel(self,"<b>message settings</b>"))
 		messageLayout.addLayout(msLayout)
-		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addStretch()
 		messageLayout.addWidget(textSeparatorLabel(self,"<b>private message settings</b>"))
 		messageLayout.addLayout(pmLayout)
-		messageLayout.addWidget(QLabel(' '))
+		messageLayout.addStretch()
 		messageLayout.addWidget(textSeparatorLabel(self,"<b>system message prefix</b>"))
 		messageLayout.addLayout(prepLayout)
 		messageLayout.addStretch()
@@ -4778,7 +4771,7 @@ class Dialog(QDialog):
 
 		nspacer = QLabel()
 		nspacer.setFixedWidth(self.promptAway.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
-		self.promptAway2 = QLabel(f"with the <b>{config.ISSUE_COMMAND_SYMBOL}away</b> command or toolbar button")
+		self.promptAway2 = QLabel(f"with the <b><code>{config.ISSUE_COMMAND_SYMBOL}away</code></b> command or toolbar button")
 
 		pawayLayout = QHBoxLayout()
 		pawayLayout.addWidget(nspacer)
@@ -5128,27 +5121,27 @@ class Dialog(QDialog):
 		self.logFullDescription.setOpenExternalLinks(True)
 
 		self.topicLog = HTMLCheckBox(self)
-		self.topicLog.setHtml(f"<b>TOPIC</b>")
+		self.topicLog.setHtml(f"<b><code>TOPIC</code></b>")
 		if config.LOG_CHANNEL_TOPICS: self.topicLog.setChecked(True)
 		self.topicLog.stateChanged.connect(self.changedSetting)
 
 		self.joinLog = HTMLCheckBox(self)
-		self.joinLog.setHtml(f"<b>JOIN</b>")
+		self.joinLog.setHtml(f"<b><code>JOIN</code></b>")
 		if config.LOG_CHANNEL_JOIN: self.joinLog.setChecked(True)
 		self.joinLog.stateChanged.connect(self.changedSetting)
 
 		self.partLog = HTMLCheckBox(self)
-		self.partLog.setHtml(f"<b>PART</b>")
+		self.partLog.setHtml(f"<b><code>PART</code></b>")
 		if config.LOG_CHANNEL_PART: self.partLog.setChecked(True)
 		self.partLog.stateChanged.connect(self.changedSetting)
 
 		self.quitLog = HTMLCheckBox(self)
-		self.quitLog.setHtml(f"<b>QUIT</b>")
+		self.quitLog.setHtml(f"<b><code>QUIT</code></b>")
 		if config.LOG_CHANNEL_QUIT: self.quitLog.setChecked(True)
 		self.quitLog.stateChanged.connect(self.changedSetting)
 
 		self.nickLog = HTMLCheckBox(self)
-		self.nickLog.setHtml(f"<b>NICK</b>")
+		self.nickLog.setHtml(f"<b><code>NICK</code></b>")
 		if config.LOG_CHANNEL_NICKNAME_CHANGE: self.nickLog.setChecked(True)
 		self.nickLog.stateChanged.connect(self.changedSetting)
 
@@ -6009,7 +6002,7 @@ class Dialog(QDialog):
 		menu5Layout.addWidget(self.showWinManShort)
 
 		self.showJoinNick = HTMLCheckBox(self)
-		self.showJoinNick.setHtml(f"<b>JOIN</b> and <b>NICK</b>")
+		self.showJoinNick.setHtml(f"<b><code>JOIN</code></b> and <b><code>NICK</code></b>")
 		if config.SHOW_JOIN_AND_NICK_IN_WINDOWS_MENU: self.showJoinNick.setChecked(True)
 		self.showJoinNick.stateChanged.connect(self.changedSetting)
 
@@ -6196,11 +6189,6 @@ class Dialog(QDialog):
 		if config.SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR: self.serverHidden.setChecked(True)
 		self.serverHidden.stateChanged.connect(self.menuChange)
 
-		self.windowbarItalics = HTMLCheckBox(self)
-		self.windowbarItalics.setHtml(f"Show connecting server subwindows in italics")
-		if config.WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS: self.windowbarItalics.setChecked(True)
-		self.windowbarItalics.stateChanged.connect(self.menuChange)
-
 		self.channelHidden = HTMLCheckBox(self)
 		self.channelHidden.setHtml(f"Channel")
 		if config.SHOW_HIDDEN_CHANNEL_WINDOWS_IN_WINDOWBAR: self.channelHidden.setChecked(True)
@@ -6289,7 +6277,6 @@ class Dialog(QDialog):
 			self.windowbarUnread.setEnabled(False)
 			self.windowbarEntryMenu.setEnabled(False)
 			self.serverHidden.setEnabled(False)
-			self.windowbarItalics.setEnabled(False)
 			self.channelHidden.setEnabled(False)
 			self.privateHidden.setEnabled(False)
 			self.autoHide.setEnabled(False)
@@ -6395,7 +6382,6 @@ class Dialog(QDialog):
 		wbOpts.addWidget(self.windowbarClick)
 		wbOpts.addWidget(self.windowbarUnread)
 		wbOpts.addWidget(self.windowbarMention)
-		wbOpts.addWidget(self.windowbarItalics)
 		wbOpts.addWidget(self.windowbarChannelTopic)
 		wbOpts.addLayout(wbOther)
 
@@ -6580,12 +6566,12 @@ class Dialog(QDialog):
 		orderLayout.addStretch()
 
 		self.windowRubberSize = HTMLCheckBox(self)
-		self.windowRubberSize.setHtml(f"Rubber-band subwindow <b>resize</b>")
+		self.windowRubberSize.setHtml(f"Rubber-band subwindow resize")
 		if config.RUBBER_BAND_RESIZE: self.windowRubberSize.setChecked(True)
 		self.windowRubberSize.stateChanged.connect(self.changedSettingRubberband)
 
 		self.windowRubberMove = HTMLCheckBox(self)
-		self.windowRubberMove.setHtml(f"Rubber-band subwindow <b>move</b>")
+		self.windowRubberMove.setHtml(f"Rubber-band subwindow move")
 		if config.RUBBER_BAND_MOVE: self.windowRubberMove.setChecked(True)
 		self.windowRubberMove.stateChanged.connect(self.changedSettingRubberband)
 
@@ -7253,7 +7239,8 @@ class Dialog(QDialog):
 		if config.DISPLAY_SCRIPT_ERRORS: self.showErrors.setChecked(True)
 		self.showErrors.stateChanged.connect(self.changedSetting)
 
-		self.executeGlobal = QCheckBox(f"Execute {os.path.basename(config.GLOBAL_SCRIPT_FILE)} on first connection",self)
+		self.executeGlobal = HTMLCheckBox(self)
+		self.executeGlobal.setHtml(f"Execute <b><code>{os.path.basename(config.GLOBAL_SCRIPT_FILE)}</code></b> on first connection")
 		if config.EXECUTE_GLOBAL_SCRIPT: self.executeGlobal.setChecked(True)
 		self.executeGlobal.stateChanged.connect(self.changedSetting)
 		
@@ -7303,35 +7290,32 @@ class Dialog(QDialog):
 		self.haltError.stateChanged.connect(self.changedSetting)
 
 		self.requireArgs = HTMLCheckBox(self)
-		self.requireArgs.setHtml(f"Exact argument count with <b>usage<b>")
+		self.requireArgs.setHtml(f"Exact argument count with <b><code>usage</code><b>")
 		if config.REQUIRE_EXACT_ARGCOUNT_FOR_SCRIPTS: self.requireArgs.setChecked(True)
 		self.requireArgs.stateChanged.connect(self.changedSetting)
 
-		boldFont = self.font()
-		boldFont.setBold(True)
-
-		self.enableInsert = QCheckBox(f"insert",self)
+		self.enableInsert = HTMLCheckBox(self)
+		self.enableInsert.setHtml(f"<b><code>insert</code></b>")
 		if config.ENABLE_INSERT_COMMAND: self.enableInsert.setChecked(True)
 		self.enableInsert.stateChanged.connect(self.changedSettingEditor)
-		self.enableInsert.setFont(boldFont)
 
 		self.promptScript = HTMLCheckBox(self)
-		self.promptScript.setHtml(f"Prompt when calling <b>{config.ISSUE_COMMAND_SYMBOL}script</b> with no arguments")
+		self.promptScript.setHtml(f"Prompt when calling <b><code>{config.ISSUE_COMMAND_SYMBOL}script</code></b> with no arguments")
 		if config.PROMPT_FOR_SCRIPT_FILE: self.promptScript.setChecked(True)
 		self.promptScript.stateChanged.connect(self.changedSetting)
 
-		self.enableDelay = QCheckBox(f"{config.ISSUE_COMMAND_SYMBOL}delay",self)
+		self.enableDelay = HTMLCheckBox(self)
+		self.enableDelay.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}delay</code></b>")
 		if config.ENABLE_DELAY_COMMAND: self.enableDelay.setChecked(True)
 		self.enableDelay.stateChanged.connect(self.changedSettingEditor)
-		self.enableDelay.setFont(boldFont)
 
-		self.enableConfig = QCheckBox(f"{config.ISSUE_COMMAND_SYMBOL}config",self)
+		self.enableConfig = HTMLCheckBox(self)
+		self.enableConfig.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}config</code></b>")
 		if config.ENABLE_CONFIG_COMMAND: self.enableConfig.setChecked(True)
 		self.enableConfig.stateChanged.connect(self.changedSettingEditorConfig)
-		self.enableConfig.setFont(boldFont)
 
 		self.restrictError = HTMLCheckBox(self)
-		self.restrictError.setHtml(f"Errors for violations of <b>only</b> and <b>restrict</b>")
+		self.restrictError.setHtml(f"Errors for violations of <b><code>only</code></b> and <b><code>restrict</code></b>")
 		if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION: self.restrictError.setChecked(True)
 		self.restrictError.stateChanged.connect(self.changedSetting)
 
@@ -7340,40 +7324,59 @@ class Dialog(QDialog):
 		if config.ENABLE_BUILT_IN_ALIASES: self.enableBuiltin.setChecked(True)
 		self.enableBuiltin.stateChanged.connect(self.changedSettingEditor)
 
-		self.enableGoto = QCheckBox(f"goto",self)
+		self.enableGoto = HTMLCheckBox(self)
+		self.enableGoto.setHtml(f"<b><code>goto</code></b>")
 		if config.ENABLE_GOTO_COMMAND: self.enableGoto.setChecked(True)
 		self.enableGoto.stateChanged.connect(self.changedSettingEditor)
-		self.enableGoto.setFont(boldFont)
 
-		self.enableIf = QCheckBox(f"if",self)
+		self.enableIf = HTMLCheckBox(self)
+		self.enableIf.setHtml(f"<b><code>if</code></b>")
 		if config.ENABLE_IF_COMMAND: self.enableIf.setChecked(True)
 		self.enableIf.stateChanged.connect(self.changedSettingEditorIf)
-		self.enableIf.setFont(boldFont)
 
-		self.enableWait = QCheckBox(f"wait",self)
+		self.enableWait = HTMLCheckBox(self)
+		self.enableWait.setHtml(f"<b><code>wait</code></b>")
 		if config.ENABLE_WAIT_COMMAND: self.enableWait.setChecked(True)
 		self.enableWait.stateChanged.connect(self.changedSettingEditor)
-		self.enableWait.setFont(boldFont)
 
-		self.enableUser = QCheckBox(f"{config.ISSUE_COMMAND_SYMBOL}user",self)
+		self.enableUser = HTMLCheckBox(self)
+		self.enableUser.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}user</code></b>")
 		if config.ENABLE_USER_COMMAND: self.enableUser.setChecked(True)
 		self.enableUser.stateChanged.connect(self.changedSettingEditorConfig)
-		self.enableUser.setFont(boldFont)
 
-		self.pluginCall = QCheckBox(f"{config.ISSUE_COMMAND_SYMBOL}call",self)
+		self.pluginCall = HTMLCheckBox(self)
+		self.pluginCall.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}call</code></b>")
 		if config.ENABLE_CALL_COMMAND: self.pluginCall.setChecked(True)
 		self.pluginCall.stateChanged.connect(self.changedSettingEditor)
-		self.pluginCall.setFont(boldFont)
 
-		self.enableBrowser = QCheckBox(f"{config.ISSUE_COMMAND_SYMBOL}browser",self)
+		self.enableBrowser = HTMLCheckBox(self)
+		self.enableBrowser.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}browser</code></b>")
 		if config.ENABLE_BROWSER_COMMAND: self.enableBrowser.setChecked(True)
 		self.enableBrowser.stateChanged.connect(self.changedSettingEditorConfig)
-		self.enableBrowser.setFont(boldFont)
 
-		self.enableReadWrite = QCheckBox(f"read/write/append",self)
+		self.enableReadWrite = HTMLCheckBox(self)
+		self.enableReadWrite.setHtml(f"<b><code>read</code></b>/<b><code>write</code></b>/<b><code>append</code></b>")
 		if config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS: self.enableReadWrite.setChecked(True)
 		self.enableReadWrite.stateChanged.connect(self.changedSettingEditor)
-		self.enableReadWrite.setFont(boldFont)
+
+		self.queryCheck = HTMLCheckBox(self)
+		self.queryCheck.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}query</code></b> checks for online status of the command")
+		if config.QUERY_CHECKS_FOR_ONLINE_STATUS: self.queryCheck.setChecked(True)
+		self.queryCheck.stateChanged.connect(self.changedSetting)
+
+		self.query2 = QLabel("target with <b><code>ISON</code></b>")
+
+		mspacer2 = QLabel()
+		mspacer2.setFixedWidth(self.queryCheck.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
+
+		quLay = QHBoxLayout()
+		quLay.addWidget(mspacer2)
+		quLay.addWidget(self.query2)
+
+		queryLayout = QVBoxLayout()
+		queryLayout.setSpacing(2)
+		queryLayout.addWidget(self.queryCheck)
+		queryLayout.addLayout(quLay)
 
 		if not config.ENABLE_ALIASES:
 			self.interpolateAlias.setEnabled(False)
@@ -7423,12 +7426,12 @@ class Dialog(QDialog):
 		cmdLayout2.addStretch()
 
 		self.escapeHTML = HTMLCheckBox(self)
-		self.escapeHTML.setHtml(f"Escape HTML in <b>{config.ISSUE_COMMAND_SYMBOL}print</b> and <b>{config.ISSUE_COMMAND_SYMBOL}prints</b>")
+		self.escapeHTML.setHtml(f"Escape HTML in <b><code>{config.ISSUE_COMMAND_SYMBOL}print</code></b> and <b><code>{config.ISSUE_COMMAND_SYMBOL}prints</code></b>")
 		if config.ESCAPE_HTML_FROM_RAW_SYSTEM_MESSAGE: self.escapeHTML.setChecked(True)
 		self.escapeHTML.stateChanged.connect(self.changedSettingRerender)
 
 		self.allowMultiple = HTMLCheckBox(self)
-		self.allowMultiple.setHtml(f"Allow <b>{config.ISSUE_COMMAND_SYMBOL}print</b>, <b>{config.ISSUE_COMMAND_SYMBOL}prints</b>, <b>{config.ISSUE_COMMAND_SYMBOL}warn</b>, and <b>{config.ISSUE_COMMAND_SYMBOL}error</b>")
+		self.allowMultiple.setHtml(f"Allow <b><code>{config.ISSUE_COMMAND_SYMBOL}print</code></b>, <b><code>{config.ISSUE_COMMAND_SYMBOL}prints</code></b>, <b><code>{config.ISSUE_COMMAND_SYMBOL}warn</code></b>, and <b><code>{config.ISSUE_COMMAND_SYMBOL}error</code></b>")
 		if config.ALLOW_PRINT_TO_ALL_WINDOWS: self.allowMultiple.setChecked(True)
 		self.allowMultiple.stateChanged.connect(self.changedSetting)
 
@@ -7464,6 +7467,7 @@ class Dialog(QDialog):
 		aLayout2.addWidget(self.promptScript)
 		aLayout2.addWidget(self.escapeHTML)
 		aLayout2.addLayout(alowMulLayout)
+		aLayout2.addLayout(queryLayout)
 
 		self.aliasDescription = QLabel(f"""
 			<small>
@@ -7517,248 +7521,231 @@ class Dialog(QDialog):
 		if config.ENABLE_PLUGINS: self.enablePlugins.setChecked(True)
 		self.enablePlugins.stateChanged.connect(self.changedSettingPlugin)
 
-		f = self.font()
-		f.setBold(True)
 
 		self.plugInit = HTMLCheckBox(self)
-		self.plugInit.setHtml(f"init")
+		self.plugInit.setHtml(f"<code><b>init</b></code>")
 		if config.PLUGIN_INIT: self.plugInit.setChecked(True)
 		self.plugInit.stateChanged.connect(self.changedSetting)
-		self.plugInit.setFont(f)
 
 		self.plugMessage = HTMLCheckBox(self)
-		self.plugMessage.setHtml(f"message")
+		self.plugMessage.setHtml(f"<code>message</code>")
 		if config.PLUGIN_MESSAGE: self.plugMessage.setChecked(True)
 		self.plugMessage.stateChanged.connect(self.changedSetting)
 
 		self.plugNotice = HTMLCheckBox(self)
-		self.plugNotice.setHtml(f"notice")
+		self.plugNotice.setHtml(f"<code>notice</code>")
 		if config.PLUGIN_NOTICE: self.plugNotice.setChecked(True)
 		self.plugNotice.stateChanged.connect(self.changedSetting)
 
 		self.plugAction = HTMLCheckBox(self)
-		self.plugAction.setHtml(f"action")
+		self.plugAction.setHtml(f"<code>action</code>")
 		if config.PLUGIN_ACTION: self.plugAction.setChecked(True)
 		self.plugAction.stateChanged.connect(self.changedSetting)
 
 		self.plugLeft = HTMLCheckBox(self)
-		self.plugLeft.setHtml(f"left")
+		self.plugLeft.setHtml(f"<code>left</code>")
 		if config.PLUGIN_LEFT: self.plugLeft.setChecked(True)
 		self.plugLeft.stateChanged.connect(self.changedSetting)
 
 		self.plugJoined = HTMLCheckBox(self)
-		self.plugJoined.setHtml(f"joined")
+		self.plugJoined.setHtml(f"<code>joined</code>")
 		if config.PLUGIN_JOINED: self.plugJoined.setChecked(True)
 		self.plugJoined.stateChanged.connect(self.changedSetting)
 
 		self.plugPart = HTMLCheckBox(self)
-		self.plugPart.setHtml(f"part")
+		self.plugPart.setHtml(f"<code>part</code>")
 		if config.PLUGIN_PART: self.plugPart.setChecked(True)
 		self.plugPart.stateChanged.connect(self.changedSetting)
 
 		self.plugJoin = HTMLCheckBox(self)
-		self.plugJoin.setHtml(f"join")
+		self.plugJoin.setHtml(f"<code>join</code>")
 		if config.PLUGIN_JOIN: self.plugJoin.setChecked(True)
 		self.plugJoin.stateChanged.connect(self.changedSetting)
 
 		self.plugKick = HTMLCheckBox(self)
-		self.plugKick.setHtml(f"kick")
+		self.plugKick.setHtml(f"<code>kick</code>")
 		if config.PLUGIN_KICK: self.plugKick.setChecked(True)
 		self.plugKick.stateChanged.connect(self.changedSetting)
 
 		self.plugKicked = HTMLCheckBox(self)
-		self.plugKicked.setHtml(f"kicked")
+		self.plugKicked.setHtml(f"<code>kicked</code>")
 		if config.PLUGIN_KICKED: self.plugKicked.setChecked(True)
 		self.plugKicked.stateChanged.connect(self.changedSetting)
 
 		self.plugTick = HTMLCheckBox(self)
-		self.plugTick.setHtml(f"tick")
+		self.plugTick.setHtml(f"<code><b>tick</b></code>")
 		if config.PLUGIN_TICK: self.plugTick.setChecked(True)
 		self.plugTick.stateChanged.connect(self.changedSetting)
-		self.plugTick.setFont(f)
 
 		self.plugMode = HTMLCheckBox(self)
-		self.plugMode.setHtml(f"mode")
+		self.plugMode.setHtml(f"<code>mode</code>")
 		if config.PLUGIN_MODE: self.plugMode.setChecked(True)
 		self.plugMode.stateChanged.connect(self.changedSetting)
 
 		self.plugUnmode = HTMLCheckBox(self)
-		self.plugUnmode.setHtml(f"unmode")
+		self.plugUnmode.setHtml(f"<code>unmode</code>")
 		if config.PLUGIN_UNMODE: self.plugUnmode.setChecked(True)
 		self.plugUnmode.stateChanged.connect(self.changedSetting)
 
 		self.plugQuit = HTMLCheckBox(self)
-		self.plugQuit.setHtml(f"quit")
+		self.plugQuit.setHtml(f"<code>quit</code>")
 		if config.PLUGIN_QUIT: self.plugQuit.setChecked(True)
 		self.plugQuit.stateChanged.connect(self.changedSetting)
 
 		self.plugIn = HTMLCheckBox(self)
-		self.plugIn.setHtml(f"line_in")
+		self.plugIn.setHtml(f"<code><b>line_in</b></code>")
 		if config.PLUGIN_IN: self.plugIn.setChecked(True)
 		self.plugIn.stateChanged.connect(self.changedSetting)
-		self.plugIn.setFont(f)
 
 		self.plugOut = HTMLCheckBox(self)
-		self.plugOut.setHtml(f"line_out")
+		self.plugOut.setHtml(f"<code><b>line_out</b></code>")
 		if config.PLUGIN_OUT: self.plugOut.setChecked(True)
 		self.plugOut.stateChanged.connect(self.changedSetting)
-		self.plugOut.setFont(f)
 
 		self.plugAway = HTMLCheckBox(self)
-		self.plugAway.setHtml(f"away")
+		self.plugAway.setHtml(f"<code>away</code>")
 		if config.PLUGIN_AWAY: self.plugAway.setChecked(True)
 		self.plugAway.stateChanged.connect(self.changedSetting)
 
 		self.plugBack = HTMLCheckBox(self)
-		self.plugBack.setHtml(f"back")
+		self.plugBack.setHtml(f"<code>back</code>")
 		if config.PLUGIN_BACK: self.plugBack.setChecked(True)
 		self.plugBack.stateChanged.connect(self.changedSetting)
 
 		self.plugActivate = HTMLCheckBox(self)
-		self.plugActivate.setHtml(f"activate")
+		self.plugActivate.setHtml(f"<code><b>activate</b></code>")
 		if config.PLUGIN_ACTIVATE: self.plugActivate.setChecked(True)
 		self.plugActivate.stateChanged.connect(self.changedSetting)
-		self.plugActivate.setFont(f)
 
 		self.plugInvite = HTMLCheckBox(self)
-		self.plugInvite.setHtml(f"invite")
+		self.plugInvite.setHtml(f"<code>invite</code>")
 		if config.PLUGIN_INVITE: self.plugInvite.setChecked(True)
 		self.plugInvite.stateChanged.connect(self.changedSetting)
 
 		self.plugRename = HTMLCheckBox(self)
-		self.plugRename.setHtml(f"rename")
+		self.plugRename.setHtml(f"<code>rename</code>")
 		if config.PLUGIN_RENAME: self.plugRename.setChecked(True)
 		self.plugRename.stateChanged.connect(self.changedSetting)
 
 		self.plugTopic = HTMLCheckBox(self)
-		self.plugTopic.setHtml(f"topic")
+		self.plugTopic.setHtml(f"<code>topic</code>")
 		if config.PLUGIN_TOPIC: self.plugTopic.setChecked(True)
 		self.plugTopic.stateChanged.connect(self.changedSetting)
 
 		self.plugConnected = HTMLCheckBox(self)
-		self.plugConnected.setHtml(f"connected")
+		self.plugConnected.setHtml(f"<code>connected</code>")
 		if config.PLUGIN_CONNECTED: self.plugConnected.setChecked(True)
 		self.plugConnected.stateChanged.connect(self.changedSetting)
 
 		self.plugConnecting = HTMLCheckBox(self)
-		self.plugConnecting.setHtml(f"connecting")
+		self.plugConnecting.setHtml(f"<code>connecting</code>")
 		if config.PLUGIN_CONNECTING: self.plugConnecting.setChecked(True)
 		self.plugConnecting.stateChanged.connect(self.changedSetting)
 
 		self.plugLost = HTMLCheckBox(self)
-		self.plugLost.setHtml(f"lost")
+		self.plugLost.setHtml(f"<code>lost</code>")
 		if config.PLUGIN_LOST: self.plugLost.setChecked(True)
 		self.plugLost.stateChanged.connect(self.changedSetting)
 
 		self.plugCtick = HTMLCheckBox(self)
-		self.plugCtick.setHtml(f"ctick")
+		self.plugCtick.setHtml(f"<code><b>ctick</b></code>")
 		if config.PLUGIN_CTICK: self.plugCtick.setChecked(True)
 		self.plugCtick.stateChanged.connect(self.changedSetting)
-		self.plugCtick.setFont(f)
 
 		self.plugNick = HTMLCheckBox(self)
-		self.plugNick.setHtml(f"nick")
+		self.plugNick.setHtml(f"<code>nick</code>")
 		if config.PLUGIN_NICK: self.plugNick.setChecked(True)
 		self.plugNick.stateChanged.connect(self.changedSetting)
 
 		self.plugDisconnect = HTMLCheckBox(self)
-		self.plugDisconnect.setHtml(f"disconnect")
+		self.plugDisconnect.setHtml(f"<code>disconnect</code>")
 		if config.PLUGIN_DISCONNECT: self.plugDisconnect.setChecked(True)
 		self.plugDisconnect.stateChanged.connect(self.changedSetting)
 
 		self.plugMotd = HTMLCheckBox(self)
-		self.plugMotd.setHtml(f"motd")
+		self.plugMotd.setHtml(f"<code>motd</code>")
 		if config.PLUGIN_MOTD: self.plugMotd.setChecked(True)
 		self.plugMotd.stateChanged.connect(self.changedSetting)
 
 		self.plugServer = HTMLCheckBox(self)
-		self.plugServer.setHtml(f"server")
+		self.plugServer.setHtml(f"<code>server</code>")
 		if config.PLUGIN_SERVER: self.plugServer.setChecked(True)
 		self.plugServer.stateChanged.connect(self.changedSetting)
 
 		self.plugSubwindow = HTMLCheckBox(self)
-		self.plugSubwindow.setHtml(f"subwindow")
+		self.plugSubwindow.setHtml(f"<code><b>subwindow</b></code>")
 		if config.PLUGIN_SUBWINDOW: self.plugSubwindow.setChecked(True)
 		self.plugSubwindow.stateChanged.connect(self.changedSetting)
-		self.plugSubwindow.setFont(f)
 
 		self.plugClose = HTMLCheckBox(self)
-		self.plugClose.setHtml(f"close")
+		self.plugClose.setHtml(f"<code><b>close</b></code>")
 		if config.PLUGIN_CLOSE: self.plugClose.setChecked(True)
 		self.plugClose.stateChanged.connect(self.changedSetting)
-		self.plugClose.setFont(f)
 
 		self.plugMe = HTMLCheckBox(self)
-		self.plugMe.setHtml(f"me")
+		self.plugMe.setHtml(f"<code><b>me</b></code>")
 		if config.PLUGIN_ME: self.plugMe.setChecked(True)
 		self.plugMe.stateChanged.connect(self.changedSetting)
-		self.plugMe.setFont(f)
 
 		self.plugError = HTMLCheckBox(self)
-		self.plugError.setHtml(f"error")
+		self.plugError.setHtml(f"<code>error</code>")
 		if config.PLUGIN_ERROR: self.plugError.setChecked(True)
 		self.plugError.stateChanged.connect(self.changedSetting)
 
 		self.plugSupport = HTMLCheckBox(self)
-		self.plugSupport.setHtml(f"isupport")
+		self.plugSupport.setHtml(f"<code>isupport</code>")
 		if config.PLUGIN_ISUPPORT: self.plugSupport.setChecked(True)
 		self.plugSupport.stateChanged.connect(self.changedSetting)
 
 		self.pluginIson = HTMLCheckBox(self)
-		self.pluginIson.setHtml(f"ison")
+		self.pluginIson.setHtml(f"<code>ison</code>")
 		if config.PLUGIN_ISON: self.pluginIson.setChecked(True)
 		self.pluginIson.stateChanged.connect(self.changedSetting)
 
 		self.pluginUninstall = HTMLCheckBox(self)
-		self.pluginUninstall.setHtml(f"uninstall")
+		self.pluginUninstall.setHtml(f"<code><b>uninstall</b></code>")
 		if config.PLUGIN_UNINSTALL: self.pluginUninstall.setChecked(True)
 		self.pluginUninstall.stateChanged.connect(self.changedSetting)
-		self.pluginUninstall.setFont(f)
 
 		self.plugUnload = HTMLCheckBox(self)
-		self.plugUnload.setHtml(f"unload")
+		self.plugUnload.setHtml(f"<code><b>unload</b></code>")
 		if config.PLUGIN_UNLOAD: self.plugUnload.setChecked(True)
 		self.plugUnload.stateChanged.connect(self.changedSetting)
-		self.plugUnload.setFont(f)
 
 		self.plugUptime = HTMLCheckBox(self)
-		self.plugUptime.setHtml(f"uptime")
+		self.plugUptime.setHtml(f"<code><b>uptime</b></code>")
 		if config.PLUGIN_UPTIME: self.plugUptime.setChecked(True)
 		self.plugUptime.stateChanged.connect(self.changedSetting)
-		self.plugUptime.setFont(f)
 
 		self.plugPause = HTMLCheckBox(self)
-		self.plugPause.setHtml(f"pause")
+		self.plugPause.setHtml(f"<code><b>pause</b></code>")
 		if config.PLUGIN_PAUSE: self.plugPause.setChecked(True)
 		self.plugPause.stateChanged.connect(self.changedSetting)
-		self.plugPause.setFont(f)
 
 		self.plugUnpause = HTMLCheckBox(self)
-		self.plugUnpause.setHtml(f"unpause")
+		self.plugUnpause.setHtml(f"<code><b>unpause</b></code>")
 		if config.PLUGIN_UNPAUSE: self.plugUnpause.setChecked(True)
 		self.plugUnpause.stateChanged.connect(self.changedSetting)
-		self.plugUnpause.setFont(f)
 
 		self.plugNak = HTMLCheckBox(self)
-		self.plugNak.setHtml(f"nak")
+		self.plugNak.setHtml(f"<code>nak</code>")
 		if config.PLUGIN_NAK: self.plugNak.setChecked(True)
 		self.plugNak.stateChanged.connect(self.changedSetting)
 
 		self.plugAck = HTMLCheckBox(self)
-		self.plugAck.setHtml(f"ack")
+		self.plugAck.setHtml(f"<code>ack</code>")
 		if config.PLUGIN_ACK: self.plugAck.setChecked(True)
 		self.plugAck.stateChanged.connect(self.changedSetting)
 
 		self.plugCtcp = HTMLCheckBox(self)
-		self.plugCtcp.setHtml(f"ctcp")
+		self.plugCtcp.setHtml(f"<code>ctcp</code>")
 		if config.PLUGIN_CTCP: self.plugCtcp.setChecked(True)
 		self.plugCtcp.stateChanged.connect(self.changedSetting)
 
 		self.plugInput = HTMLCheckBox(self)
-		self.plugInput.setHtml(f"input")
+		self.plugInput.setHtml(f"<code><b>input</b></code>")
 		if config.PLUGIN_INPUT: self.plugInput.setChecked(True)
 		self.plugInput.stateChanged.connect(self.changedSetting)
-		self.plugInput.setFont(f)
 
 		self.plugEditor = HTMLCheckBox(self)
 		self.plugEditor.setHtml(f"Enable Python editor")
@@ -7781,7 +7768,7 @@ class Dialog(QDialog):
 		self.pluginMsg.stateChanged.connect(self.changedSetting)
 
 		self.reloadInit = HTMLCheckBox(self)
-		self.reloadInit.setHtml(f"Re-execute <b>init()</b> on plugin reload")
+		self.reloadInit.setHtml(f"Re-execute <b><code>init()</code></b> on plugin reload")
 		if config.EXECUTE_INIT_ON_PLUGIN_RELOAD: self.reloadInit.setChecked(True)
 		self.reloadInit.stateChanged.connect(self.changedSetting)
 
@@ -8175,7 +8162,7 @@ class Dialog(QDialog):
 
 		self.wordHighlightDescription = QLabel(f"""
 			<small>
-			<b>Words</b> can be highlighted in <b>chat</b> with the <b>{config.ISSUE_COMMAND_SYMBOL}highlight</b> command.
+			<b>Words</b> can be highlighted in <b>chat</b> with the <b><code>{config.ISSUE_COMMAND_SYMBOL}highlight</code></b> command.
 			</small>
 			""")
 		self.wordHighlightDescription.setWordWrap(True)
@@ -8184,7 +8171,7 @@ class Dialog(QDialog):
 		self.nickHighlightDescription = QLabel(f"""
 			<small>
 			<b>Nicknames</b> can be colored in <b>chat</b> with the right-click <b>channel userlist menu</b>
-			or the <b>{config.ISSUE_COMMAND_SYMBOL}color</b> command.
+			or the <b><code>{config.ISSUE_COMMAND_SYMBOL}color</code></b> command.
 			</small>
 			""")
 		self.nickHighlightDescription.setWordWrap(True)
@@ -8299,15 +8286,15 @@ class Dialog(QDialog):
 
 		self.mdDescription = QLabel(f"""
 			<small>
-			Use markdown to format messages in <i>italics</i> (input <b>*</b> before and after text), <b>bold</b> (<b>**</b>), <s>strikethrough</s> (<b>~</b>),
-			or <u>underline</u> (<b>__</b>).
+			Use markdown to format messages in <i>italics</i> (input <b<code>>*</code></b> before and after text), <b>bold</b> (<b><code>**</code></b>), <s>strikethrough</s> (<b><code>~</code></b>),
+			or <u>underline</u> (<b><code>__</code></b>).
 			Not all clients support the <s>strikethrough</s> display.
-			To escape a markdown character so it's not used for formatting, place a <b>forward slash</b> (<b>\\</b>) before it. Tags can be nested.
+			To escape a markdown character so it's not used for formatting, place a <b>forward slash</b> (<b><code>\\</code></b>) before it. Tags can be nested.
 			<br><br>
 
-			To use <b><a href="https://www.mirc.com/colors.html">IRC colors</a></b> in messages, open a color block with <b>&lt;NUMBER</b> to set the foreground color, and
-			<b>&lt;NUMBER,NUMBER</b> to set the foreground and background colors. Close the color block with <b>&gt;</b>.
-			Valid IRC color numbers are <b>0</b> to <b>15</b>. A more detailed guide to <b>{APPLICATION_NAME}</b> "Markdown" can be found in
+			To use <b><a href="https://www.mirc.com/colors.html">IRC colors</a></b> in messages, open a color block with <b><code>&lt;NUMBER</code></b> to set the foreground color, and
+			<b><code>&lt;NUMBER,NUMBER</code></b> to set the foreground and background colors. Close the color block with <b><code>&gt;</code></b>.
+			Valid IRC color numbers are <b><code>0</code></b> to <b><code>15</code></b>. A more detailed guide to <b>{APPLICATION_NAME}</b> "Markdown" can be found in
 			the <a href="{LINK_TO_GUIDE}"><b>{APPLICATION_NAME} User Guide</b></a> or the <b>README</b> (both available in the <b>{config.MAIN_MENU_HELP_NAME}</b> menu).<br><br>
 
 			If IRC color display is turned off, neither of these will be displayed in the client, but will be sent to the server.
@@ -8413,18 +8400,24 @@ class Dialog(QDialog):
 			prevent connection to servers, or fill up your hard drive! Edit these settings with caution!</b><br><br>
 			<small>If changing these settings causes the application to no longer function, please run
 			<b>{APPLICATION_NAME}</b> with the <b><code>--reset</code></b> command-line flag, which will reset all
-			settings to the default. If you delete <b>{config.CONFIG_FILE}</b>, <b>{APPLICATION_NAME}</b>
+			settings to the default. If you delete your <b>configuration file</b> (shown below), <b>{APPLICATION_NAME}</b>
 			will recreate this file with all default settings the next time it launches. For more information,
 			please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>.
 			</small>
-			
 			""")
 		self.advancedDescription.setWordWrap(True)
 		self.advancedDescription.setAlignment(Qt.AlignJustify)
 		self.advancedDescription.setOpenExternalLinks(True)
 
+		self.configFile = QLabel(f"""
+			<center><small><i>Location of the {APPLICATION_NAME} Configuration File</i></small></center>
+			<center><small><b><code>{config.CONFIG_FILE}</code></b></small></center>
+		""")
+		self.configFile.setWordWrap(True)
+		self.configFile.setAlignment(Qt.AlignJustify)
+
 		self.writeConsole = HTMLCheckBox(self)
-		self.writeConsole.setHtml(f"Write all network input and output to <b>STDOUT</b>")
+		self.writeConsole.setHtml(f"Write all network input and output to <b><code>STDOUT</code></b>")
 		if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE: self.writeConsole.setChecked(True)
 		self.writeConsole.stateChanged.connect(self.changedSettingAdvanced)
 		self.writeConsole.setEnabled(False)
@@ -8460,7 +8453,7 @@ class Dialog(QDialog):
 		aoLayout.addStretch()
 
 		self.errorConsole = HTMLCheckBox(self)
-		self.errorConsole.setHtml(f"Write all script errors to <b>STDOUT</b>")
+		self.errorConsole.setHtml(f"Write all script errors to <b><code>STDOUT</code></b>")
 		if config.PRINT_SCRIPT_ERRORS_TO_STDOUT: self.errorConsole.setChecked(True)
 		self.errorConsole.stateChanged.connect(self.changedSettingAdvanced)
 		self.errorConsole.setEnabled(False)
@@ -8520,7 +8513,7 @@ class Dialog(QDialog):
 		self.fallType.setEnabled(False)
 
 		self.codecDescription = QLabel(f"""
-			<small>The default incoming decoding codec is <b>utf-8</b>, and the default fallback decoding codec is <b>iso-8859-1</b>.
+			<small>The default incoming decoding codec is <b><code>utf-8</code></b>, and the default fallback decoding codec is <b><code>iso-8859-1</code></b>.
 			<u><b><i>Changing either of these settings may make connecting to a server impossible.</i></b></u>
 			</small>
 			
@@ -8571,17 +8564,19 @@ class Dialog(QDialog):
 		advancedLayout = QVBoxLayout()
 		advancedLayout.setSpacing(0)
 		advancedLayout.addWidget(self.advancedDescription)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
+		advancedLayout.addWidget(self.configFile)
+		advancedLayout.addStretch()
 		advancedLayout.addLayout(aoLayout)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
 		advancedLayout.addLayout(asetLayout)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
 		advancedLayout.addWidget(self.ioDescription)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
 		advancedLayout.addLayout(asetLayout2)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
 		advancedLayout.addWidget(self.codecDescription)
-		advancedLayout.addWidget(QLabel(' '))
+		advancedLayout.addStretch()
 		advancedLayout.addLayout(decFinal)
 		advancedLayout.addStretch()
 
@@ -8927,7 +8922,6 @@ class Dialog(QDialog):
 		config.SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR = self.serverHidden.isChecked()
 		config.HIDE_SERVER_WINDOWS_ON_SIGNON = self.hideServer.isChecked()
 		config.ENABLE_DELAY_COMMAND = self.enableDelay.isChecked()
-		config.WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = self.windowbarItalics.isChecked()
 		config.DOUBLECLICK_TO_OPEN_PRIVATE_CHAT = self.dcPrivate.isChecked()
 		config.AUTOCOMPLETE_FILENAMES = self.autocompleteScripts.isChecked()
 		config.MAXIMIZE_SUBWINDOWS_ON_CREATION = self.autoMaxSubwindow.isChecked()
@@ -9138,6 +9132,7 @@ class Dialog(QDialog):
 		config.PLAINTEXT_COLOR_STATUS_SYMBOL = self.showPlaintextColors.isChecked()
 		config.SPACE_USERLIST_NICKS = self.alignUnprivileged.isChecked()
 		config.WINDOWBAR_ITALICS_ACTIVE_WINDOW = self.windowBarItalix.isChecked()
+		config.QUERY_CHECKS_FOR_ONLINE_STATUS = self.queryCheck.isChecked()
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR

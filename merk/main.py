@@ -823,13 +823,6 @@ class Merk(QMainWindow):
 						if config.WINDOWBAR_UNDERLINE_ACTIVE_WINDOW: font.setUnderline(True)
 						button.setFont(font)
 
-				if config.WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS:
-					if c.window_type==SERVER_WINDOW:
-						if c.connected==False:
-							font = button.font()
-							font.setItalic(True)
-							button.setFont(font)
-
 				button_list.append(button)
 
 				if config.WINDOWBAR_SHOW_UNREAD_MESSAGES:
@@ -956,13 +949,6 @@ class Merk(QMainWindow):
 					button.setToolTip(wname)
 				if c.window_type==README_WINDOW:
 					button.setToolTip(wname)
-
-				if config.WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS:
-					if c.window_type==SERVER_WINDOW:
-						if c.connected==False:
-							font = button.font()
-							font.setItalic(True)
-							button.setFont(font)
 
 				button_list.append(button)
 
@@ -2576,7 +2562,10 @@ class Merk(QMainWindow):
 	def isonInfo(self,client,data):
 		plugins.call(self,"ison",client=client,users=data)
 		if len(data)==0: return
-		m = Message(SERVER_MESSAGE,'', f"Online: {join_with_and(data)}")
+		if len(data)==1:
+			m = Message(SERVER_MESSAGE,'', f"{join_with_and(data)} is currently online")
+		else:
+			m = Message(SERVER_MESSAGE,'', f"{join_with_and(data)} are currently online")
 		w = self.getServerWindow(client)
 		if w:
 			w.writeText(m)
@@ -2587,6 +2576,38 @@ class Merk(QMainWindow):
 				c = w.widget()
 				if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
 					c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+	def isNoton(self,client,data):
+		if len(data)==0: return
+		m = Message(SERVER_MESSAGE,'', f"{data} is not currently online")
+		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW:
+			w = self.MDI.activeSubWindow()
+			if w:
+				c = w.widget()
+				if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
+					c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+			sw = self.getServerWindow(client)
+			if sw and sw!=w.widget():
+				sw.writeText(m)
+		else:
+
+			sw = self.getServerWindow(client)
+			if sw:
+				sw.writeText(m)
+
+	def isNotonInfo(self,client,data):
+		if len(data)==0: return
+		m = Message(ERROR_MESSAGE,'', f"{config.ISSUE_COMMAND_SYMBOL}query: {data} is not currently online")
+		w = self.MDI.activeSubWindow()
+		if w:
+			c = w.widget()
+			if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
+				c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+		sw = self.getServerWindow(client)
+		if sw and sw!=w.widget():
+			sw.writeText(m)
 
 	def infoInfo(self,client,data):
 		if len(data)==0: return
@@ -4106,6 +4127,16 @@ class Merk(QMainWindow):
 		plugins.call(self,"subwindow",window=w.widget())
 
 		self.at_least_one_window_has_spawned = True
+
+		# Add in nick to all_visible_nicks
+		added_nick = False
+		if not name in client.all_visible_nicknames:
+			client.all_visible_nicknames.append(name)
+			added_nick = True
+
+		if added_nick:
+			# Re-sort the all_visible_nicks list
+			client.all_visible_nicknames = sorted(list(set(client.all_visible_nicknames)),key=str.lower)
 
 		return w
 

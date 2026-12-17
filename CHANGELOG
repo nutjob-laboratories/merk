@@ -47,6 +47,25 @@ What's new:
   the documentation.
 * Bugfix: users that are not in a channel with the client, but ARE in a private
   chat with the client, are now added to the "all visible nicknames" list.
+* Removed the option to show connecting server windows in the windowbar in
+  italics.
+* Fixed a lot of the broken internal links in the documentation.
+* Removed the "message" argument from "/query", and the command now checks to
+  make the sure desired nickname is online before opening the private message
+  window. A new setting has been added to set the "timeout" before an error
+  message is shown to the user (if the target is not online). This can only be
+  set in the configuration file or with the "/config" command. The timeout is
+  set in milliseconds, with a default of 10000 (ten seconds).
+* Added a setting (on by default) to toggle whether "/query" checks for online
+  status before creating the private message window. The setting was added to
+  the "settings" dialog, in the "messages" section.
+* Now, directly IRC related stuff, and commands, use the "<code>" tag in the
+  settings dialog (so it stands out, if the user is not using a monospace font).
+* Bugfix: the "/ison" command now works correctly, and actually displays
+  something if the targeted nickname isn't online.
+* Changed the default setting for "show ISON response in the current subwindow"
+  from "false" to "true", now that the command works correctly.
+
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

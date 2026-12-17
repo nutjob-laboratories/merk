@@ -39,6 +39,7 @@ from datetime import datetime, timezone, timedelta
 import textwrap
 import platform
 import base64
+import copy
 
 from twisted.internet import reactor, protocol
 from twisted.python.failure import Failure
@@ -208,6 +209,8 @@ class IRC_Connection(irc.IRCClient):
 		self.owner_symbol = '~'
 		self.halfop_symbol = '%'
 		self.protected_symbol = '!'
+		self.ison_checks = {}
+		self.ison_request = []
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -312,11 +315,26 @@ class IRC_Connection(irc.IRCClient):
 		self.links_info = []
 
 	def irc_RPL_ISON(self,prefix,params):
-		online = []
-		for e in params[1].split(' '):
-			online.append(e)
+		online = params[-1].split() if params else []
 
-		self.gui.isonInfo(self,online)
+		if len(online)==0:
+			if len(self.ison_request)>0:
+				nick = self.ison_request.pop()
+				self.gui.isNoton(self,nick)
+				return
+
+		cleaned = {}
+		for n in self.ison_checks:
+			if n in online:
+				online.remove(n)
+				w = self.gui.openPrivate(self,n)
+				w.show()
+				continue
+			cleaned[n] = self.ison_checks[n]
+		self.ison_checks = cleaned
+
+		if len(online)>0:
+			self.gui.isonInfo(self,online)
 
 	def irc_RPL_ENDOFINFO(self,prefix,params):
 		self.gui.infoInfo(self,self.info_data)
@@ -488,6 +506,19 @@ class IRC_Connection(irc.IRCClient):
 			e = self.long_notices.pop(0)
 			self.notice(e[0],e[1])
 
+		# Continue checking for /query requests every
+		# few seconds, until the timeout happens
+		if self.uptime % REPEAT_QUERY_FREQUENCY == 0:
+			if config.QUERY_CHECKS_FOR_ONLINE_STATUS:
+				for p in self.ison_checks:
+					# If we're still waiting for the /query request to time out...
+					if ((time.time() - self.ison_checks[p]) * 1000)<config.QUERY_COMMAND_TIMEOUT:
+						# Wait to send another ISON until at LEAST the
+						# frequency time has passed
+						if ((time.time() - self.ison_checks[p]) * 1000)>(REPEAT_QUERY_FREQUENCY*1000):
+							# Send another ISON query
+							self.sendLine(f"ISON {p}")
+
 		# Automatically refresh channel lists
 		if config.AUTOMATICALLY_REFRESH_CHANNEL_LIST:
 			if config.REQUEST_CHANNEL_LIST_ON_CONNECTION:
@@ -554,6 +585,10 @@ class IRC_Connection(irc.IRCClient):
 			for p in self.received_pings:
 				if ((time.time() - self.received_pings[p]) * 1000)>=PING_REMOVAL_TIME_IN_MILLISECONDS:
 					self.received_pings.pop(p,'')
+			for p in self.ison_checks:
+				if ((time.time() - self.ison_checks[p]) * 1000)>=config.QUERY_COMMAND_TIMEOUT:
+					self.gui.isNotonInfo(self,p)
+					self.ison_checks.pop(p,'')
 		except:
 			pass
 

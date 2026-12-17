@@ -404,8 +404,8 @@ Appearance:
 <td>Opens a file in the Python editor</td>
 </tr>
 <tr>
-<td><code>/query NICKNAME [MESSAGE...]</code></td>
-<td>Opens a private chat subwindow for <code>NICKNAME</code></td>
+<td><code>/query NICKNAME</code></td>
+<td>Opens a private chat subwindow for <code>NICKNAME</code>, if the user is online</td>
 </tr>
 <tr>
 <td><code>/quit [MESSAGE]</code></td>

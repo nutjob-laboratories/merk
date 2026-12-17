@@ -255,7 +255,6 @@ PROMPT_FOR_SCRIPT_FILE = False
 SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR = True
 HIDE_SERVER_WINDOWS_ON_SIGNON = False
 ENABLE_DELAY_COMMAND = True
-WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = False
 DOUBLECLICK_TO_OPEN_PRIVATE_CHAT = True
 AUTOCOMPLETE_FILENAMES = True
 MAXIMIZE_SUBWINDOWS_ON_CREATION = False
@@ -360,7 +359,7 @@ PLUGIN_ISUPPORT = True
 DOUBLECLICK_NICK_DISPLAY = True
 PLUGIN_HAS_CONSOLE_MARKER = ":left_speech_bubble:"
 SHOW_LUSER_INFO_IN_CURRENT_WINDOW = False
-SHOW_ISON_INFO_IN_CURRENT_WINDOW = False
+SHOW_ISON_INFO_IN_CURRENT_WINDOW = True
 PLUGIN_ISON = True
 BAD_NICKNAME_FALLBACK = 'Guest'
 WINDOWBAR_SHOW_UNREAD_MENTIONS = False
@@ -504,9 +503,13 @@ ULIST_PROTECTED_COLOR = DEFAULT_PROTECTED_COLOR
 PLAINTEXT_COLOR_STATUS_SYMBOL = True
 SPACE_USERLIST_NICKS = True
 WINDOWBAR_ITALICS_ACTIVE_WINDOW = False
+QUERY_COMMAND_TIMEOUT = DEFAULT_QUERY_TIMEOUT
+QUERY_CHECKS_FOR_ONLINE_STATUS = True
 
 def build_settings():
 	settings = {
+		"query_command_checks_if_online": QUERY_CHECKS_FOR_ONLINE_STATUS,
+		"query_command_timeout_milliseconds": QUERY_COMMAND_TIMEOUT,
 		"windowbar_italics_active_window": WINDOWBAR_ITALICS_ACTIVE_WINDOW,
 		"userlist_align_unprivileged_nicks": SPACE_USERLIST_NICKS,
 		"userlist_plaintext_colors": PLAINTEXT_COLOR_STATUS_SYMBOL,
@@ -649,7 +652,7 @@ def build_settings():
 		"windowbar_show_unread_mentions": WINDOWBAR_SHOW_UNREAD_MENTIONS,
 		"bad_nickname_fallback": BAD_NICKNAME_FALLBACK,
 		"enable_plugin_ison_event": PLUGIN_ISON,
-		"show_ison_response_in_current_window": SHOW_ISON_INFO_IN_CURRENT_WINDOW,
+		"show_ison_reply_in_current_window": SHOW_ISON_INFO_IN_CURRENT_WINDOW,
 		"show_lusers_response_in_current_window": SHOW_LUSER_INFO_IN_CURRENT_WINDOW,
 		"plugin_manager_console_icon": PLUGIN_HAS_CONSOLE_MARKER,
 		"doubleclick_nick_display_to_change_nick": DOUBLECLICK_NICK_DISPLAY,
@@ -754,7 +757,6 @@ def build_settings():
 		"maximize_subwindows_on_creation": MAXIMIZE_SUBWINDOWS_ON_CREATION,
 		"autocomplete_filenames": AUTOCOMPLETE_FILENAMES,
 		"doubleclick_userlist_to_open_private_chat": DOUBLECLICK_TO_OPEN_PRIVATE_CHAT,
-		"windowbar_connecting_server_windows_in_italics": WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS,
 		"enable_delay_command": ENABLE_DELAY_COMMAND,
 		"hide_server_windows_when_registration_completes": HIDE_SERVER_WINDOWS_ON_SIGNON,
 		"show_hidden_server_windows_in_windowbar": SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR,
@@ -970,6 +972,10 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "query_command_checks_if_online" in settings:
+		settings["query_command_checks_if_online"] = QUERY_CHECKS_FOR_ONLINE_STATUS
+	if not "query_command_timeout_milliseconds" in settings:
+		settings["query_command_timeout_milliseconds"] = QUERY_COMMAND_TIMEOUT
 	if not "windowbar_italics_active_window" in settings:
 		settings["windowbar_italics_active_window"] = WINDOWBAR_ITALICS_ACTIVE_WINDOW
 	if not "userlist_align_unprivileged_nicks" in settings:
@@ -1254,8 +1260,8 @@ def patch_settings(settings):
 		settings["bad_nickname_fallback"] = BAD_NICKNAME_FALLBACK
 	if not "enable_plugin_ison_event" in settings:
 		settings["enable_plugin_ison_event"] = PLUGIN_ISON
-	if not "show_ison_response_in_current_window" in settings:
-		settings["show_ison_response_in_current_window"] = SHOW_ISON_INFO_IN_CURRENT_WINDOW
+	if not "show_ison_reply_in_current_window" in settings:
+		settings["show_ison_reply_in_current_window"] = SHOW_ISON_INFO_IN_CURRENT_WINDOW
 	if not "show_lusers_response_in_current_window" in settings:
 		settings["show_lusers_response_in_current_window"] = SHOW_LUSER_INFO_IN_CURRENT_WINDOW
 	if not "plugin_manager_console_icon" in settings:
@@ -1464,8 +1470,6 @@ def patch_settings(settings):
 		settings["autocomplete_filenames"] = AUTOCOMPLETE_FILENAMES
 	if not "doubleclick_userlist_to_open_private_chat" in settings:
 		settings["doubleclick_userlist_to_open_private_chat"] = DOUBLECLICK_TO_OPEN_PRIVATE_CHAT
-	if not "windowbar_connecting_server_windows_in_italics" in settings:
-		settings["windowbar_connecting_server_windows_in_italics"] = WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS
 	if not "enable_delay_command" in settings:
 		settings["enable_delay_command"] = ENABLE_DELAY_COMMAND
 	if not "hide_server_windows_when_registration_completes" in settings:
@@ -2100,7 +2104,6 @@ def load_settings(filename):
 	global SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR
 	global HIDE_SERVER_WINDOWS_ON_SIGNON
 	global ENABLE_DELAY_COMMAND
-	global WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS
 	global DOUBLECLICK_TO_OPEN_PRIVATE_CHAT
 	global AUTOCOMPLETE_FILENAMES
 	global MAXIMIZE_SUBWINDOWS_ON_CREATION
@@ -2348,6 +2351,8 @@ def load_settings(filename):
 	global PLAINTEXT_COLOR_STATUS_SYMBOL
 	global SPACE_USERLIST_NICKS
 	global WINDOWBAR_ITALICS_ACTIVE_WINDOW
+	global QUERY_COMMAND_TIMEOUT
+	global QUERY_CHECKS_FOR_ONLINE_STATUS
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2357,6 +2362,8 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		QUERY_CHECKS_FOR_ONLINE_STATUS = settings["query_command_checks_if_online"]
+		QUERY_COMMAND_TIMEOUT = settings["query_command_timeout_milliseconds"]
 		WINDOWBAR_ITALICS_ACTIVE_WINDOW = settings["windowbar_italics_active_window"]
 		SPACE_USERLIST_NICKS = settings["userlist_align_unprivileged_nicks"]
 		PLAINTEXT_COLOR_STATUS_SYMBOL = settings["userlist_plaintext_colors"]
@@ -2499,7 +2506,7 @@ def load_settings(filename):
 		WINDOWBAR_SHOW_UNREAD_MENTIONS = settings["windowbar_show_unread_mentions"]
 		BAD_NICKNAME_FALLBACK = settings["bad_nickname_fallback"]
 		PLUGIN_ISON = settings["enable_plugin_ison_event"]
-		SHOW_ISON_INFO_IN_CURRENT_WINDOW = settings["show_ison_response_in_current_window"]
+		SHOW_ISON_INFO_IN_CURRENT_WINDOW = settings["show_ison_reply_in_current_window"]
 		SHOW_LUSER_INFO_IN_CURRENT_WINDOW = settings["show_lusers_response_in_current_window"]
 		PLUGIN_HAS_CONSOLE_MARKER = settings["plugin_manager_console_icon"]
 		DOUBLECLICK_NICK_DISPLAY = settings["doubleclick_nick_display_to_change_nick"]
@@ -2604,7 +2611,6 @@ def load_settings(filename):
 		MAXIMIZE_SUBWINDOWS_ON_CREATION = settings["maximize_subwindows_on_creation"]
 		AUTOCOMPLETE_FILENAMES = settings["autocomplete_filenames"]
 		DOUBLECLICK_TO_OPEN_PRIVATE_CHAT = settings["doubleclick_userlist_to_open_private_chat"]
-		WINDOWBAR_SHOW_CONNECTING_SERVERS_IN_ITALICS = settings["windowbar_connecting_server_windows_in_italics"]
 		ENABLE_DELAY_COMMAND = settings["enable_delay_command"]
 		HIDE_SERVER_WINDOWS_ON_SIGNON = settings["hide_server_windows_when_registration_completes"]
 		SHOW_HIDDEN_SERVER_WINDOWS_IN_WINDOWBAR = settings["show_hidden_server_windows_in_windowbar"]
