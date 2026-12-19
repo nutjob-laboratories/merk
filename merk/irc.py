@@ -324,8 +324,8 @@ class IRC_Connection(irc.IRCClient):
 				return
 
 		for n in online:
-			if n.lower() in self.ison_request:
-				self.ison_request.remove(n.lower())
+			if n.casefold() in self.ison_request:
+				self.ison_request.remove(n.casefold())
 
 		cleaned = {}
 		for n in self.ison_checks:
@@ -1679,7 +1679,8 @@ class IRC_Connection(irc.IRCClient):
 		plugins.call(self.gui,"line_out",client=self,line=str(line))
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE:
-			sys.stdout.write(f">{self.kwargs['server']}:{self.kwargs['port']} {line}\n")
+			serv = terminal_outgoing_data(f"{self.kwargs['server']}:{self.kwargs['port']}")
+			sys.stdout.write(f"{terminal_outgoing()} {serv} {line}\n")
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_FILE:
 			try:
@@ -1743,7 +1744,8 @@ class IRC_Connection(irc.IRCClient):
 		plugins.call(self.gui,"line_in",client=self,line=line)
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE:
-			sys.stdout.write(f"<{self.kwargs['server']}:{self.kwargs['port']} {line}\n")
+			serv = terminal_incoming_data(f"{self.kwargs['server']}:{self.kwargs['port']}")
+			sys.stdout.write(f"{terminal_incoming()} {serv} {line2}\n")
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_FILE:
 			try:

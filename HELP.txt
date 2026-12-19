@@ -284,7 +284,7 @@ Appearance:
 <td>Sends a channel invitation</td>
 </tr>
 <tr>
-<td><code>/ison NICKNAME(S)...</code></td>
+<td><code>/ison NICKNAME [NICKNAME....]</code></td>
 <td>Displays if the specified nicknames are online</td>
 </tr>
 <tr>

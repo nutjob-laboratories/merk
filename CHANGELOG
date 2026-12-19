@@ -11,7 +11,8 @@ What's new:
 - **Descriptions in the Settings dialog have been expanded**. Many options have had their text re-written, and more descriptions have been added.
 - **New "page" in the Settings dialog: "Userlists"**. Since channel userlists have so many options for display, they have been given their own "page".
 - **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
-- **Many bugfixes**.
+- **The output from the "print all incoming and outgoing data to `STDOUT`" advanced option is visually easier to understand**. There's an arrow before each line (pointing to the left for incoming data, and to the right for outgoing data), and colors have been added (lines with the server in red are incoming, and green are outgoing, and the background on the "arrows" is colored appropriately). Servers are shown in bold, and underlined. Sent and received data is shown in normal weight.
+- **Many, *many* bugfixes**.
 
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
@@ -65,7 +66,20 @@ What's new:
   something if the targeted nickname isn't online.
 * Changed the default setting for "show ISON response in the current subwindow"
   from "false" to "true", now that the command works correctly.
-
+* Bugfix: the "print line in and out to STDOUT" now properly displays the
+  incoming decoded strings coming in from the server.
+* The "arrows" used in the "print line in/out to STDOUT" is now a little
+  prettier.
+* Added colors to the "print line in/out" option: yellow is for outgoing data,
+  and green is for incoming.
+* "/ison" now uses the batch command queue for multiple nickname requests.
+* "/ison" now uses ".casefold()" to match nicks, instead of ".lower()".
+* LUSER replies are now shown in the current window by default, just like with
+  ISON replies.
+* Bugfix: "/query" now makes sure that the user doesn't open a private chat
+  window with themselves.
+* Bugfix: the server disconnection system has been streamlined. Instead of there
+  being TWO methods to disconnect, there's only one, now.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

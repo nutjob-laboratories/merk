@@ -2687,6 +2687,18 @@ def ignoreItemHtml(text):
 # | All other functions |
 # |---------------------|
 
+def terminal_outgoing_data(data):
+	return f"\x1b[1;4;92m{data}\x1b[0m"
+
+def terminal_incoming_data(data):
+	return f"\x1b[1;4;91m{data}\x1b[0m"
+
+def terminal_incoming():
+	return "\x1b[1;37;101m<-\x1b[0m"
+
+def terminal_outgoing():
+	return "\x1b[1;30;102m->\x1b[0m"
+
 def convert_percent_to_font_kern_setting(percent):
 	return (percent - 100) / 100
 

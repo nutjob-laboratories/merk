@@ -136,7 +136,7 @@ All of these commands can be issued in the client or from scripts, unless otherw
 | `input ALIAS MESSAGE...`               | Requests input from the user in a dialog (with `MESSAGE`), and stores the input in `ALIAS`. If the user cancels the dialog or doesn’t input anything, `ALIAS` will be set to `*`. This command is blocking. *Can only be called from scripts*                     |
 | `insert FILE [FILE...]`              | Inserts the contents of `FILE` where it appears in the script; *Can only be called by scripts*            |
 | `/invite NICKNAME CHANNEL`              | Sends a channel invitation                                   |
-| `/ison NICKNAME(S)...`              | Displays if the specified nicknames are online          |
+| `/ison NICKNAME [NICKNAME...]`              | Displays if the specified nicknames are online          |
 | `/join CHANNEL [KEY]`                   | Joins a channel                                                                                                                  |
 | `/kick CHANNEL NICKNAME [MESSAGE]`      | Kicks a user from a channel                                          |
 | `/_kill CLIENT COMMENT...`      | Forcibly removes `CLIENT` from the network. May only be issued by IRC operators                     |

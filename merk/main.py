@@ -2533,12 +2533,12 @@ class Merk(QMainWindow):
 		w = self.getServerWindow(client)
 		if w:
 			w.writeText(m)
-		if client.registered:
+		if client.registered and client.uptime>5:
 			if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW:
 				a = self.MDI.activeSubWindow()
-				if a:
+				if a and a.widget()!=self.getServerWindow(client):
+					c = a.widget()
 					if c.window_type==CHANNEL_WINDOW or c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW:
-						c = a.widget()
 						c.writeText(m,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 	def linksInfo(self,client,data):
@@ -6573,6 +6573,7 @@ class Merk(QMainWindow):
 	def disconnectAll(self,disco_msg=None):
 
 		if not isinstance(disco_msg,str): disco_msg = None
+
 		windows = self.getAllServerWindows()
 		if len(windows)>0:
 
@@ -6581,56 +6582,29 @@ class Merk(QMainWindow):
 				c = w.widget()
 				dc.append(c.client)
 
-			if self.askDisconnectMulti(dc):
+		if self.askDisconnectMulti(dc):
 
-				QApplication.setOverrideCursor(Qt.WaitCursor)
+			QApplication.setOverrideCursor(Qt.WaitCursor)
 
-				# Hide all windows
-				for window in self.MDI.subWindowList():
-					if hasattr(window,"widget"):
-						c = window.widget()
-						if hasattr(c,"window_type"):
-							if c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW or c.window_type==CHANNEL_WINDOW or c.window_type==LIST_WINDOW:
-								window.hide()
+			# Hide all windows
+			for window in self.MDI.subWindowList():
+				if hasattr(window,"widget"):
+					c = window.widget()
+					if hasattr(c,"window_type"):
+						if c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW or c.window_type==CHANNEL_WINDOW or c.window_type==LIST_WINDOW:
+							window.hide()
 
-				for w in windows:
-					c = w.widget()
+			# Now disconnect from all servers
+			for window in self.MDI.subWindowList():
+				if hasattr(window,"widget"):
+					c = window.widget()
+					if hasattr(c,"window_type"):
+						if c.window_type==SERVER_WINDOW:
+							c.disconnect(disco_msg,True)
 
-					no_hostname = False
-					if not hasattr(c.client,"hostname"): no_hostname = True
-					if not c.client.hostname: no_hostname = True
+				self.buildWindowbar()
 
-					if no_hostname:
-						self.quitting[c.client.client_id] = 0
-						c.client.quit()
-						self.hideServerWindow(c.client)
-					else:
-						self.quitting[c.client.client_id] = 0
-						if disco_msg==None:
-							msg = config.DEFAULT_QUIT_MESSAGE
-							if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
-								commands.buildTemporaryAliases(self,c)
-								msg = commands.interpolateAliases(msg)
-								commands.TEMPORARY_ALIAS = {}
-							if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-							if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-							if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-							if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
-						else:
-							if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
-								commands.buildTemporaryAliases(self,c)
-								disco_msg = commands.interpolateAliases(disco_msg)
-								commands.TEMPORARY_ALIAS = {}
-							if config.ENABLE_MARKDOWN_MARKUP: disco_msg = markdown_to_irc(disco_msg)
-							if config.ENABLE_IRC_COLOR_MARKUP: disco_msg = inject_irc_colors(disco_msg)
-							if config.ENABLE_EMOJI_SHORTCODES: disco_msg = emojize(disco_msg,config.EMOJI_LANGUAGE)
-							if config.ENABLE_ASCIIMOJI_SHORTCODES: disco_msg = asciimojize(disco_msg)
-							msg = disco_msg
-						c.client.quit(msg)
-
-					self.buildWindowbar()
-
-				QApplication.restoreOverrideCursor()
+			QApplication.restoreOverrideCursor()
 
 		self.mainMenu.close()
 
@@ -6687,6 +6661,8 @@ class Merk(QMainWindow):
 		return do_disconnect
 
 	def askDisconnectMulti(self,list_of_client):
+
+		if not config.ASK_BEFORE_DISCONNECT: return True
 
 		if len(list_of_client)>1:
 			conns = []

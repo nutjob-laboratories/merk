@@ -4495,16 +4495,6 @@ class Dialog(QDialog):
 		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
 		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
 
-		self.showLusers = HTMLCheckBox(self)
-		self.showLusers.setHtml(f"Show <b><code>LUSERS</code></b> in the current subwindow")
-		if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW: self.showLusers.setChecked(True)
-		self.showLusers.stateChanged.connect(self.changedSetting)
-
-		self.showIson = HTMLCheckBox(self)
-		self.showIson.setHtml(f"Show <b><code>ISON</code></b> in the current subwindow")
-		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW: self.showIson.setChecked(True)
-		self.showIson.stateChanged.connect(self.changedSetting)
-
 		self.autoJoin = HTMLCheckBox(self)
 		self.autoJoin.setHtml(f"Automatically join channel on invite")
 		if config.JOIN_ON_INVITE: self.autoJoin.setChecked(True)
@@ -4540,8 +4530,6 @@ class Dialog(QDialog):
 		msLayout.addWidget(self.writeScroll)
 		msLayout.addWidget(self.showFullMode)
 		msLayout.addWidget(self.ignoreChannelNotice)
-		msLayout.addWidget(self.showLusers)
-		msLayout.addWidget(self.showIson)
 		msLayout.addWidget(self.autoJoin)
 		msLayout.addWidget(self.ircErrors)
 		msLayout.addWidget(self.ircAllErrors)
@@ -5935,7 +5923,7 @@ class Dialog(QDialog):
 			Here, you can set the names used to display the main application
 			<b>menus</b>. These are purely cosmetic, and don't change functionality at
 			all. These names will be displayed even if the <b>menubar</b> is disabled,
-			and normal menus are used.
+			and normal <b>menus</b> are used.
 			</small>
 			""")
 		self.menuNameDescription.setWordWrap(True)
@@ -7280,7 +7268,7 @@ class Dialog(QDialog):
 		seLayout2.addStretch()
 
 		seLayout = QVBoxLayout()
-		seLayout.setSpacing(0)
+		seLayout.setSpacing(2)
 		seLayout.addLayout(seLayout1)
 		seLayout.addLayout(seLayout2)
 
@@ -7360,11 +7348,11 @@ class Dialog(QDialog):
 		self.enableReadWrite.stateChanged.connect(self.changedSettingEditor)
 
 		self.queryCheck = HTMLCheckBox(self)
-		self.queryCheck.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}query</code></b> checks for online status of the command")
+		self.queryCheck.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}query</code></b> checks for online status of the target")
 		if config.QUERY_CHECKS_FOR_ONLINE_STATUS: self.queryCheck.setChecked(True)
 		self.queryCheck.stateChanged.connect(self.changedSetting)
 
-		self.query2 = QLabel("target with <b><code>ISON</code></b>")
+		self.query2 = QLabel("nickname with <b><code>ISON</code></b>")
 
 		mspacer2 = QLabel()
 		mspacer2.setFixedWidth(self.queryCheck.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
@@ -7458,6 +7446,16 @@ class Dialog(QDialog):
 		aLayout.addWidget(self.interpolateAlias)
 		aLayout.addLayout(aliasLayout)
 
+		self.showLusers = HTMLCheckBox(self)
+		self.showLusers.setHtml(f"Show <b><code>{config.ISSUE_COMMAND_SYMBOL}lusers</code></b> responses in the current subwindow")
+		if config.SHOW_LUSER_INFO_IN_CURRENT_WINDOW: self.showLusers.setChecked(True)
+		self.showLusers.stateChanged.connect(self.changedSetting)
+
+		self.showIson = HTMLCheckBox(self)
+		self.showIson.setHtml(f"Show <b><code>{config.ISSUE_COMMAND_SYMBOL}ison</code></b> responses in the current subwindow")
+		if config.SHOW_ISON_INFO_IN_CURRENT_WINDOW: self.showIson.setChecked(True)
+		self.showIson.stateChanged.connect(self.changedSetting)
+
 		aLayout2 = QVBoxLayout()
 		aLayout2.setSpacing(2)
 		aLayout2.addWidget(self.showErrors)
@@ -7465,6 +7463,10 @@ class Dialog(QDialog):
 		aLayout2.addWidget(self.restrictError)
 		aLayout2.addWidget(self.requireArgs)
 		aLayout2.addWidget(self.promptScript)
+
+		aLayout2.addWidget(self.showLusers)
+		aLayout2.addWidget(self.showIson)
+
 		aLayout2.addWidget(self.escapeHTML)
 		aLayout2.addLayout(alowMulLayout)
 		aLayout2.addLayout(queryLayout)
@@ -7479,26 +7481,28 @@ class Dialog(QDialog):
 		self.aliasDescription.setAlignment(Qt.AlignJustify)
 		self.aliasDescription.setOpenExternalLinks(True)
 
+		cmdListLayout = QVBoxLayout()
+		cmdListLayout.setSpacing(2)
+		cmdListLayout.addLayout(cmdLayout)
+		cmdListLayout.addLayout(cmdLayout2)
+
 		scriptingLayout = QVBoxLayout()
 		scriptingLayout.setSpacing(0)
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>commands and scripting settings</b>"))
 		scriptingLayout.addWidget(self.scriptingDescription)
-		scriptingLayout.addWidget(QLabel(' '))
+		scriptingLayout.addStretch()
 		scriptingLayout.addLayout(seLayout)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>alias settings</b>"))
 		scriptingLayout.addWidget(self.aliasDescription)
-		scriptingLayout.addWidget(QLabel(' '))
+		scriptingLayout.addStretch()
 		scriptingLayout.addLayout(aLayout)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>error and command settings</b>"))
 		scriptingLayout.addLayout(aLayout2)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>enable/disable commands</b>"))
-		scriptingLayout.addLayout(cmdLayout)
-		scriptingLayout.addWidget(QLabel(' '))
-		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>enable/disable script-only commands</b>"))
-		scriptingLayout.addLayout(cmdLayout2)
+		scriptingLayout.addLayout(cmdListLayout)
 		scriptingLayout.addStretch()
 
 		self.scriptingPage.setLayout(scriptingLayout)

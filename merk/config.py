@@ -358,7 +358,7 @@ DO_NOT_REPLY_TO_CTCP_SOURCE = False
 PLUGIN_ISUPPORT = True
 DOUBLECLICK_NICK_DISPLAY = True
 PLUGIN_HAS_CONSOLE_MARKER = ":left_speech_bubble:"
-SHOW_LUSER_INFO_IN_CURRENT_WINDOW = False
+SHOW_LUSER_INFO_IN_CURRENT_WINDOW = True
 SHOW_ISON_INFO_IN_CURRENT_WINDOW = True
 PLUGIN_ISON = True
 BAD_NICKNAME_FALLBACK = 'Guest'
@@ -653,7 +653,7 @@ def build_settings():
 		"bad_nickname_fallback": BAD_NICKNAME_FALLBACK,
 		"enable_plugin_ison_event": PLUGIN_ISON,
 		"show_ison_reply_in_current_window": SHOW_ISON_INFO_IN_CURRENT_WINDOW,
-		"show_lusers_response_in_current_window": SHOW_LUSER_INFO_IN_CURRENT_WINDOW,
+		"show_lusers_reply_in_current_window": SHOW_LUSER_INFO_IN_CURRENT_WINDOW,
 		"plugin_manager_console_icon": PLUGIN_HAS_CONSOLE_MARKER,
 		"doubleclick_nick_display_to_change_nick": DOUBLECLICK_NICK_DISPLAY,
 		"enable_plugin_isupport_event": PLUGIN_ISUPPORT,
@@ -1262,8 +1262,8 @@ def patch_settings(settings):
 		settings["enable_plugin_ison_event"] = PLUGIN_ISON
 	if not "show_ison_reply_in_current_window" in settings:
 		settings["show_ison_reply_in_current_window"] = SHOW_ISON_INFO_IN_CURRENT_WINDOW
-	if not "show_lusers_response_in_current_window" in settings:
-		settings["show_lusers_response_in_current_window"] = SHOW_LUSER_INFO_IN_CURRENT_WINDOW
+	if not "show_lusers_reply_in_current_window" in settings:
+		settings["show_lusers_reply_in_current_window"] = SHOW_LUSER_INFO_IN_CURRENT_WINDOW
 	if not "plugin_manager_console_icon" in settings:
 		settings["plugin_manager_console_icon"] = PLUGIN_HAS_CONSOLE_MARKER
 	if not "doubleclick_nick_display_to_change_nick" in settings:
@@ -2507,7 +2507,7 @@ def load_settings(filename):
 		BAD_NICKNAME_FALLBACK = settings["bad_nickname_fallback"]
 		PLUGIN_ISON = settings["enable_plugin_ison_event"]
 		SHOW_ISON_INFO_IN_CURRENT_WINDOW = settings["show_ison_reply_in_current_window"]
-		SHOW_LUSER_INFO_IN_CURRENT_WINDOW = settings["show_lusers_response_in_current_window"]
+		SHOW_LUSER_INFO_IN_CURRENT_WINDOW = settings["show_lusers_reply_in_current_window"]
 		PLUGIN_HAS_CONSOLE_MARKER = settings["plugin_manager_console_icon"]
 		DOUBLECLICK_NICK_DISPLAY = settings["doubleclick_nick_display_to_change_nick"]
 		PLUGIN_ISUPPORT = settings["enable_plugin_isupport_event"]

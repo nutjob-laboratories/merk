@@ -520,7 +520,7 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"_die</b>", f"Instructs the server to shut down. May only be issued by server operators" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"_connect SERVER PORT [REMOTE]</b>", f"Instructs the server to connect to another server. May only be issued by server operators" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"info [TARGET]</b>", f"Requests server information" ],
-		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME(S)...</b>", f"Displays if the specified nicknames are currently online" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME [NICKNAME...]</b>", f"Displays if the specified nicknames are currently online" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"links [REMOTE [MASK]]</b>", f"Requests a list of servers the server is connected to" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"_kill CLIENT COMMENT...</b>", f"Forcibly removes CLIENT from the network. May only be issued by IRC operators" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"lusers [MASK [SERVER]]</b>", f"Requests statistics about the server" ],
@@ -3515,18 +3515,22 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison' and len(tokens)>=2:
 			tokens.pop(0)
-			for t in tokens:
-				window.client.ison_request.append(t.lower())
+			if len(tokens)>1:
+				t = tokens.pop(0)
+				window.client.ison_request.append(t.casefold())
 				window.client.sendLine(f'ISON {t}')
+			for t in tokens:
+				window.client.ison_request.append(t.casefold())
+				window.client.batch.append(f'ISON {t}')
 			return True
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
-					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME(S)...")
+					t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME [NICKNAME...]")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
-			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME(S)...")
+			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"ison NICKNAME [NICKNAME...]")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -6764,6 +6768,16 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid nickname")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+			if target.casefold()==window.client.nickname.casefold():
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" is yourself")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is yourself")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 			if config.QUERY_CHECKS_FOR_ONLINE_STATUS:

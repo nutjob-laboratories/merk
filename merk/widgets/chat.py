@@ -3854,16 +3854,15 @@ class Window(QMainWindow):
 			else:
 				self.name_spacer.hide()
 
-	def disconnect(self,custom_message=None):
+	def disconnect(self,custom_message=None,do_not_ask=False):
 
 		if custom_message!=None:
 			if type(custom_message)!= type(''): custom_message = None
 
-		no_hostname = False
-		if not hasattr(self.client,"hostname"): no_hostname = True
-		if not self.client.hostname: no_hostname = True
-
-		do_disconnect = self.parent.askDisconnect(self.client)
+		if do_not_ask:
+			do_disconnect = True
+		else:
+			do_disconnect = self.parent.askDisconnect(self.client)
 
 		if do_disconnect:
 
@@ -3874,7 +3873,7 @@ class Window(QMainWindow):
 					if c.client==self.client:
 						window.hide()
 
-			if no_hostname:
+			if self.client.registered==False:
 				self.parent.quitting[self.client.client_id] = 0
 				self.client.quit()
 				self.parent.hideServerWindow(self.client)
