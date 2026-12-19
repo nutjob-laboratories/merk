@@ -232,6 +232,14 @@ Appearance:
 <td>Opens <code>PATH</code> in the default file manager</td>
 </tr>
 <tr>
+<td><code>/forcequit [MESSAGE]</code></td>
+<td>Immediately disconnects from server, and bypasses asking for disconnection</td>
+</tr>
+<tr>
+<td><code>/forcequitall [MESSAGE]</code></td>
+<td>Immediately disconnects from <i>all</i> servers, and bypasses asking for disconnection</td>
+</tr>
+<tr>
 <td><code>getfile ALIAS MESSAGE</code></td>
 <td>Shows an "open file" dialog, and stores the result in <code>ALIAS</code>. If no file is set, <code>ALIAS</code> will be set to <code>*</code>. This command is blocking. <strong>Can only be called from scripts</strong></td>
 </tr>

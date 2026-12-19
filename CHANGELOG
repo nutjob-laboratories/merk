@@ -12,6 +12,7 @@ What's new:
 - **New "page" in the Settings dialog: "Userlists"**. Since channel userlists have so many options for display, they have been given their own "page".
 - **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
 - **The output from the "print all incoming and outgoing data to `STDOUT`" advanced option is visually easier to understand**. There's an arrow before each line (pointing to the left for incoming data, and to the right for outgoing data), and colors have been added (lines with the server in red are incoming, and green are outgoing, and the background on the "arrows" is colored appropriately). Servers are shown in bold, and underlined. Sent and received data is shown in normal weight.
+- **New commands: `/forcequit` and `/forcequitall`**. These force the client to disconnect from a server or all servers, respectively, bypassing the "ask for disconnection" setting, if that setting is enabled.
 - **Many, *many* bugfixes**.
 
 |==============================================================================|
@@ -80,6 +81,10 @@ What's new:
   window with themselves.
 * Bugfix: the server disconnection system has been streamlined. Instead of there
   being TWO methods to disconnect, there's only one, now.
+* New commands: "/forcequit" and "/forcequitall". These commands force the
+  client to disconnect from one or all servers (respectively), bypassing the
+  "ask before disconnection" setting (if that setting is enabled). If the
+  "ask" setting is disabled, this will still disconnect from the server(s).
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

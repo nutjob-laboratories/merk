@@ -123,6 +123,8 @@ All of these commands can be issued in the client or from scripts, unless otherw
 | `/fade [SERVER] [WINDOW] PERCENTAGE`    | Sets transparency of a subwindow by `PERCENTAGE`. `SERVER` is optional if `WINDOW` belongs to the same context. Call without arguments to see current subwindow's transparency. Pass `&` as `WINDOW` to set the transparency of the server subwindow     |
 | `/find [TERMS]`                         | Finds filenames that can be found by other commands; use * for multi-character wildcards, and ? for single character wildcards   |
 | `/folder PATH`              | Opens `PATH` in the default file manager               |
+| `/forcequit [MESSAGE]`              | Immediately disconnects from server, and bypasses asking for disconnection             |
+| `/forcequitall [MESSAGE]`              | Immediately disconnects from *all* servers, and bypasses asking for disconnection             |
 | `getfile ALIAS MESSAGE...`           | Shows an "open file" dialog, and stores the result in `ALIAS`. If no file is set, `ALIAS` will be set to `*`. This command is blocking. *Can only be called by scripts*            |
 | `goto TARGET`                         | Moves execution of the script to `TARGET`. One of the only script-only commands that can be issued from an `if` command. *Can only be called from scripts*  |
 | `halt [MESSAGE...]`                       | Asks the user if they want to halt the script's execution, and displays an error `MESSAGE`. One of the only script-only commands that can be issued from an `if` command. *Can only be called from scripts*       |

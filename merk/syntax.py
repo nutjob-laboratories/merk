@@ -314,6 +314,8 @@ class MerkScriptHighlighter (QSyntaxHighlighter):
 			cmdsymbol+"ping",
 			cmdsymbol+"color",
 			cmdsymbol+"uncolor",
+			cmdsymbol+"forcequit",
+			cmdsymbol+"forcequitall",
 		]
 
 		script_only = [

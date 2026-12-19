@@ -355,6 +355,8 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 			config.ISSUE_COMMAND_SYMBOL+"ping": config.ISSUE_COMMAND_SYMBOL+"ping ",
 			config.ISSUE_COMMAND_SYMBOL+"color": config.ISSUE_COMMAND_SYMBOL+"color ",
 			config.ISSUE_COMMAND_SYMBOL+"uncolor": config.ISSUE_COMMAND_SYMBOL+"uncolor ",
+			config.ISSUE_COMMAND_SYMBOL+"forcequit": config.ISSUE_COMMAND_SYMBOL+"forcequit",
+			config.ISSUE_COMMAND_SYMBOL+"forcequitall": config.ISSUE_COMMAND_SYMBOL+"forcequitall",
 		}
 
 	# Remove the style command if the style editor is turned off 
@@ -547,6 +549,8 @@ def build_help_and_autocomplete(new_autocomplete=None,new_help=None):
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"ping NICKNAME</b>", f"Sends a CTCP PING to NICKNAME" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"color NICKNAME [COLOR]</b>", f"Colors a nickname in chat and userlists" ],
 		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"uncolor NICKNAME</b>", f"Removes a color from a nickname in chat and userlists" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"forcequit [MESSAGE]</b>", f"Immediately disconnects from server, and bypasses asking for disconnection" ],
+		[ "<b>"+config.ISSUE_COMMAND_SYMBOL+"forcequitall [MESSAGE]</b>", f"Immediately disconnects from <i>all</i> servers, and bypasses asking for disconnection" ],
 	]
 
 	if config.ENABLE_SCRIPTING_ENGINE:
@@ -5360,6 +5364,39 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			gui.disconnectAll(msg)
 			return True
 
+	# |---------------|
+	# | /forcequitall |
+	# |---------------|
+	if len(tokens)>=1:
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)==1:
+
+			msg = config.DEFAULT_QUIT_MESSAGE
+			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
+				buildTemporaryAliases(gui,window)
+				msg = interpolateAliases(msg)
+
+			gui.disconnectAll(msg,True)
+			return True
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)>=2:
+			tokens.pop(0)
+			msg = ' '.join(tokens)
+
+			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+
+			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
+				buildTemporaryAliases(gui,window)
+				msg = interpolateAliases(msg)
+
+			gui.disconnectAll(msg,True)
+			return True
+
 	# |---------|
 	# | /prints |
 	# |---------|
@@ -9433,8 +9470,6 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)==1:
 
-			if not gui.askDisconnect(window.client): return True
-
 			msg = config.DEFAULT_QUIT_MESSAGE
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -9447,12 +9482,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if len(msg)>0:
 				window.disconnect(msg)
 			else:
-				window.client.quit()
-				gui.quitting[window.client.client_id] = 0
+				window.disconnect(None)
 			return True
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)>=2:
-
-			if not gui.askDisconnect(window.client): return True
 			
 			tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9461,6 +9493,37 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
 			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 			window.disconnect(msg)
+			return True
+
+	# |------------|
+	# | /forcequit |
+	# |------------|
+	if len(tokens)>=1:
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)==1:
+
+			msg = config.DEFAULT_QUIT_MESSAGE
+			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
+				buildTemporaryAliases(gui,window)
+				msg = interpolateAliases(msg)
+
+			if len(msg)>0:
+				window.disconnect(msg,True)
+			else:
+				window.disconnect(None,True)
+			return True
+		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)>=2:
+			
+			tokens.pop(0)
+			msg = ' '.join(tokens)
+			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			window.disconnect(msg,True)
 			return True
 
 	# |-------|

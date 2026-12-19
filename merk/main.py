@@ -6570,7 +6570,7 @@ class Merk(QMainWindow):
 		else:
 			x = StylerDefaultDialog(self)
 
-	def disconnectAll(self,disco_msg=None):
+	def disconnectAll(self,disco_msg=None,force_discon=False):
 
 		if not isinstance(disco_msg,str): disco_msg = None
 
@@ -6582,8 +6582,32 @@ class Merk(QMainWindow):
 				c = w.widget()
 				dc.append(c.client)
 
-		if self.askDisconnectMulti(dc):
+		if force_discon==False:
+			if self.askDisconnectMulti(dc):
 
+				QApplication.setOverrideCursor(Qt.WaitCursor)
+
+				# Hide all windows
+				for window in self.MDI.subWindowList():
+					if hasattr(window,"widget"):
+						c = window.widget()
+						if hasattr(c,"window_type"):
+							if c.window_type==SERVER_WINDOW or c.window_type==PRIVATE_WINDOW or c.window_type==CHANNEL_WINDOW or c.window_type==LIST_WINDOW:
+								window.hide()
+
+				# Now disconnect from all servers
+				for window in self.MDI.subWindowList():
+					if hasattr(window,"widget"):
+						c = window.widget()
+						if hasattr(c,"window_type"):
+							if c.window_type==SERVER_WINDOW:
+								c.disconnect(disco_msg,True)
+
+					self.buildWindowbar()
+
+				QApplication.restoreOverrideCursor()
+		else:
+			
 			QApplication.setOverrideCursor(Qt.WaitCursor)
 
 			# Hide all windows
@@ -6618,45 +6642,46 @@ class Merk(QMainWindow):
 
 	def askDisconnect(self,client):
 
+		if not config.ASK_BEFORE_DISCONNECT: return True
+
 		no_hostname = False
 		if not hasattr(client,"hostname"): no_hostname = True
 		if not client.hostname: no_hostname = True
 
 		do_disconnect = True
 
-		if config.ASK_BEFORE_DISCONNECT:
-			msgBox = QMessageBox()
-			msgBox.setIconPixmap(QPixmap(APPLICATION_ICON))
-			msgBox.setWindowIcon(QIcon(APPLICATION_ICON))
-			if no_hostname:
-				msgBox.setText(f"""
-					Are you sure you want to disconnect from <b>{client.server}:{client.port}</b>?<br><br>
+		msgBox = QMessageBox()
+		msgBox.setIconPixmap(QPixmap(APPLICATION_ICON))
+		msgBox.setWindowIcon(QIcon(APPLICATION_ICON))
+		if no_hostname:
+			msgBox.setText(f"""
+				Are you sure you want to disconnect from <b>{client.server}:{client.port}</b>?<br><br>
 
-					This will leave all channels and close any open private chat sessions.
-					""")
-			else:
-				msgBox.setText(f"""
-					Are you sure you want to disconnect from <b>{client.hostname}</b>?<br><br>
+				This will leave all channels and close any open private chat sessions.
+				""")
+		else:
+			msgBox.setText(f"""
+				Are you sure you want to disconnect from <b>{client.hostname}</b>?<br><br>
 
-					This will leave all channels and close any open private chat sessions.
-					""")
-			msgBox.setWindowTitle("Disconnect")
+				This will leave all channels and close any open private chat sessions.
+				""")
+		msgBox.setWindowTitle("Disconnect")
 
-			default_button = msgBox.addButton(" Disconnect from server ", QMessageBox.AcceptRole)
-			msgBox.addButton(" Cancel ", QMessageBox.RejectRole)
-			msgBox.setDefaultButton(default_button)
+		default_button = msgBox.addButton(" Disconnect from server ", QMessageBox.AcceptRole)
+		msgBox.addButton(" Cancel ", QMessageBox.RejectRole)
+		msgBox.setDefaultButton(default_button)
 
-			f = default_button.font()
-			f.setBold(True)
-			default_button.setFont(f)
+		f = default_button.font()
+		f.setBold(True)
+		default_button.setFont(f)
 
-			label = msgBox.findChild(QLabel)
-			if label:
-				label.setWordWrap(True)
+		label = msgBox.findChild(QLabel)
+		if label:
+			label.setWordWrap(True)
 
-			rval = msgBox.exec()
-			if rval == QMessageBox.RejectRole:
-				do_disconnect = False
+		rval = msgBox.exec()
+		if rval == QMessageBox.RejectRole:
+			do_disconnect = False
 
 		return do_disconnect
 
@@ -6690,35 +6715,34 @@ class Merk(QMainWindow):
 
 		do_disconnect = True
 
-		if config.ASK_BEFORE_DISCONNECT:
-			msgBox = QMessageBox()
-			msgBox.setIconPixmap(QPixmap(APPLICATION_ICON))
-			msgBox.setWindowIcon(QIcon(APPLICATION_ICON))
-			msgBox.setText(f"""
-				Are you sure you want to disconnect from {cstr}?<br><br>
+		msgBox = QMessageBox()
+		msgBox.setIconPixmap(QPixmap(APPLICATION_ICON))
+		msgBox.setWindowIcon(QIcon(APPLICATION_ICON))
+		msgBox.setText(f"""
+			Are you sure you want to disconnect from {cstr}?<br><br>
 
-				This will leave all channels and close any open private chat sessions.
-			""")
-			msgBox.setWindowTitle("Disconnect")
+			This will leave all channels and close any open private chat sessions.
+		""")
+		msgBox.setWindowTitle("Disconnect")
 
-			if len(list_of_client)>1:
-				default_button = msgBox.addButton(" Disconnect from all servers ", QMessageBox.AcceptRole)
-			else:
-				default_button = msgBox.addButton(" Disconnect from server ", QMessageBox.AcceptRole)
-			msgBox.addButton(" Cancel ", QMessageBox.RejectRole)
-			msgBox.setDefaultButton(default_button)
+		if len(list_of_client)>1:
+			default_button = msgBox.addButton(" Disconnect from all servers ", QMessageBox.AcceptRole)
+		else:
+			default_button = msgBox.addButton(" Disconnect from server ", QMessageBox.AcceptRole)
+		msgBox.addButton(" Cancel ", QMessageBox.RejectRole)
+		msgBox.setDefaultButton(default_button)
 
-			f = default_button.font()
-			f.setBold(True)
-			default_button.setFont(f)
+		f = default_button.font()
+		f.setBold(True)
+		default_button.setFont(f)
 
-			label = msgBox.findChild(QLabel)
-			if label:
-				label.setWordWrap(True)
+		label = msgBox.findChild(QLabel)
+		if label:
+			label.setWordWrap(True)
 
-			rval = msgBox.exec()
-			if rval == QMessageBox.RejectRole:
-				do_disconnect = False
+		rval = msgBox.exec()
+		if rval == QMessageBox.RejectRole:
+			do_disconnect = False
 
 		return do_disconnect
 
