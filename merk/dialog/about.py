@@ -307,26 +307,48 @@ class Dialog(QDialog):
 		
 		self.credits_tab.setLayout(credLayout)
 
-		patron_list = QLabel(f"""
-			<p style="text-align: center; font-weight: bold;">
-				   Ilmari Lauhakangas, Boris, Michael, Jim<br>
-				   Kost, Terrence de Kat, Nick Peters, Ray<br>
-				   Hatfield, Brian, Harry Oxnard, Nancy<br>
-				   Hetrick, Nancy Golumbia, photoplasia,<br>
-				   Necrosand, Allison L Perrine, cipher,<br>
-				   robotmachine, Michael Clemens, phil,<br>
-				   Harry Oxnard, Tommy Olsen, Vincent,<br>
-				   Wayne Windsor, Drew Diller, dustmachine,<br>
-				   Toni Dewees, fox
-			</p>
-			""")
-		patron_list.setAlignment(Qt.AlignJustify)
-		patron_list.setOpenExternalLinks(True)
+		names = [
+			"Ilmari Lauhakangas", "Boris", "Michael", "Jim Kost",
+			"Terrence de Kat", "Nick Peters", "Ray Hatfield",
+			"Brian", "Harry Oxnard", "Nancy Hetrick", "Nancy Golumbia",
+			"photoplasia", "Necrosand", "Allison L Perrine", "cipher",
+			"robotmachine", "Michael Clemens", "phil", "Harry Oxnard",
+			"Tommy Olsen", "Vincent", "Wayne Windsor", "Drew Diller",
+			"dustmachine", "Toni Dewees", "fox",
+		]
+
+		names.sort(key=str.casefold)
+
+		def names_to_html(names):
+			return ", ".join(
+				f'<span style="font-weight: bold;"><small>{name}</small></span>'
+				for name in names
+			)
+
+		patron_list = QLabel()
+		patron_list.setTextFormat(Qt.RichText)
+		patron_list.setWordWrap(True)
+		patron_list.setAlignment(Qt.AlignHCenter)
+		patron_list.setText(names_to_html(names))
+
+		pdesc = f"""<small><i>Your donations make <b>{APPLICATION_NAME}</b> possible!</i></small>"""
+
+		patron_desc = QLabel()
+		patron_desc.setTextFormat(Qt.RichText)
+		patron_desc.setWordWrap(True)
+		patron_desc.setAlignment(Qt.AlignHCenter)
+		patron_desc.setText(pdesc)
 
 		patListLayout = QHBoxLayout()
-		patListLayout.addStretch()
 		patListLayout.addWidget(patron_list)
-		patListLayout.addStretch()
+
+		cdesc = f"""<small><i>Click below to donate to <b>{APPLICATION_NAME}</b>!</i></small>"""
+
+		coffee_desc = QLabel()
+		coffee_desc.setTextFormat(Qt.RichText)
+		coffee_desc.setWordWrap(True)
+		coffee_desc.setAlignment(Qt.AlignHCenter)
+		coffee_desc.setText(cdesc)
 
 		coffeeLayout = QHBoxLayout()
 		coffeeLayout.addStretch()
@@ -334,10 +356,11 @@ class Dialog(QDialog):
 		coffeeLayout.addStretch()
 
 		patronLayout = QVBoxLayout()
-		# patronLayout.addStretch()
+		patronLayout.addStretch()
+		patronLayout.addWidget(coffee_desc)
 		patronLayout.addLayout(coffeeLayout)
-		patronLayout.addWidget(QLabel(f"<center><big><b>The {APPLICATION_NAME} Support Society</b></big></center>"))
-		# patronLayout.addStretch()
+		patronLayout.addWidget(patron_desc)
+		patronLayout.addStretch()
 		patronLayout.addLayout(patListLayout)
 		patronLayout.addStretch()
 

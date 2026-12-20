@@ -1225,7 +1225,7 @@ def find_file(filename,extension):
 
 def is_valid_macro_name(name):
 	for c in AUTOCOMPLETE:
-		if c.lower()==config.ISSUE_COMMAND_SYMBOL+name: return False
+		if c.casefold()==config.ISSUE_COMMAND_SYMBOL+name.casefold(): return False
 	if contains_punctuation(name): return False
 	if ' ' in name: return False
 	return True
@@ -1237,7 +1237,7 @@ def is_valid_alias_name(name):
 
 def does_macro_name_exist(name):
 	for c in USER_MACROS:
-		if USER_MACROS[c].name.lower()==name: return True
+		if USER_MACROS[c].name.casefold()==name.casefold(): return True
 	return False
 
 def list_all_macros():
@@ -1312,21 +1312,21 @@ def check_for_sane_values(setting,value):
 	if type(value)==type(1):
 		if value<0: return INVALID_NEGATIVE
 
-	if setting==("query_command_timeout_milliseconds"):
+	if setting=="query_command_timeout_milliseconds":
 		if value<MINIMUM_QUERY_TIMEOUT:
 			return INVALID_TOO_SMALL
 		if value>MAXIMUM_QUERY_TIMEOUT:
 			return INVALID_TOO_BIG
 
-	if setting==("chat_message_max_length"):
+	if setting=="chat_message_max_length":
 		if value<MINIMUM_CHAT_LENGTH_TRIGGER:
 			return INVALID_TOO_SMALL
 
-	if setting==("minimum_application_font_point_size"):
+	if setting=="minimum_application_font_point_size":
 		if value<MINIMUM_FONT_POINT_SIZE:
 			return INVALID_TOO_SMALL
 
-	if setting==("userlist_width_in_characters"):
+	if setting=="userlist_width_in_characters":
 		if value<MINIMUM_USERLIST_WIDTH:
 			return INVALID_TOO_SMALL
 		
@@ -1356,15 +1356,15 @@ def check_for_sane_values(setting,value):
 		if value == 0:
 			return INVALID_ZERO
 
-	if setting==("maximum_log_view_size"):
+	if setting=="maximum_log_view_size":
 		if value>MAXIMUM_LOG_VIEW_SIZE:
 			return INVALID_TOO_BIG
 
-	if setting==("levenshtein_distance"):
+	if setting=="levenshtein_distance":
 		if value>MAXIMUM_LEVENSHTEIN:
 			return INVALID_TOO_BIG
 
-	if setting==("nick_attempts_during_registration"):
+	if setting=="nick_attempts_during_registration":
 		if value>MAXIMUM_NICK_ATTEMPTS:
 			return INVALID_TOO_BIG
 

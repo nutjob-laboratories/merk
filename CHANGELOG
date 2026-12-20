@@ -85,6 +85,18 @@ What's new:
   client to disconnect from one or all servers (respectively), bypassing the
   "ask before disconnection" setting (if that setting is enabled). If the
   "ask" setting is disabled, this will still disconnect from the server(s).
+* Bugfix: the "autocomplete all visible nicks" would sometimes NOT autocomplete
+  all visible nicks in channel windows.
+* Removed the option to toggle the "search install directory with commands"
+  setting from the "advanced" page in the "settings" dialog.
+* Moved the "scan for large logs at startup" from the "advanced" page to the
+  "application" section in the "settings" dialog.
+* Added a link to the "advanced" page in the "settings" dialog that opens the
+  current configuration directory in the default file manager.
+* Cleaned up the "settings" dialog layout considerably.
+* Made the "about" dialog's "patrons" tab more "programmatic", so that adding
+  new patrons is a lot easier.
+* Cleaned up the layout of the "about" dialog.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

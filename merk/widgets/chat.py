@@ -5314,11 +5314,16 @@ class TextInputWidget(QPlainTextEdit):
 						while left > 0 and re.match(r'[a-zA-Z0-9\[\]{}\|\\^\~\-_]', block_text[left - 1]):
 							left -= 1
 						text = block_text[left:end]
+
 						if config.AUTOCOMPLETE_ALL_NICKNAMES:
 							nicks = self.parent.client.all_visible_nicknames
+							if self.parent.window_type == CHANNEL_WINDOW: nicks = nicks + self.parent.nicks
+							nicks = list(dict.fromkeys(nicks))
 						else:
-							nicks = (self.parent.nicks if self.parent.window_type == CHANNEL_WINDOW 
-									 else self.parent.client.all_visible_nicknames)
+							if self.parent.window_type == CHANNEL_WINDOW:
+								nicks = self.parent.nicks
+							else:
+								nicks = self.parent.client.all_visible_nicknames
 						for nick in nicks:
 							if nick == self.parent.client.nickname and config.INCLUDE_SELF_IN_AUTOCOMPLETE==False:
 								continue
