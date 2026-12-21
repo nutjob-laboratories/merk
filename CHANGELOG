@@ -13,6 +13,7 @@ What's new:
 - **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
 - **The output from the "print all incoming and outgoing data to `STDOUT`" advanced option is visually easier to understand**. There's an arrow before each line (pointing to the left for incoming data, and to the right for outgoing data), and colors have been added (lines with the server in red are incoming, and green are outgoing, and the background on the "arrows" is colored appropriately). Servers are shown in bold, and underlined. Sent and received data is shown in normal weight.
 - **New commands: `/forcequit` and `/forcequitall`**. These force the client to disconnect from a server or all servers, respectively, bypassing the "ask for disconnection" setting, if that setting is enabled.
+- **The "blank" character is been changed back to `*`**. Basically, commands that contain the `*` character will no longer be interpreted as MERK "markdown". This is probably only interesting to power users. Please see the **MERK User Guide** for more information.
 - **Many, *many* bugfixes**.
 
 |==============================================================================|
@@ -97,6 +98,12 @@ What's new:
 * Made the "about" dialog's "patrons" tab more "programmatic", so that adding
   new patrons is a lot easier.
 * Cleaned up the layout of the "about" dialog.
+* Expanded some of the explanations in the MERK User Guide, and cleaned up some
+  of the layout in the document.
+* Bugfix: not all channel nicknames were highlighted in input.
+* The "blank" character has been changed back to "*" (from "&").
+* Bugfix: input in commands that contain "*" are no longer changed into MERK
+  "markdown".
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

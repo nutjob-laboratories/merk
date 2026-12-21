@@ -4296,14 +4296,6 @@ class Window(QMainWindow):
 			commands.buildTemporaryAliases(self.parent,self)
 			user_input = commands.interpolateAliases(user_input)
 
-		# Handle MERK markup
-		if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: user_input = markdown_to_irc(user_input)
-		if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: user_input = inject_irc_colors(user_input)
-		
-		# Add emojis to the message
-		if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: user_input = emojize(user_input,config.EMOJI_LANGUAGE)
-		if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: user_input = asciimojize(user_input)
-
 		# Pass the input (and window) to the parent
 		# to process input
 		if self.window_type!=SERVER_WINDOW:
@@ -5618,6 +5610,8 @@ class Highlighter(QSyntaxHighlighter):
 			for word_object in re.finditer(self.NICKS, text):
 				if self.parent.window_type!=CHANNEL_WINDOW or config.AUTOCOMPLETE_ALL_NICKNAMES:
 					hnicks = self.parent.client.all_visible_nicknames
+					if self.parent.window_type == CHANNEL_WINDOW: hnicks = hnicks + self.parent.nicks
+					hnicks = list(dict.fromkeys(hnicks))
 				else:
 					hnicks = self.parent.nicks
 				for nick in hnicks:

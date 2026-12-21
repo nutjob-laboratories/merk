@@ -103,7 +103,7 @@ Four libraries come bundled with **MERK**: [qt5reactor 0.6.3](https://github.com
 - **Automatic logging** of channels and private chats, stored as JSON with export to CSV, "human readable", or custom formats. Saved logs can be viewed in the application with support for IRC colors and formatting display, and clickable links
 - **Quality-of-life everywhere**: spell checking in 8 languages, autocomplete, [emoji](https://en.wikipedia.org/wiki/Emoji) and [ASCIImoji](https://asciimoji.com/) shortcodes, message filtering (hide JOIN/PART/QUIT and friends), audio notifications, and full IRC color support
 - **[MERK "markdown"](./COMMANDS.md#merk-markdown)** for injecting IRC colors and *italic*, **bold**, <span style="text-decoration: underline;">underline</span>, and ~~strikethrough~~ formatting into messages with plain text
-- **Over 80 commands** for use in the client or in scripts. See the [full command reference](./COMMANDS.md)
+- **Over 90 commands** for use in the client or in scripts. See the [full command reference](./COMMANDS.md)
 - **Open source** ([GPL 3](https://www.gnu.org/licenses/gpl-3.0.en.html)) with built-in documentation
 
 # Documentation

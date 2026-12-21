@@ -5542,225 +5542,6 @@ class Dialog(QDialog):
 
 		self.inputPage.setLayout(inputLayout)
 
-		# Spellcheck page
-
-		self.spellcheckPage = QWidget()
-
-		entry = QListWidgetItem()
-		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
-		entry.setText("Spellcheck")
-		entry.widget = self.spellcheckPage
-		entry.setIcon(QIcon(SPELLCHECK_ICON))
-		self.selector.addItem(entry)
-
-		self.stack.addWidget(self.spellcheckPage)
-
-		self.enableSpellcheck = HTMLCheckBox(self)
-		self.enableSpellcheck.setHtml(f"<b>Enable spellcheck</b>")
-		if config.ENABLE_SPELLCHECK: self.enableSpellcheck.setChecked(True)
-		self.enableSpellcheck.stateChanged.connect(self.changedSpellcheck)
-
-		self.englishSC = QRadioButton("English")
-		self.englishSC.toggled.connect(self.selEnglish)
-
-		self.frenchSC = QRadioButton("Française")
-		self.frenchSC.toggled.connect(self.selFrench)
-
-		self.spanishSC = QRadioButton("Español")
-		self.spanishSC.toggled.connect(self.selSpanish)
-
-		self.germanSC = QRadioButton("Deutsche")
-		self.germanSC.toggled.connect(self.selGerman)
-
-		self.portugueseSC = QRadioButton("Português")
-		self.portugueseSC.toggled.connect(self.selPortuguese)
-
-		self.italianSC = QRadioButton("Italiano")
-		self.italianSC.toggled.connect(self.selItalian)
-
-		self.dutchSC = QRadioButton("Nederlands")
-		self.dutchSC.toggled.connect(self.selDutch)
-
-		self.russianSC = QRadioButton("Русский")
-		self.russianSC.toggled.connect(self.selRussian)
-
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="en": self.englishSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="fr": self.frenchSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="es": self.spanishSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="de": self.germanSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="pt": self.portugueseSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="it": self.italianSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="nl": self.dutchSC.setChecked(True)
-		if config.DEFAULT_SPELLCHECK_LANGUAGE=="ru": self.russianSC.setChecked(True)
-
-		self.allowSpellcheck = HTMLCheckBox(self)
-		self.allowSpellcheck.setHtml(f"Show spellcheck settings in menus")
-		if config.ALLOW_MENUS_TO_CHANGE_SPELLCHECK_SETTINGS: self.allowSpellcheck.setChecked(True)
-		self.allowSpellcheck.stateChanged.connect(self.changedSpellcheck)
-
-		self.spellcheckDistance = QComboBox(self)
-		self.spellcheckDistance.addItem(f"{config.SPELLCHECKER_DISTANCE}")
-		if config.SPELLCHECKER_DISTANCE!=1: self.spellcheckDistance.addItem('1')
-		if config.SPELLCHECKER_DISTANCE!=2: self.spellcheckDistance.addItem('2')
-		if config.SPELLCHECKER_DISTANCE!=3: self.spellcheckDistance.addItem('3')
-		self.spellcheckDistance.currentIndexChanged.connect(self.distanceChange)
-
-		self.distanceLabel = QLabel("Levenshtein distance: ")
-
-		self.spellcheckColor = SyntaxTextColor('underline', "<b>Underline Color</b>",self.SPELLCHECK_UNDERLINE_COLOR,self)
-		self.spellcheckColor.syntaxChanged.connect(self.underlineChanged)
-
-		distanceLayout = QHBoxLayout()
-		distanceLayout.addStretch()
-		distanceLayout.addWidget(self.distanceLabel)
-		distanceLayout.addWidget(self.spellcheckDistance)
-		distanceLayout.addStretch()
-
-		b = self.font()
-		b.setBold(True)
-
-		i = self.font()
-		i.setItalic(True)
-
-		s = self.font()
-		s.setStrikeOut(True)
-
-		self.spellcheckBold = QCheckBox("Bold",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_BOLD: self.spellcheckBold.setChecked(True)
-		self.spellcheckBold.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckBold.setFont(b)
-
-		self.spellcheckItalics = QCheckBox("Italics",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_ITALICS: self.spellcheckItalics.setChecked(True)
-		self.spellcheckItalics.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckItalics.setFont(i)
-
-		self.spellcheckStrikout = QCheckBox("Strikeout",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_STRIKEOUT: self.spellcheckStrikout.setChecked(True)
-		self.spellcheckStrikout.stateChanged.connect(self.changedSpellcheck)
-		self.spellcheckStrikout.setFont(s)
-
-		self.spellcheckMissColor = QCheckBox("Underline color",self)
-		if config.SHOW_MISSPELLED_WORDS_IN_COLOR: self.spellcheckMissColor.setChecked(True)
-		self.spellcheckMissColor.stateChanged.connect(self.changedSpellcheck)
-
-		if not config.ENABLE_SPELLCHECK:
-			self.englishSC.setEnabled(False)
-			self.frenchSC.setEnabled(False)
-			self.spanishSC.setEnabled(False)
-			self.germanSC.setEnabled(False)
-			self.portugueseSC.setEnabled(False)
-			self.italianSC.setEnabled(False)
-			self.dutchSC.setEnabled(False)
-			self.russianSC.setEnabled(False)
-			self.allowSpellcheck.setEnabled(False)
-			self.distanceLabel.setEnabled(False)
-			self.spellcheckDistance.setEnabled(False)
-			self.spellcheckColor.setEnabled(False)
-			self.spellcheckBold.setEnabled(False)
-			self.spellcheckItalics.setEnabled(False)
-			self.spellcheckStrikout.setEnabled(False)
-			self.spellcheckMissColor.setEnabled(False)
-
-		langLayout = QFormLayout()
-		langLayout.setSpacing(0)
-		langLayout.addRow(self.englishSC, self.frenchSC)
-		langLayout.addRow(self.spanishSC, self.germanSC)
-		langLayout.addRow(self.portugueseSC, self.italianSC)
-		langLayout.addRow(self.dutchSC,self.russianSC)
-
-		lanSubLayout = QHBoxLayout()
-		lanSubLayout.setSpacing(10)
-		lanSubLayout.addStretch()
-		lanSubLayout.addLayout(langLayout)
-		lanSubLayout.addStretch()
-
-		spColorLayout = QHBoxLayout()
-		spColorLayout.setSpacing(0)
-		spColorLayout.addStretch()
-		spColorLayout.addWidget(self.spellcheckColor)
-		spColorLayout.addStretch()
-
-		spFormatLayout = QHBoxLayout()
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckBold)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckItalics)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckStrikout)
-		spFormatLayout.addStretch()
-		spFormatLayout.addWidget(self.spellcheckMissColor)
-		spFormatLayout.addStretch()
-
-		self.spellcheckDescription = QLabel(f"""
-			<small>
-			Misspelled words in the input widget are marked with a <b><span style='text-decoration: underline; color: {self.SPELLCHECK_UNDERLINE_COLOR};'>
-			colored underline</span></b>. <b>Right-click</b> on a <b>marked word</b> to get <b>suggestions to replace
-			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
-			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
-			longer words. The default <b>Levenshtein distance</b> is <b>{DEFAULT_LEVENSHTEIN}</b>.
-			</small>
-			
-			""")
-		self.spellcheckDescription.setWordWrap(True)
-		self.spellcheckDescription.setAlignment(Qt.AlignJustify)
-		self.spellcheckDescription.setOpenExternalLinks(True)
-
-		spellMaster = QHBoxLayout()
-		spellMaster.addStretch()
-		spellMaster.addWidget(self.enableSpellcheck)
-		spellMaster.addStretch()
-
-		spellMaster2 = QHBoxLayout()
-		spellMaster2.addStretch()
-		spellMaster2.addWidget(self.allowSpellcheck)
-		spellMaster2.addStretch()
-
-		spellSet = QVBoxLayout()
-		spellSet.setSpacing(2)
-		spellSet.addLayout(spellMaster)
-		spellSet.addWidget(QLabel(' '))
-		spellSet.addLayout(spellMaster2)
-		spellSet.addLayout(distanceLayout)
-
-		spellApp = QVBoxLayout()
-		spellApp.setSpacing(0)
-		spellApp.addLayout(spColorLayout)
-		spellApp.addLayout(spFormatLayout)
-
-		self.scLangDescription = QLabel(f"""
-			<small>
-			This sets the <b>default spellcheck language</b> for all subwindows. Individual server and chat subwindows can set their
-			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from this menu
-			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
-			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
-			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
-			to the new selected <b>language</b>.
-			</small>
-			
-			""")
-		self.scLangDescription.setWordWrap(True)
-		self.scLangDescription.setAlignment(Qt.AlignJustify)
-		self.scLangDescription.setOpenExternalLinks(True)
-
-		spellcheckLayout = QVBoxLayout()
-		spellcheckLayout.setSpacing(0)
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>spellcheck settings</b>"))
-		spellcheckLayout.addWidget(self.spellcheckDescription)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addLayout(spellSet)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>default spellcheck language</b>"))
-		spellcheckLayout.addWidget(self.scLangDescription)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addLayout(lanSubLayout)
-		spellcheckLayout.addWidget(QLabel(' '))
-		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>misspelled word appearance</b>"))
-		spellcheckLayout.addLayout(spellApp)
-		spellcheckLayout.addStretch()
-
-		self.spellcheckPage.setLayout(spellcheckLayout)
-
 		# Menubar page
 
 		self.menuPage = QWidget()
@@ -7240,6 +7021,225 @@ class Dialog(QDialog):
 
 		self.notificationsPage.setLayout(audioLayout)
 
+		# Spellcheck page
+
+		self.spellcheckPage = QWidget()
+
+		entry = QListWidgetItem()
+		entry.setTextAlignment(Qt.AlignHCenter|Qt.AlignVCenter)
+		entry.setText("Spellcheck")
+		entry.widget = self.spellcheckPage
+		entry.setIcon(QIcon(SPELLCHECK_ICON))
+		self.selector.addItem(entry)
+
+		self.stack.addWidget(self.spellcheckPage)
+
+		self.enableSpellcheck = HTMLCheckBox(self)
+		self.enableSpellcheck.setHtml(f"<b>Enable spellcheck</b>")
+		if config.ENABLE_SPELLCHECK: self.enableSpellcheck.setChecked(True)
+		self.enableSpellcheck.stateChanged.connect(self.changedSpellcheck)
+
+		self.englishSC = QRadioButton("English")
+		self.englishSC.toggled.connect(self.selEnglish)
+
+		self.frenchSC = QRadioButton("Française")
+		self.frenchSC.toggled.connect(self.selFrench)
+
+		self.spanishSC = QRadioButton("Español")
+		self.spanishSC.toggled.connect(self.selSpanish)
+
+		self.germanSC = QRadioButton("Deutsche")
+		self.germanSC.toggled.connect(self.selGerman)
+
+		self.portugueseSC = QRadioButton("Português")
+		self.portugueseSC.toggled.connect(self.selPortuguese)
+
+		self.italianSC = QRadioButton("Italiano")
+		self.italianSC.toggled.connect(self.selItalian)
+
+		self.dutchSC = QRadioButton("Nederlands")
+		self.dutchSC.toggled.connect(self.selDutch)
+
+		self.russianSC = QRadioButton("Русский")
+		self.russianSC.toggled.connect(self.selRussian)
+
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="en": self.englishSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="fr": self.frenchSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="es": self.spanishSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="de": self.germanSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="pt": self.portugueseSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="it": self.italianSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="nl": self.dutchSC.setChecked(True)
+		if config.DEFAULT_SPELLCHECK_LANGUAGE=="ru": self.russianSC.setChecked(True)
+
+		self.allowSpellcheck = HTMLCheckBox(self)
+		self.allowSpellcheck.setHtml(f"Show spellcheck settings in menus")
+		if config.ALLOW_MENUS_TO_CHANGE_SPELLCHECK_SETTINGS: self.allowSpellcheck.setChecked(True)
+		self.allowSpellcheck.stateChanged.connect(self.changedSpellcheck)
+
+		self.spellcheckDistance = QComboBox(self)
+		self.spellcheckDistance.addItem(f"{config.SPELLCHECKER_DISTANCE}")
+		if config.SPELLCHECKER_DISTANCE!=1: self.spellcheckDistance.addItem('1')
+		if config.SPELLCHECKER_DISTANCE!=2: self.spellcheckDistance.addItem('2')
+		if config.SPELLCHECKER_DISTANCE!=3: self.spellcheckDistance.addItem('3')
+		self.spellcheckDistance.currentIndexChanged.connect(self.distanceChange)
+
+		self.distanceLabel = QLabel("Levenshtein distance: ")
+
+		self.spellcheckColor = SyntaxTextColor('underline', "<b>Underline Color</b>",self.SPELLCHECK_UNDERLINE_COLOR,self)
+		self.spellcheckColor.syntaxChanged.connect(self.underlineChanged)
+
+		distanceLayout = QHBoxLayout()
+		distanceLayout.addStretch()
+		distanceLayout.addWidget(self.distanceLabel)
+		distanceLayout.addWidget(self.spellcheckDistance)
+		distanceLayout.addStretch()
+
+		b = self.font()
+		b.setBold(True)
+
+		i = self.font()
+		i.setItalic(True)
+
+		s = self.font()
+		s.setStrikeOut(True)
+
+		self.spellcheckBold = QCheckBox("Bold",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_BOLD: self.spellcheckBold.setChecked(True)
+		self.spellcheckBold.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckBold.setFont(b)
+
+		self.spellcheckItalics = QCheckBox("Italics",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_ITALICS: self.spellcheckItalics.setChecked(True)
+		self.spellcheckItalics.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckItalics.setFont(i)
+
+		self.spellcheckStrikout = QCheckBox("Strikeout",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_STRIKEOUT: self.spellcheckStrikout.setChecked(True)
+		self.spellcheckStrikout.stateChanged.connect(self.changedSpellcheck)
+		self.spellcheckStrikout.setFont(s)
+
+		self.spellcheckMissColor = QCheckBox("Underline color",self)
+		if config.SHOW_MISSPELLED_WORDS_IN_COLOR: self.spellcheckMissColor.setChecked(True)
+		self.spellcheckMissColor.stateChanged.connect(self.changedSpellcheck)
+
+		if not config.ENABLE_SPELLCHECK:
+			self.englishSC.setEnabled(False)
+			self.frenchSC.setEnabled(False)
+			self.spanishSC.setEnabled(False)
+			self.germanSC.setEnabled(False)
+			self.portugueseSC.setEnabled(False)
+			self.italianSC.setEnabled(False)
+			self.dutchSC.setEnabled(False)
+			self.russianSC.setEnabled(False)
+			self.allowSpellcheck.setEnabled(False)
+			self.distanceLabel.setEnabled(False)
+			self.spellcheckDistance.setEnabled(False)
+			self.spellcheckColor.setEnabled(False)
+			self.spellcheckBold.setEnabled(False)
+			self.spellcheckItalics.setEnabled(False)
+			self.spellcheckStrikout.setEnabled(False)
+			self.spellcheckMissColor.setEnabled(False)
+
+		langLayout = QFormLayout()
+		langLayout.setSpacing(0)
+		langLayout.addRow(self.englishSC, self.frenchSC)
+		langLayout.addRow(self.spanishSC, self.germanSC)
+		langLayout.addRow(self.portugueseSC, self.italianSC)
+		langLayout.addRow(self.dutchSC,self.russianSC)
+
+		lanSubLayout = QHBoxLayout()
+		lanSubLayout.setSpacing(10)
+		lanSubLayout.addStretch()
+		lanSubLayout.addLayout(langLayout)
+		lanSubLayout.addStretch()
+
+		spColorLayout = QHBoxLayout()
+		spColorLayout.setSpacing(0)
+		spColorLayout.addStretch()
+		spColorLayout.addWidget(self.spellcheckColor)
+		spColorLayout.addStretch()
+
+		spFormatLayout = QHBoxLayout()
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckBold)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckItalics)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckStrikout)
+		spFormatLayout.addStretch()
+		spFormatLayout.addWidget(self.spellcheckMissColor)
+		spFormatLayout.addStretch()
+
+		self.spellcheckDescription = QLabel(f"""
+			<small>
+			Misspelled words in the input widget are marked with a <b><span style='text-decoration: underline; color: {self.SPELLCHECK_UNDERLINE_COLOR};'>
+			colored underline</span></b>. <b>Right-click</b> on a <b>marked word</b> to get <b>suggestions to replace
+			the word with</b> or to <b>add that word to the built-in dictionary</b>. The <b><a href=\"https://en.wikipedia.org/wiki/Levenshtein_distance\">
+			Levenshtein distance</a></b> setting sets how the spellchecker finds suggestions to replace misspelled words; lower numbers are better for
+			longer words. The default <b>Levenshtein distance</b> is <b>{DEFAULT_LEVENSHTEIN}</b>.
+			</small>
+			
+			""")
+		self.spellcheckDescription.setWordWrap(True)
+		self.spellcheckDescription.setAlignment(Qt.AlignJustify)
+		self.spellcheckDescription.setOpenExternalLinks(True)
+
+		spellMaster = QHBoxLayout()
+		spellMaster.addStretch()
+		spellMaster.addWidget(self.enableSpellcheck)
+		spellMaster.addStretch()
+
+		spellMaster2 = QHBoxLayout()
+		spellMaster2.addStretch()
+		spellMaster2.addWidget(self.allowSpellcheck)
+		spellMaster2.addStretch()
+
+		spellSet = QVBoxLayout()
+		spellSet.setSpacing(2)
+		spellSet.addLayout(spellMaster)
+		spellSet.addWidget(QLabel(' '))
+		spellSet.addLayout(spellMaster2)
+		spellSet.addLayout(distanceLayout)
+
+		spellApp = QVBoxLayout()
+		spellApp.setSpacing(0)
+		spellApp.addLayout(spColorLayout)
+		spellApp.addLayout(spFormatLayout)
+
+		self.scLangDescription = QLabel(f"""
+			<small>
+			This sets the <b>default spellcheck language</b> for all subwindows. Individual server and chat subwindows can set their
+			"own" <b>spellcheck language</b> from the <b>input options menu</b>; the <b>language</b> selected from this menu
+			will be active for that subwindow only, until the subwindow closes. All server and chat subwindows, when created,
+			will use the <b>default language</b> selected here until changed. If this setting is changed while <b>{APPLICATION_NAME}</b>
+			is connected to one or more servers, all server and chat subwindows will have their <b>spellcheck language</b> set
+			to the new selected <b>language</b>.
+			</small>
+			
+			""")
+		self.scLangDescription.setWordWrap(True)
+		self.scLangDescription.setAlignment(Qt.AlignJustify)
+		self.scLangDescription.setOpenExternalLinks(True)
+
+		spellcheckLayout = QVBoxLayout()
+		spellcheckLayout.setSpacing(0)
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>spellcheck settings</b>"))
+		spellcheckLayout.addWidget(self.spellcheckDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addLayout(spellSet)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>default spellcheck language</b>"))
+		spellcheckLayout.addWidget(self.scLangDescription)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addLayout(lanSubLayout)
+		spellcheckLayout.addWidget(QLabel(' '))
+		spellcheckLayout.addWidget(textSeparatorLabel(self,"<b>misspelled word appearance</b>"))
+		spellcheckLayout.addLayout(spellApp)
+		spellcheckLayout.addStretch()
+
+		self.spellcheckPage.setLayout(spellcheckLayout)
+
 		# Scripting
 
 		self.scriptingPage = QWidget()
@@ -7535,12 +7535,12 @@ class Dialog(QDialog):
 		scriptingLayout.addWidget(self.aliasDescription)
 		scriptingLayout.addStretch()
 		scriptingLayout.addLayout(aLayout)
+		scriptingLayout.addStretch()
+		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>enable/disable commands</b>"))
+		scriptingLayout.addLayout(cmdListLayout)
 		scriptingLayout.addWidget(QLabel(' '))
 		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>miscellaneous settings</b>"))
 		scriptingLayout.addLayout(aLayout2)
-		scriptingLayout.addWidget(QLabel(' '))
-		scriptingLayout.addWidget(textSeparatorLabel(self,"<b>enable/disable commands</b>"))
-		scriptingLayout.addLayout(cmdListLayout)
 		scriptingLayout.addStretch()
 
 		self.scriptingPage.setLayout(scriptingLayout)
@@ -8261,7 +8261,8 @@ class Dialog(QDialog):
 
 		self.stack.addWidget(self.miscPage)
 
-		self.enableEmojis = QCheckBox("Enable emojis",self)
+		self.enableEmojis = HTMLCheckBox(self)
+		self.enableEmojis.setHtml(f"Enable emojis")
 		if config.ENABLE_EMOJI_SHORTCODES: self.enableEmojis.setChecked(True)
 		self.enableEmojis.stateChanged.connect(self.changedEmoji)
 
@@ -8277,7 +8278,8 @@ class Dialog(QDialog):
 		self.emojiDescription.setAlignment(Qt.AlignJustify)
 		self.emojiDescription.setOpenExternalLinks(True)
 
-		self.enableAscii = QCheckBox("Enable ASCIImojis",self)
+		self.enableAscii = HTMLCheckBox(self)
+		self.enableAscii.setHtml(f"Enable ASCIImojis")
 		if config.ENABLE_ASCIIMOJI_SHORTCODES: self.enableAscii.setChecked(True)
 		self.enableAscii.stateChanged.connect(self.changedEmoji)
 
@@ -8351,11 +8353,13 @@ class Dialog(QDialog):
 		self.mdDescription.setAlignment(Qt.AlignJustify)
 		self.mdDescription.setOpenExternalLinks(True)
 
-		self.useMd = QCheckBox("Enable markdown",self)
+		self.useMd = HTMLCheckBox(self)
+		self.useMd.setHtml(f"Enable markdown")
 		if config.ENABLE_MARKDOWN_MARKUP: self.useMd.setChecked(True)
 		self.useMd.stateChanged.connect(self.changedSettingInputMenu)
 
-		self.useIRCc = QCheckBox("Enable IRC color",self)
+		self.useIRCc = HTMLCheckBox(self)
+		self.useIRCc.setHtml(f"Enable IRC color")
 		if config.ENABLE_IRC_COLOR_MARKUP: self.useIRCc.setChecked(True)
 		self.useIRCc.stateChanged.connect(self.changedSettingInputMenu)
 
@@ -8401,7 +8405,7 @@ class Dialog(QDialog):
 		miscLayout.addWidget(QLabel(' '))
 		miscLayout.addLayout(escLayout)
 		miscLayout.addStretch()
-		miscLayout.addWidget(textSeparatorLabel(self,"<b>markdown and IRC color \"markup\"</b>"))
+		miscLayout.addWidget(textSeparatorLabel(self,"<b>markdown and IRC color \"markup\" input</b>"))
 		miscLayout.addLayout(inputOptionsLayout)
 		miscLayout.addStretch()
 		miscLayout.addWidget(textSeparatorLabel(self,"<b>channel list search</b>"))

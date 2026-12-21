@@ -3477,7 +3477,6 @@ class Merk(QMainWindow):
 		if commands.handleCommonCommands(self,window,user_input): return
 
 		if len(user_input)>0:
-
 			if config.COMMAND_ERROR_PROTECTION:
 				if user_input.strip().startswith(config.ISSUE_COMMAND_SYMBOL):
 					# Allow users to "escape" the initial "issue command symbol"
@@ -3494,6 +3493,15 @@ class Merk(QMainWindow):
 						user_input = user_input.replace(config.ISSUE_COMMAND_SYMBOL,'',1)
 
 			# Client has issued a chat message, so send it
+
+			# Handle MERK markup
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: user_input = markdown_to_irc(user_input)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: user_input = inject_irc_colors(user_input)
+			
+			# Add emojis to the message
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: user_input = emojize(user_input,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: user_input = asciimojize(user_input)
+
 			window.client.msg(window.name, user_input)
 
 			# Write private messages to the server window, if the

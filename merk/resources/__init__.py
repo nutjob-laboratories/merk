@@ -272,7 +272,7 @@ STRING_ENCODING_LIST                = sorted(set(encodings_list) | extra_encodin
 LOG_AND_STYLE_FILENAME_DELIMITER    = "-"
 
 PRIVATE_MESSAGE_INDICATOR           = "&rarr;"
-BLANK_OR_SERVER_WINDOW_SYMBOL       = '&'
+BLANK_OR_SERVER_WINDOW_SYMBOL       = '*'
 
 HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
 
