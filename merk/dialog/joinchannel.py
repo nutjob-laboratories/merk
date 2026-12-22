@@ -71,6 +71,15 @@ class Dialog(QDialog):
 			self.name = QChannelEdit()
 		else:
 			self.name = QNoSpaceLineEdit()
+
+		if config.PREVENT_ILLEGAL_CHANNELS:
+			if hasattr(self.parent,"client"):
+				if self.parent.client.channellen>0:
+					self.name.setMaxLength(self.parent.client.channellen)
+			self.name.setText('#')
+			self.name.setFocus()
+
+			QTimer.singleShot(0, self.name.deselect)
 	
 		self.keyLabel = QLabel("<b>Key:</b>")
 		self.key = QNoSpaceLineEdit()

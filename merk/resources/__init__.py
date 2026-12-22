@@ -269,9 +269,13 @@ encodings_list                      = sorted({
 extra_encodings                     = {"utf-8", "utf-16", "utf-16le", "utf-16be", "ascii", "latin-1", "iso-8859-1"}
 STRING_ENCODING_LIST                = sorted(set(encodings_list) | extra_encodings)
 
+DEFAULT_PRIMARY_ENCODING			= 'utf-8'
+DEFAULT_SECONDARY_ENCODING			= 'iso-8859-1'
+
 LOG_AND_STYLE_FILENAME_DELIMITER    = "-"
 
-PRIVATE_MESSAGE_INDICATOR           = "&rarr;"
+PRIVATE_MESSAGE_INDICATOR           = "&rarr; "
+PRIVATE_MESSAGE_INDIC_LOG			= "-> "
 BLANK_OR_SERVER_WINDOW_SYMBOL       = '*'
 
 HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
@@ -279,6 +283,8 @@ HOSTMASK_DETECTION_REGEX = re.compile(r"^[^!\s,@]+![^@\s,]+@[^,\s]+$")
 PING_RESULT_PRECISION               = ".2f"
 
 DEFAULT_FONT_KERNING                = 100
+
+DEFAULT_NO_AWAY_MESSAGE				= "Away"
 
 # |---------------------------|
 # | Message display templates |
@@ -675,6 +681,7 @@ INVALID_ZERO                        = 17
 INVALID_TOO_SMALL                   = 18
 INVALID_TOO_BIG                     = 19
 INVALID_NEGATIVE                    = 20
+INVALID_BLANK	                    = 21
 ALL_VALID_SETTINGS                  = 0
 
 # Plugin method error codes
@@ -784,8 +791,7 @@ MAXIMUM_ERRONEOUS_NICKNAME_LENGTH   = 9
 USERLIST_ICON_SIZE_ADDON            = 5
 STYLE_COLOR_BUTTON_ADDON_SIZE       = 0
 SETTINGS_BUTTON_ADDON_SIZE          = 6
-OPTION_BUTTON_ICON_SIZE             = 10
-OPTION_BUTTON_BUTTON_SIZE           = 15
+OPTION_BUTTON_DIFFERENCE            = 5
 CHANNEL_STATUS_ICON_SIZE_PERCENT    = 0.95
 CHANNEL_ID_ITEM_ADDON_HEIGHT        = 4
 MAXIMUM_USERLIST_PERCENTAGE         = 0.95
@@ -2687,6 +2693,31 @@ def ignoreItemHtml(text):
 # | All other functions |
 # |---------------------|
 
+def is_valid_message_target(value, client):
+	if not isinstance(value, str) or not value:
+		return False
+
+	if value[0] in "&#+!":
+		channellen = client.channellen
+		if channellen and len(value) > channellen:
+			return False
+
+		return all(
+			0x21 <= ord(char) <= 0x7E and char != ","
+			for char in value
+		)
+
+	nicklen = client.nicklen
+	first_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz[]\\`_^{|}"
+	other_chars = first_chars + "0123456789-"
+
+	return (
+		isinstance(nicklen, int)
+		and len(value) <= nicklen
+		and value[0] in first_chars
+		and all(char in other_chars for char in value[1:])
+	)
+
 def terminal_outgoing_data(data):
 	return f"\x1b[1;4;92m{data}\x1b[0m"
 
@@ -2856,10 +2887,18 @@ def convert_irc_color_to_html(text):
 
 	return "".join(result)
 
-def is_invalid_channel(s):
-	if ',' in s: return True
-	if string_has_irc_formatting_codes(s): return True
-	return False
+def is_invalid_channel(value,client):
+	if not isinstance(value, str) or not value or value[0] not in "&#+!":
+		return True
+
+	channellen = client.channellen
+	if channellen and len(value) > channellen:
+		return True
+
+	return not all(
+		0x21 <= ord(char) <= 0x7E and char != ","
+		for char in value
+	)
 
 def string_has_irc_formatting_codes(data):
 	for code in ["\x03","\x02","\x1D","\x1F","\x0F","\x1E"]:

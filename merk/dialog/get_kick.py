@@ -43,6 +43,26 @@ class EmojiAutocomplete(QPlainTextEdit):
 
 		self.parent = args[0]
 
+		self.max_chars = 0
+		self.textChanged.connect(self._enforce_limit)
+
+	def setLimit(self,maxchars):
+		self.max_chars = maxchars
+
+	def _enforce_limit(self):
+		if self.max_chars==0: return
+		text = self.toPlainText()
+		if len(text) > self.max_chars:
+			cursor = self.textCursor()
+			position = min(cursor.position(), self.max_chars)
+
+			self.blockSignals(True)
+			self.setPlainText(text[:self.max_chars])
+			cursor = self.textCursor()
+			cursor.setPosition(position)
+			self.setTextCursor(cursor)
+			self.blockSignals(False)
+
 	def keyPressEvent(self,event):
 
 		# BUGFIX: the user can "drag" the view "down"
@@ -165,6 +185,10 @@ class Dialog(QDialog):
 		self.kick.setWordWrapMode(QTextOption.NoWrap)
 		self.kick.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.kick.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+
+		if hasattr(self.parent,"client"):
+			if self.parent.client.kicklen>0:
+				self.kick.setLimit(self.parent.client.kicklen)
 
 		kickLayout.addWidget(self.kickLabel)
 		kickLayout.addStretch()

@@ -345,7 +345,7 @@ PLUGIN_CLOSE = True
 PLUGIN_ME = True
 PLUGIN_ERROR = True
 PYTHON_AUTOINDENT = True
-PYTHON_SHOW_WHITESPACE = False
+PYTHON_SHOW_WHITESPACE = True
 EDITOR_WORDWRAP = False
 OVERWRITE_PLUGINS_ON_IMPORT = False
 DEFAULT_PYTHON_INDENT = "    "
@@ -451,8 +451,8 @@ ALLOW_PRINT_TO_ALL_WINDOWS = True
 CONNECTION_TIMEOUT = 120
 TIMEOUT_CONNECTIONS = True
 PRESERVE_SPACING_FOR_DISPLAY = True
-FALLBACK_DECODING_TYPE = "iso-8859-1"
-DECODING_TYPE = "utf-8"
+FALLBACK_DECODING_TYPE = DEFAULT_SECONDARY_ENCODING
+DECODING_TYPE = DEFAULT_PRIMARY_ENCODING
 LOG_IGNORED_USERS = True
 ALWAYS_USE_SASL_LOGINS = True
 GET_BOTS_ON_CHANNEL_JOIN = True
@@ -667,7 +667,7 @@ def build_settings():
 		"overwrite_files_on_plugin_import": OVERWRITE_PLUGINS_ON_IMPORT,
 		"editor_word_wrap": EDITOR_WORDWRAP,
 		"python_editor_auto_indent": PYTHON_AUTOINDENT,
-		"python_editor_show_whitespace": PYTHON_SHOW_WHITESPACE,
+		"python_editor_display_whitespace": PYTHON_SHOW_WHITESPACE,
 		"enable_plugin_error_event": PLUGIN_ERROR,
 		"enable_plugin_me_event": PLUGIN_ME,
 		"enable_plugin_close_event": PLUGIN_CLOSE,
@@ -1290,8 +1290,8 @@ def patch_settings(settings):
 		settings["editor_word_wrap"] = EDITOR_WORDWRAP
 	if not "python_editor_auto_indent" in settings:
 		settings["python_editor_auto_indent"] = PYTHON_AUTOINDENT
-	if not "python_editor_show_whitespace" in settings:
-		settings["python_editor_show_whitespace"] = PYTHON_SHOW_WHITESPACE
+	if not "python_editor_display_whitespace" in settings:
+		settings["python_editor_display_whitespace"] = PYTHON_SHOW_WHITESPACE
 	if not "enable_plugin_error_event" in settings:
 		settings["enable_plugin_error_event"] = PLUGIN_ERROR
 	if not "enable_plugin_me_event" in settings:
@@ -2521,7 +2521,7 @@ def load_settings(filename):
 		OVERWRITE_PLUGINS_ON_IMPORT = settings["overwrite_files_on_plugin_import"]
 		EDITOR_WORDWRAP = settings["editor_word_wrap"]
 		PYTHON_AUTOINDENT = settings["python_editor_auto_indent"]
-		PYTHON_SHOW_WHITESPACE = settings["python_editor_show_whitespace"]
+		PYTHON_SHOW_WHITESPACE = settings["python_editor_display_whitespace"]
 		PLUGIN_ERROR = settings["enable_plugin_error_event"]
 		PLUGIN_ME = settings["enable_plugin_me_event"]
 		PLUGIN_CLOSE = settings["enable_plugin_close_event"]

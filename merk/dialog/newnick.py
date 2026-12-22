@@ -83,6 +83,11 @@ class Dialog(QDialog):
 		nameLayout.addStretch()
 		nameLayout.addWidget(self.name)
 
+		if config.PREVENT_ILLEGAL_NICKNAMES:
+			if hasattr(self.parent,"client"):
+				if self.parent.client.nicklen>0:
+					self.name.setMaxLength(self.parent.client.nicklen)
+
 		self.savenick = QCheckBox("Save nickname as default",self)
 		self.savenick.stateChanged.connect(self.clickSave)
 

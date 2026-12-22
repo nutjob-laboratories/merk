@@ -2491,6 +2491,7 @@ class Merk(QMainWindow):
 				if client.last_interaction>config.AUTOAWAY_TIME:
 					if not client.is_away:
 						msg = config.DEFAULT_AWAY_MESSAGE
+						if len(msg.strip())==0: msg = DEFAULT_NO_AWAY_MESSAGE
 						if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 							w = self.getServerSubWindow(client)
 							if w:

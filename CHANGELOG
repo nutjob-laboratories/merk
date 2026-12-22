@@ -13,7 +13,17 @@ What's new:
 - **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
 - **The output from the "print all incoming and outgoing data to `STDOUT`" advanced option is visually easier to understand**. There's an arrow before each line (pointing to the left for incoming data, and to the right for outgoing data), and colors have been added (lines with the server in red are incoming, and green are outgoing, and the background on the "arrows" is colored appropriately). Servers are shown in bold, and underlined. Sent and received data is shown in normal weight.
 - **New commands: `/forcequit` and `/forcequitall`**. These force the client to disconnect from a server or all servers, respectively, bypassing the "ask for disconnection" setting, if that setting is enabled.
-- **The "blank" character is been changed back to `*`**. Basically, commands that contain the `*` character will no longer be interpreted as MERK "markdown". This is probably only interesting to power users. Please see the **MERK User Guide** for more information.
+- **The "blank" character has been changed back to `*`**. Basically, commands that contain the `*` character will no longer be interpreted as MERK "markdown". This is probably only interesting to power users. Please see the **MERK User Guide** for more information.
+- **The user's nickname color in the current text style can now be changed in the userlist right-click menu**.
+- **The official ASCII "logo" has been changed**. This is simply `MERK IRC` in the "ANSI Shadow" font, as seen at [Text to ASCII Art Generator](https://patorjk.com/software/taag/).
+- **The built-in Python editor now displays whitespace by default**.
+- **`/query` now checks if the target of the command is online before opening a private message window**. This uses ISON and/or the "visible" nickname list to determine if the target is available to chat. This behavior can be disabled in the "settings" dialog.
+- **`/ison` and `/lusers` now display their output in the currently active window by default**.
+- **The "set nickname" dialog now will attempt to limit the number of characters to the server's maximum nickname length. This behavior can be disabled if the "prevent illegal nickname input" is disabled.
+- **The "join channel" dialog now will attempt to limit the number of characters to the server's maximum channel name length. This behavior can be disabled if the "prevent illegal channel name input" is disabled.
+- **The "kick" and "kick & ban" dialogs now limit the number of characters to the server's maximum kick message length. This cannot be disabled.
+- **The "away message" dialog now limits the number of characters to the server's maximum away message length. This cannot be disabled.
+- **The "topic editor"  now limits the number of characters to the server's maximum topic length. This cannot be disabled.
 - **Many, *many* bugfixes**.
 
 |==============================================================================|
@@ -104,6 +114,41 @@ What's new:
 * The "blank" character has been changed back to "*" (from "&").
 * Bugfix: input in commands that contain "*" are no longer changed into MERK
   "markdown".
+* Removed the option to change the alias interpolation symbol from the settings
+  dialog.
+* Tweaked the size of the "input options" menu icon.
+* Added an option to change the user's nickname text style color from the 
+  userlist right-click menu.
+* Changed the official ASCII "logo" in the application launcher, README file,
+  and the documentation.
+* Added the donation link to the "-h/--help" command-line display.
+* The Python editor now displays whitespace by default.
+* Bugfix: the "/join" channel did not honor the "check for invalid channel
+  names" setting in certain circumstances.
+* Changed how the "is this a valid channel name" check works for the "/join"
+  command.
+* Bugfix: "/query" no longer checks for the validity of the nickname before
+  issuing the ISON command or opening up the window (if ISON checks are turned
+  off), because this could break interacting with virtual users in some BNCs.
+* Added a space the the active window private message display, and added a space
+  to the PM indicator in the Log Manager.
+* The "settings" dialog makes it clearer what EXACTLY is disabled when certain
+  settings are enabled or disabled. For example, disabling plugins now sets all
+  the controls on the "plugins" page to "disabled".
+* The "change nickname" dialog will now attempt to limit how many characters
+  can be entered to the maximum nickname length of the server. This can be
+  controlled with the "prevent illegal nickname input" setting.
+* The "join channel" dialog will now attempt to limit how many characters can
+  be entered to the maximum channel name length of the server. This can be
+  controlled with the "prevent illegal channel name input" setting.
+* The "kick" and "kick & ban" dialog now limits the length of the kick message
+  to the server's maximum kick message limit.
+* The "away message" dialog now limits the length of the away message to the
+  server's maximum away message limit.
+* Bugfix: if the default away message is blank, and no away message has been
+  provided by the user, the application will use "Away" as the away message.
+* The "topic editor" now limits the length of the topic to the server's maximum
+  topic length.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

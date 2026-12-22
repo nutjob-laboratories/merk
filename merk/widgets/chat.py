@@ -489,6 +489,10 @@ class Window(QMainWindow):
 			self.topic.returnPressed.connect(self.handleTopicInput)
 			self.topic.setReadOnly(True)
 
+			# Limit topic length to the maximum
+			if hasattr(self,"client"):
+				if self.client.topiclen>0: self.topic.setLimit(self.client.topiclen)
+
 			# Set topic editors color to the same as the
 			# window background
 			col = self.parent.palette().color(QPalette.Background).name()
@@ -579,8 +583,8 @@ class Window(QMainWindow):
 
 		self.settingsButton = QPushButton(QIcon(self.parent.options_icon),"")
 		self.settingsButton.setFocusPolicy(Qt.NoFocus)
-		self.settingsButton.setIconSize(QSize(self.input.height()-OPTION_BUTTON_ICON_SIZE,self.input.height()))
-		self.settingsButton.setFixedSize(self.input.height()-OPTION_BUTTON_BUTTON_SIZE,self.input.height())
+		self.settingsButton.setIconSize(QSize(self.input.height()-OPTION_BUTTON_DIFFERENCE,self.input.height()))
+		self.settingsButton.setFixedSize(int(self.input.height()/2)-OPTION_BUTTON_DIFFERENCE,self.input.height())
 		self.settingsButton.setToolTip("Input options")
 		self.settingsButton.setMenu(self.settingsMenu)
 		self.settingsButton.setFlat(True)
@@ -2114,8 +2118,8 @@ class Window(QMainWindow):
 			self.input.updateGeometry()
 
 		if hasattr(self,"input"):
-			self.settingsButton.setMinimumHeight(self.input.height()-OPTION_BUTTON_BUTTON_SIZE)
-			self.settingsButton.setMaximumHeight(self.input.height()-OPTION_BUTTON_BUTTON_SIZE)
+			self.settingsButton.setMinimumHeight(self.input.height())
+			self.settingsButton.setMaximumHeight(self.input.height())
 			self.settingsButton.updateGeometry()
 
 		icon_dimensions = int(fm.height()*CHANNEL_STATUS_ICON_SIZE_PERCENT)
@@ -2657,6 +2661,13 @@ class Window(QMainWindow):
 
 		return text[:i], text[i:end]
 
+	def menuChangeSelfColor(self):
+		newcolor = QColorDialog.getColor(QColor(styles.parseColor(self.style['self'])))
+		if newcolor.isValid():
+			self.style['self'] = replace_first_style_color(self.style['self'],newcolor.name())
+			styles.saveStyle(self.client,self.name,self.style,False)
+			self.applyStyle()
+
 	def showUserlistMenu(self,user,position):
 		user_nick = ''
 		user_hostmask = None
@@ -3141,6 +3152,14 @@ class Window(QMainWindow):
 						act = QAction(QIcon(HIDE_MENU_ICON),"Remove color", self)
 						act.triggered.connect(lambda : self.menuDoColor(user_nick,user_hostmask))
 						ucMenu.addAction(act)
+
+		if user_nick==self.client.nickname:
+			if config.USE_STYLE_COLOR_FOR_SELF_IN_USERLISTS or config.HIGHLIGHT_NICKS_IN_CHAT: 
+				ucMenu = self.userlist_menu.addMenu(QIcon(COLOR_ICON),"Nickname color")
+				c = styles.parseColor(self.style['self'])
+				act = QAction(colorSquareIcon(f"{c}"),"Change color", self)
+				act.triggered.connect(self.menuChangeSelfColor)
+				ucMenu.addAction(act)
 
 		copyMenu = self.userlist_menu.addMenu(QIcon(CLIPBOARD_ICON),"Copy to clipboard")
 
@@ -3895,7 +3914,7 @@ class Window(QMainWindow):
 			self.parent.buildWindowbar()
 
 	def changeNick(self):
-		newnick = dialog.NewNickDialog(self.client.nickname,self.parent)
+		newnick = dialog.NewNickDialog(self.client.nickname,self)
 		if newnick:
 			self.client.setNick(newnick)
 
@@ -3924,6 +3943,7 @@ class Window(QMainWindow):
 				self.away_button.setToolTip("Set status to \"back\"")
 				self.away_button.setIcon(QIcon(GO_BACK_ICON))
 				msg = config.DEFAULT_AWAY_MESSAGE
+				if len(msg.strip())==0: msg = DEFAULT_NO_AWAY_MESSAGE
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
@@ -3936,7 +3956,7 @@ class Window(QMainWindow):
 				self.client.away_msg = msg
 
 	def joinChannel(self):
-		channel_info = dialog.JoinChannelDialog(self.parent)
+		channel_info = dialog.JoinChannelDialog(self)
 		if channel_info:
 			if channel_info[0][:1]=='#' or channel_info[0][:1]=='&' or channel_info[0][:1]=='!' or channel_info[0][:1]=='+':
 				self.client.join(channel_info[0],channel_info[1])
@@ -4607,8 +4627,10 @@ def buildServerSettingsMenu(self,client):
 	cmds = client.cmds # list
 	casemapping = client.casemapping
 	maxmodes = client.maxmodes
-	ircv3 = client.ircv3
+	ircv3 = client.ircv3 # list
 	nicklen = client.nicklen
+	ackmodules = client.acknowledged_cap # list
+	reqmodules = client.requested_cap # list
 
 	optionsMenu = QMenu("Server information")
 
@@ -4817,12 +4839,12 @@ def buildServerSettingsMenu(self,client):
 		font.setBold(True)
 		ircv3menu.menuAction().setFont(font)
 
-	client.requested_cap.sort()
-	client.acknowledged_cap.sort()
+	reqmodules.sort()
+	ackmodules.sort()
 
-	if len(client.requested_cap)>0:
+	if len(reqmodules)>0:
 		capmenu = QMenu("Requested",self)
-		for c in client.requested_cap:
+		for c in reqmodules:
 			e = plainTextAction(self,f"{c}")
 			capmenu.addAction(e)
 		capmenu.setStyle(ScrollableMenuStyle())
@@ -4832,9 +4854,9 @@ def buildServerSettingsMenu(self,client):
 		font.setBold(True)
 		capmenu.menuAction().setFont(font)
 
-	if len(client.acknowledged_cap)>0:
+	if len(ackmodules)>0:
 		capmenu = QMenu("Acknowledged",self)
-		for c in client.acknowledged_cap:
+		for c in ackmodules:
 			e = plainTextAction(self,f"{c}")
 			capmenu.addAction(e)
 		capmenu.setStyle(ScrollableMenuStyle())
@@ -4867,6 +4889,26 @@ class TopicEdit(QPlainTextEdit):
 		self.verticalScrollBar().valueChanged.connect(self.lock_vertical_position)
 
 		self.highlighter = syntax.IRCFullHighlighter(self.document())
+
+		self.max_chars = 0
+		self.textChanged.connect(self._enforce_limit)
+
+	def setLimit(self,maxchars):
+		self.max_chars = maxchars
+
+	def _enforce_limit(self):
+		if self.max_chars==0: return
+		text = self.toPlainText()
+		if len(text) > self.max_chars:
+			cursor = self.textCursor()
+			position = min(cursor.position(), self.max_chars)
+
+			self.blockSignals(True)
+			self.setPlainText(text[:self.max_chars])
+			cursor = self.textCursor()
+			cursor.setPosition(position)
+			self.setTextCursor(cursor)
+			self.blockSignals(False)
 
 	def refresh(self):
 		self.setText(self.parent.channel_topic)

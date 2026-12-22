@@ -1312,6 +1312,13 @@ def check_for_sane_values(setting,value):
 	if type(value)==type(1):
 		if value<0: return INVALID_NEGATIVE
 
+	if not setting in (
+		"mdi_workspace_background",
+		"subwindow_background",
+	):
+		if type(value)==type('') and value.strip()=='':
+			return INVALID_BLANK
+
 	if setting=="query_command_timeout_milliseconds":
 		if value<MINIMUM_QUERY_TIMEOUT:
 			return INVALID_TOO_SMALL
@@ -6797,16 +6804,6 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" appears to be a channel name and not a nickname")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
-			if not is_allowed_nickname(target):
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}query: \"{target}\" is not a valid nickname")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
-				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid nickname")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				return True
 			if target.casefold()==window.client.nickname.casefold():
 				if is_script:
 					add_halt(script_id)
@@ -6853,6 +6850,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				tokens.pop(0)
 				target = tokens.pop(0)
 				msg = ' '.join(tokens)
+
+				# if not is_valid_message_target(target,window.client):
+				# 	if is_script:
+				# 		add_halt(script_id)
+				# 		if config.DISPLAY_SCRIPT_ERRORS:
+				# 			t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}msg: \"{target}\" is not a valid message target")
+				# 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				# 		return True
+				# 	t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid message target")
+				# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				# 	return True
+				
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
@@ -7389,6 +7398,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						reason = "value is too big"
 					elif check==INVALID_NEGATIVE:
 						reason = "value cannot be less than zero"
+					elif check==INVALID_BLANK:
+						reason = "value cannot be an empty string"
 					elif check==INVALID_IMAGE:
 						supported_formats = QImageReader.supportedImageFormats()
 						all_filetypes = []
@@ -8459,8 +8470,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if w:
 						displayed = True
 						if config.PROMPT_FOR_AWAY_MESSAGE:
-							x = Away(gui)
-							msg = x.get_away_information(gui)
+							x = Away(window)
+							msg = x.get_away_information(window)
 							if msg:
 								if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 								if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -8494,8 +8505,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					if w:
 						displayed = True
 						if config.PROMPT_FOR_AWAY_MESSAGE:
-							x = Away(gui)
-							msg = x.get_away_information(gui)
+							x = Away(window)
+							msg = x.get_away_information(window)
 							if msg:
 								if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 								if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -8602,8 +8613,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)==1:
 			if config.PROMPT_FOR_AWAY_MESSAGE:
-				x = Away(gui)
-				msg = x.get_away_information(gui)
+				x = Away(window)
+				msg = x.get_away_information(window)
 				if msg:
 					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -8617,6 +8628,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			else:
 				msg = config.DEFAULT_AWAY_MESSAGE
+				if len(msg.strip())==0: msg = DEFAULT_NO_AWAY_MESSAGE
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
@@ -9346,6 +9358,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
+
+			# if not is_valid_message_target(target,window.client):
+			# 	if is_script:
+			# 		add_halt(script_id)
+			# 		if config.DISPLAY_SCRIPT_ERRORS:
+			# 			t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}notice: \"{target}\" is not a valid message target")
+			# 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			# 		return True
+			# 	t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid message target")
+			# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			# 	return True
+
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
@@ -9371,6 +9395,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
+
+			# if not is_valid_message_target(target,window.client):
+			# 	if is_script:
+			# 		add_halt(script_id)
+			# 		if config.DISPLAY_SCRIPT_ERRORS:
+			# 			t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}msg: \"{target}\" is not a valid message target")
+			# 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			# 		return True
+			# 	t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid message target")
+			# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			# 	return True
+
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
 			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
@@ -9562,7 +9598,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 			# Check if nickname is too long
-			if window.client.nicklen>0:
+			if window.client.nicklen>0 and config.PREVENT_ILLEGAL_NICKNAMES:
 				if len(newnick)>window.client.nicklen:
 					if is_script:
 						add_halt(script_id)
@@ -9657,7 +9693,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			channel = tokens.pop(0)
 
 			if config.PREVENT_ILLEGAL_CHANNELS:
-				if is_invalid_channel(channel):
+				if is_invalid_channel(channel,window.client):
 					if is_script:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
@@ -9700,16 +9736,17 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			channel = tokens.pop(0)
 			key = tokens.pop(0)
 
-			if is_invalid_channel(channel):
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: \"{channel}\" is not a valid channel name")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			if config.PREVENT_ILLEGAL_CHANNELS:
+				if is_invalid_channel(channel,window.client):
+					if is_script:
+						add_halt(script_id)
+						if config.DISPLAY_SCRIPT_ERRORS:
+							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}join: \"{channel}\" is not a valid channel name")
+							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+						return True
+					t = Message(ERROR_MESSAGE,'',f"\"{channel}\" is not a valid channel name")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				t = Message(ERROR_MESSAGE,'',f"\"{channel}\" is not a valid channel name")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				return True
 
 			# Check to see if the user is trying to /join the
 			# channel from the same channel they are in
