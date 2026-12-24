@@ -571,7 +571,7 @@ class IRC_Connection(irc.IRCClient):
 					if config.ACCELERATE_SERVER_FETCH:
 						# If the request list is large, add another WHOIS
 						# request to the batch list
-						if len(self.do_whois)>config.ACCELERATE_SERVER_FETCH_TRIGGER: self.do_user_info_batch()
+						if len(self.do_whois)>=config.ACCELERATE_SERVER_FETCH_TRIGGER: self.do_user_info_batch()
 
 		# Trigger the uptime event
 		self.gui.uptime(self,self.uptime)
@@ -1437,7 +1437,7 @@ class IRC_Connection(irc.IRCClient):
 
 		# Build and sort the channel and "all
 		# visibile nickname" lists
-		self.all_visible_nicknames = []
+		all_visible_nicknames = []
 		if channel in self.all_nicks:
 			cleaned = []
 			for n in self.all_nicks[channel]:
@@ -1463,7 +1463,7 @@ class IRC_Connection(irc.IRCClient):
 				# Add to both the channel list and
 				# the "all visible" nick list
 				cleaned.append(nick)
-				self.all_visible_nicknames.append(nick)
+				all_visible_nicknames.append(nick)
 
 			# Sort the now "cleaned" per-channel nicklist
 			self.all_nicks[channel] = sorted(cleaned,key=str.lower)
@@ -1473,10 +1473,10 @@ class IRC_Connection(irc.IRCClient):
 				if hasattr(window,"widget"):
 					c = window.widget()
 					if c.window_type==PRIVATE_WINDOW:
-						if not c.name in self.all_visible_nicknames: self.all_visible_nicknames.append(c.name)
+						if not c.name in all_visible_nicknames: all_visible_nicknames.append(c.name)
 
 		# Sort the list of all visible nicknames
-		self.all_visible_nicknames = sorted(list(set(self.all_visible_nicknames)),key=str.lower)
+		self.all_visible_nicknames = sorted(list(set(all_visible_nicknames)),key=str.lower)
 
 		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN:
 			for channel in self.all_nicks:

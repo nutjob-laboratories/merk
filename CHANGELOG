@@ -2,32 +2,6 @@
 |                                    0.500.250                                 |
 |------------------------------------------------------------------------------|
 
-What's new:
-
-- **Channel status colors are now used for plain text userlists**. These are the same colors selected for "regular" userlists. This can be toggled, and is turned on by default. If turned off, the channel status icon is colored in the normal text color.
-- **Unprivileged nicknames in userlists can now appear without any spacing**. Turned off by default. This allows users to more closely mimic "old school" IRC clients.
-- **Channel userlist settings now have their own "page" in the Settings dialog**.
-- **The Settings dialog "pages" have been re-arranged**. More commonly used settings now appear towards the top of the "list".
-- **Descriptions in the Settings dialog have been expanded**. Many options have had their text re-written, and more descriptions have been added.
-- **New "page" in the Settings dialog: "Userlists"**. Since channel userlists have so many options for display, they have been given their own "page".
-- **Users that are only in private chats with the client are now considered "visible"**. Previously, the "autocomplete all visible nicknames" option would only include nicknames that were in the same channels as the client; this has been expanded to include nicknames that are also only in private chats with the client, and not any channels.
-- **The output from the "print all incoming and outgoing data to `STDOUT`" advanced option is visually easier to understand**. There's an arrow before each line (pointing to the left for incoming data, and to the right for outgoing data), and colors have been added (lines with the server in red are incoming, and green are outgoing, and the background on the "arrows" is colored appropriately). Servers are shown in bold, and underlined. Sent and received data is shown in normal weight.
-- **New commands: `/forcequit` and `/forcequitall`**. These force the client to disconnect from a server or all servers, respectively, bypassing the "ask for disconnection" setting, if that setting is enabled.
-- **The "blank" character has been changed back to `*`**. Basically, commands that contain the `*` character will no longer be interpreted as MERK "markdown". This is probably only interesting to power users. Please see the **MERK User Guide** for more information.
-- **The user's nickname color in the current text style can now be changed in the userlist right-click menu**.
-- **The official ASCII "logo" has been changed**. This is simply `MERK IRC` in the "ANSI Shadow" font, as seen at [Text to ASCII Art Generator](https://patorjk.com/software/taag/).
-- **The built-in Python editor now displays whitespace by default**.
-- **`/query` now checks if the target of the command is online before opening a private message window**. This uses ISON and/or the "visible" nickname list to determine if the target is available to chat. This behavior can be disabled in the "settings" dialog.
-- **`/ison` and `/lusers` now display their output in the currently active window by default**.
-- **The "set nickname" dialog now will attempt to limit the number of characters to the server's maximum nickname length. This behavior can be disabled if the "prevent illegal nickname input" is disabled.
-- **The "join channel" dialog now will attempt to limit the number of characters to the server's maximum channel name length. This behavior can be disabled if the "prevent illegal channel name input" is disabled.
-- **The "kick" and "kick & ban" dialogs now limit the number of characters to the server's maximum kick message length. This cannot be disabled.
-- **The "away message" dialog now limits the number of characters to the server's maximum away message length. This cannot be disabled.
-- **The "topic editor"  now limits the number of characters to the server's maximum topic length. This cannot be disabled.
-- **MERK now "spams" less commands for support features**. **MERK** will now check to make sure that a given server supports bot identification before requesting user bot status.
-- **User data fetching is faster**. By default, the client will try and fetch user data from the server every 3 seconds, rather than every 5. This can be changed in the "settings" dialog, and can also be disabled. Also, user data is now fetched "randomly", rather than in alphabetical order.
-- **Many, *many* bugfixes**.
-
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
 |==============================================================================|
@@ -163,8 +137,9 @@ What's new:
   to fetch user data from the server.
 * Added settings to "accelerate" user data fetching: if the "user data request"
   list is too large, MERK will request data for two users at a time until the
-  request list is more managable. This can be turned off in the configuration
-  file or with the "/config" command.
+  request list is more manageable. This can be turned off in the "settings"
+  dialog or with the "/config" command. The limit for "unmanageable" is set at
+  more than 50 users (which can also be set in the "settings" dialog).
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

@@ -1413,10 +1413,16 @@ class Dialog(QDialog):
 			self.fetchFreqLabel.setEnabled(True)
 			self.fetchFreq.setEnabled(True)
 			self.fetchFreqLabelSpec.setEnabled(True)
+			self.accelFetch.setEnabled(True)
+			self.fetchAccel.setEnabled(True)
+			self.fetchAccelLabelSpec.setEnabled(True)
 		else:
 			self.fetchFreqLabel.setEnabled(False)
 			self.fetchFreq.setEnabled(False)
 			self.fetchFreqLabelSpec.setEnabled(False)
+			self.accelFetch.setEnabled(False)
+			self.fetchAccel.setEnabled(False)
+			self.fetchAccelLabelSpec.setEnabled(False)
 		self.changed.show()
 		self.boldApply()
 		self.rerender = True
@@ -1424,6 +1430,12 @@ class Dialog(QDialog):
 
 	def updateFreq(self,state):
 		self.USER_DATA_FETCH_FREQUENCY = self.fetchFreq.value()
+		self.changed.show()
+		self.boldApply()
+		self.rerender = True
+
+	def updateAccel(self,state):
+		self.ACCELERATE_SERVER_FETCH_TRIGGER = self.fetchAccel.value()
 		self.changed.show()
 		self.boldApply()
 		self.rerender = True
@@ -2841,6 +2853,7 @@ class Dialog(QDialog):
 		self.ULIST_HALFOP_COLOR = config.ULIST_HALFOP_COLOR
 		self.ULIST_PROTECTED_COLOR = config.ULIST_PROTECTED_COLOR
 		self.ONLY_SET_KERNING_TO_CHAT = config.ONLY_SET_KERNING_TO_CHAT
+		self.ACCELERATE_SERVER_FETCH_TRIGGER = config.ACCELERATE_SERVER_FETCH_TRIGGER
 
 		LINK_TO_GUIDE = bytearray(QUrl.fromLocalFile(resource_path("./merk/resources/MERK_User_Guide.pdf")).toEncoded()).decode()
 
@@ -3660,6 +3673,21 @@ class Dialog(QDialog):
 		self.showNetLinks.setHtml(f"Show known links to network homepages")
 		if config.SHOW_LINKS_TO_NETWORK_WEBPAGES: self.showNetLinks.setChecked(True)
 		self.showNetLinks.stateChanged.connect(self.changedSettingStatusBar)
+
+		self.accelFetch = HTMLCheckBox(self)
+		self.accelFetch.setHtml(f"Accelerate fetching if list has ")
+		if config.ACCELERATE_SERVER_FETCH: self.accelFetch.setChecked(True)
+		self.fetchAccelLabelSpec = QLabel("<big><b>+</b></big> users")
+		self.fetchAccel = QSpinBox()
+		self.fetchAccel.setRange(25,200)
+		self.fetchAccel.setValue(self.ACCELERATE_SERVER_FETCH_TRIGGER)
+		self.fetchAccel.valueChanged.connect(self.updateAccel)
+
+		accelLayout = QHBoxLayout()
+		accelLayout.addWidget(self.accelFetch)
+		accelLayout.addWidget(self.fetchAccel)
+		accelLayout.addWidget(self.fetchAccelLabelSpec)
+		accelLayout.addStretch()
 		
 		self.fetchFreqLabel = QLabel("Fetch user data every ")
 		self.fetchFreqLabelSpec = QLabel(" seconds")
@@ -3674,10 +3702,13 @@ class Dialog(QDialog):
 		freqLayout.addWidget(self.fetchFreqLabelSpec)
 		freqLayout.addStretch()
 
-		if not config.GET_HOSTMASKS_ON_CHANNEL_JOIN:
+		if not config.GET_HOSTMASKS_ON_CHANNEL_JOIN and not config.GET_BOTS_ON_CHANNEL_JOIN:
 			self.fetchFreqLabel.setEnabled(False)
 			self.fetchFreq.setEnabled(False)
 			self.fetchFreqLabelSpec.setEnabled(False)
+			self.accelFetch.setEnabled(False)
+			self.fetchAccel.setEnabled(False)
+			self.fetchAccelLabelSpec.setEnabled(False)
 
 		self.delayReconnect = QCheckBox("Delay automatic reconnection by",self)
 		if config.DELAY_AUTO_RECONNECTION: self.delayReconnect.setChecked(True)
@@ -3858,6 +3889,7 @@ class Dialog(QDialog):
 		autoFetch.setSpacing(0)
 		autoFetch.addWidget(self.autoHostmasks)
 		autoFetch.addWidget(self.autoBots)
+		autoFetch.addLayout(accelLayout)
 		autoFetch.addLayout(freqLayout)
 
 		self.erroneousDescription = QLabel(f"""
@@ -3891,13 +3923,13 @@ class Dialog(QDialog):
 		connectionsLayout.setSpacing(0)
 		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>connection settings</b>"))
 		connectionsLayout.addLayout(csLayout)
-		connectionsLayout.addWidget(QLabel(' '))
+		connectionsLayout.addStretch()
 		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>fetch user data from server</b>"))
 		connectionsLayout.addLayout(autoFetch)
-		connectionsLayout.addWidget(QLabel(' '))
+		connectionsLayout.addStretch()
 		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>server channel list</b>"))
 		connectionsLayout.addLayout(listLayout)
-		connectionsLayout.addWidget(QLabel(' '))
+		connectionsLayout.addStretch()
 		connectionsLayout.addWidget(textSeparatorLabel(self,"<b>erroneous nickname fallback</b>"))
 		connectionsLayout.addLayout(errLayout)
 		connectionsLayout.addStretch()
@@ -9246,6 +9278,8 @@ class Dialog(QDialog):
 		config.SPACE_USERLIST_NICKS = self.alignUnprivileged.isChecked()
 		config.WINDOWBAR_ITALICS_ACTIVE_WINDOW = self.windowBarItalix.isChecked()
 		config.QUERY_CHECKS_FOR_ONLINE_STATUS = self.queryCheck.isChecked()
+		config.ACCELERATE_SERVER_FETCH = self.accelFetch.isChecked()
+		config.ACCELERATE_SERVER_FETCH_TRIGGER = self.ACCELERATE_SERVER_FETCH_TRIGGER
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR
