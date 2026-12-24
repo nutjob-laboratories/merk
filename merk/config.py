@@ -286,7 +286,7 @@ ENABLE_WAIT_COMMAND = True
 ELIDE_AWAY_MSG_IN_USERLIST_CONTEXT = True
 ELIDE_HOSTMASK_IN_USERLIST_CONTEXT = True
 USERLIST_CONTEXT_MENU = True
-USER_DATA_FETCH_FREQUENCY = 5
+USER_DATA_FETCH_FREQUENCY = 3
 DO_NOT_SHOW_SERVER_IN_TITLE = False
 SHOW_CONNECTIONS_IN_SYSTRAY_MENU = True
 SHOW_LOGS_IN_WINDOWS_MENU = True
@@ -505,9 +505,13 @@ SPACE_USERLIST_NICKS = True
 WINDOWBAR_ITALICS_ACTIVE_WINDOW = False
 QUERY_COMMAND_TIMEOUT = DEFAULT_QUERY_TIMEOUT
 QUERY_CHECKS_FOR_ONLINE_STATUS = True
+ACCELERATE_SERVER_FETCH = True
+ACCELERATE_SERVER_FETCH_TRIGGER = 50
 
 def build_settings():
 	settings = {
+		"fetch_accelerate": ACCELERATE_SERVER_FETCH,
+		"fetch_accelerate_trigger": ACCELERATE_SERVER_FETCH_TRIGGER,
 		"query_command_checks_if_online": QUERY_CHECKS_FOR_ONLINE_STATUS,
 		"query_command_timeout_milliseconds": QUERY_COMMAND_TIMEOUT,
 		"windowbar_italics_active_window": WINDOWBAR_ITALICS_ACTIVE_WINDOW,
@@ -972,6 +976,10 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "fetch_accelerate" in settings:
+		settings["fetch_accelerate"] = ACCELERATE_SERVER_FETCH
+	if not "fetch_accelerate_trigger" in settings:
+		settings["fetch_accelerate_trigger"] = ACCELERATE_SERVER_FETCH_TRIGGER
 	if not "query_command_checks_if_online" in settings:
 		settings["query_command_checks_if_online"] = QUERY_CHECKS_FOR_ONLINE_STATUS
 	if not "query_command_timeout_milliseconds" in settings:
@@ -2353,6 +2361,8 @@ def load_settings(filename):
 	global WINDOWBAR_ITALICS_ACTIVE_WINDOW
 	global QUERY_COMMAND_TIMEOUT
 	global QUERY_CHECKS_FOR_ONLINE_STATUS
+	global ACCELERATE_SERVER_FETCH
+	global ACCELERATE_SERVER_FETCH_TRIGGER
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2362,6 +2372,8 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		ACCELERATE_SERVER_FETCH = settings["fetch_accelerate"]
+		ACCELERATE_SERVER_FETCH_TRIGGER = settings["fetch_accelerate_trigger"]
 		QUERY_CHECKS_FOR_ONLINE_STATUS = settings["query_command_checks_if_online"]
 		QUERY_COMMAND_TIMEOUT = settings["query_command_timeout_milliseconds"]
 		WINDOWBAR_ITALICS_ACTIVE_WINDOW = settings["windowbar_italics_active_window"]

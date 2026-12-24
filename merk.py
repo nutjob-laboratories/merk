@@ -96,6 +96,7 @@ else:
      ██║     ██║     ██║██╔══╝  ██║╚██╗██║   ██║   
      ╚██████╗███████╗██║███████╗██║ ╚████║   ██║   
       ╚═════╝╚══════╝╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝   
+
 Version {APPLICATION_VERSION}
 
 Graphical IRC client for Windows, Linux, and macOS

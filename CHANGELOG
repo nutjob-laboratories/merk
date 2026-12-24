@@ -24,6 +24,8 @@ What's new:
 - **The "kick" and "kick & ban" dialogs now limit the number of characters to the server's maximum kick message length. This cannot be disabled.
 - **The "away message" dialog now limits the number of characters to the server's maximum away message length. This cannot be disabled.
 - **The "topic editor"  now limits the number of characters to the server's maximum topic length. This cannot be disabled.
+- **MERK now "spams" less commands for support features**. **MERK** will now check to make sure that a given server supports bot identification before requesting user bot status.
+- **User data fetching is faster**. By default, the client will try and fetch user data from the server every 3 seconds, rather than every 5. This can be changed in the "settings" dialog, and can also be disabled. Also, user data is now fetched "randomly", rather than in alphabetical order.
 - **Many, *many* bugfixes**.
 
 |==============================================================================|
@@ -149,6 +151,20 @@ What's new:
   provided by the user, the application will use "Away" as the away message.
 * The "topic editor" now limits the length of the topic to the server's maximum
   topic length.
+* Changed the "fetch user data" frequency default from every 5 seconds, to every
+  3 seconds. This should speed up how fast MERK fetches hostmask/bot data,
+  without putting too much strain on servers. The setting has been changed for
+  ALL installs.
+* Moved the code that sets who gets an automated WHOIS request from the NAMES
+  reply code to the NAMES END reply code.
+* The client now checks to make sure the server supports bot detection before
+  requesting user bot status.
+* Bugfix: occasionally, when joining a server/channel, the client would not try
+  to fetch user data from the server.
+* Added settings to "accelerate" user data fetching: if the "user data request"
+  list is too large, MERK will request data for two users at a time until the
+  request list is more managable. This can be turned off in the configuration
+  file or with the "/config" command.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.200                                 |

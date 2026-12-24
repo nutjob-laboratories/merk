@@ -1319,6 +1319,14 @@ def check_for_sane_values(setting,value):
 		if type(value)==type('') and value.strip()=='':
 			return INVALID_BLANK
 
+	if setting=="fetch_accelerate_trigger":
+		if value<25: return INVALID_TOO_SMALL
+		if value>200: return INVALID_TOO_BIG
+
+	if setting=="fetch_user_data_frequency":
+		if value<2: return INVALID_TOO_SMALL
+		if value>60: return INVALID_TOO_BIG
+
 	if setting=="query_command_timeout_milliseconds":
 		if value<MINIMUM_QUERY_TIMEOUT:
 			return INVALID_TOO_SMALL
@@ -7395,7 +7403,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					elif check==INVALID_TOO_SMALL:
 						reason = "value is too small"
 					elif check==INVALID_TOO_BIG:
-						reason = "value is too big"
+						reason = "value is too large"
 					elif check==INVALID_NEGATIVE:
 						reason = "value cannot be less than zero"
 					elif check==INVALID_BLANK:

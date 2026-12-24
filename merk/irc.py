@@ -211,6 +211,7 @@ class IRC_Connection(irc.IRCClient):
 		self.protected_symbol = '!'
 		self.ison_checks = {}
 		self.ison_request = []
+		self.supports_bot_detection = False
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -563,16 +564,14 @@ class IRC_Connection(irc.IRCClient):
 			# the config file, so we don't flood the server
 			if self.uptime % config.USER_DATA_FETCH_FREQUENCY==0:
 				if len(self.do_whois)>0:
-					nick = self.do_whois.pop(0)
-					if len(nick.strip())>0:
-						# Before we send the WHOIS request,
-						# make sure that we can still "see"
-						# them. This prevents sending a WHOIS
-						# request for someone who just joins
-						# and parts/quits quickly
-						if nick in self.all_visible_nicknames:
-							self.request_whois.append(nick)
-							self.sendLine("WHOIS "+nick)
+
+					# Fetch user data for hostmasks/bot status
+					self.do_user_info_fetch()
+
+					if config.ACCELERATE_SERVER_FETCH:
+						# If the request list is large, add another WHOIS
+						# request to the batch list
+						if len(self.do_whois)>config.ACCELERATE_SERVER_FETCH_TRIGGER: self.do_user_info_batch()
 
 		# Trigger the uptime event
 		self.gui.uptime(self,self.uptime)
@@ -593,6 +592,37 @@ class IRC_Connection(irc.IRCClient):
 				if ((time.time() - self.ison_checks[p]) * 1000)>=config.QUERY_COMMAND_TIMEOUT:
 					self.gui.isNotonInfo(self,p)
 					self.ison_checks.pop(p,'')
+		except:
+			pass
+
+	def do_user_info_fetch(self):
+		# Wrap this in a try because the WHOIS
+		# request list might change while we
+		# are doing this
+		try:
+			# Select a random nick from the WHOIS
+			# request list
+			nick = self.do_whois.pop(random.randrange(len(self.do_whois)))
+
+			# Before we send the WHOIS request,
+			# make sure that we can still "see"
+			# them. This prevents sending a WHOIS
+			# request for someone who just joins
+			# and parts/quits quickly
+			if len(nick.strip())>0 and nick in self.all_visible_nicknames:
+				self.request_whois.append(nick)
+				self.sendLine(f"WHOIS {nick}")
+		except:
+			pass
+
+	def do_user_info_batch(self):
+		try:
+			nick = self.do_whois.pop(random.randrange(len(self.do_whois)))
+
+			# Add the WHOIS request to batch
+			if len(nick.strip())>0 and nick in self.all_visible_nicknames:
+				self.request_whois.append(nick)
+				self.batch.append(f"WHOIS {nick}")
 		except:
 			pass
 
@@ -925,8 +955,15 @@ class IRC_Connection(irc.IRCClient):
 		self.gui.systemMessage(self,f'{sid}')
 
 	def joined(self, channel):
+		# Request channel modes and banlist from the server
 		self.batch.append(f"MODE {channel}")
 		self.batch.append(f"MODE {channel} +b")
+
+		# Request a channel userlist from the server
+		# This has a "side-effect" of building the
+		# "visible nickname" list, as well as the
+		# internal channel name and nicklist
+		self.sendLine(f"NAMES {channel}")
 
 		self.channels.append(channel)
 		self.gui.joined(self,channel)
@@ -1228,7 +1265,7 @@ class IRC_Connection(irc.IRCClient):
 		if len(p)==2:
 			self.gui.updateHostmask(self,p[0],p[1])
 			if config.GET_BOTS_ON_CHANNEL_JOIN:
-				self.do_whois.append(p[0])
+				if self.supports_bot_detection: self.do_whois.append(p[0])
 		else:
 			if user == self.nickname: return
 			if config.GET_HOSTMASKS_ON_CHANNEL_JOIN or config.GET_BOTS_ON_CHANNEL_JOIN:
@@ -1378,32 +1415,6 @@ class IRC_Connection(irc.IRCClient):
 	def irc_RPL_NAMREPLY(self, prefix, params):
 		channel = params[2].lower()
 		nicklist = params[3].split(' ')
-
-		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN:
-			for u in nicklist:
-				p = u.split('!')
-				if len(p)!=2:
-					u = self.clean_nick(u)
-					if not self.gui.doesChannelHaveHostmask(self,channel,u):
-						if u!=self.nickname:
-							self.do_whois.append(u)
-
-		if config.GET_BOTS_ON_CHANNEL_JOIN:
-			for u in nicklist:
-				p = u.split('!')
-				if len(p)==2:
-					nick = p[0]
-					nick = self.clean_nick(nick)
-					if nick!=self.nickname:
-						self.do_whois.append(nick)
-				else:
-					u = self.clean_nick(u)
-					if u!=self.nickname:
-						self.do_whois.append(u)
-
-		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN or config.GET_BOTS_ON_CHANNEL_JOIN:
-			 # Clear out duplicates
-			self.do_whois = list(set(self.do_whois))
 		 
 		if channel in self.names:
 			for nick in nicklist:
@@ -1466,6 +1477,26 @@ class IRC_Connection(irc.IRCClient):
 
 		# Sort the list of all visible nicknames
 		self.all_visible_nicknames = sorted(list(set(self.all_visible_nicknames)),key=str.lower)
+
+		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN:
+			for channel in self.all_nicks:
+				for u in self.all_nicks[channel]:
+					if not self.gui.doesChannelHaveHostmask(self,channel,u):
+						if u!=self.nickname:
+							self.do_whois.append(u)
+
+			for u in self.all_visible_nicknames:
+				if u!=self.nickname:
+					self.do_whois.append(u)
+
+		if config.GET_BOTS_ON_CHANNEL_JOIN and self.supports_bot_detection:
+			for u in self.all_visible_nicknames:
+				if u!=self.nickname:
+					self.do_whois.append(u)
+
+		if config.GET_HOSTMASKS_ON_CHANNEL_JOIN or config.GET_BOTS_ON_CHANNEL_JOIN:
+			 # Clear out duplicates
+			self.do_whois = list(set(self.do_whois))
 
 		# Remove nicks from the WHOIS requst list that have left
 		for n in self.do_whois:
@@ -1805,6 +1836,11 @@ class IRC_Connection(irc.IRCClient):
 			if len(p)==2:
 				if p[0].lower()=='network':
 					self.network = p[1]
+
+		for option in options:
+			if option == "BOT=B":
+				self.supports_bot_detection = True
+				break
 
 		self.server_options(options)
 
