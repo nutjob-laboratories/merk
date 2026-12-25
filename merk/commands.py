@@ -45,7 +45,6 @@ from pathlib import Path
 import fnmatch
 import datetime
 import subprocess
-import shlex
 import random
 import ast
 import zipfile
@@ -3703,18 +3702,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if len(tokens)==0:
 				args = []
 			else:
-				try:
-					args = shlex.split(' '.join(tokens), comments=False)
-				except:
-					if is_script:
-						add_halt(script_id)
-						if config.DISPLAY_SCRIPT_ERRORS:
-							t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+"call: Error tokenizing arguments. Try using double quotation marks")
-							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-						return True
-					t = Message(ERROR_MESSAGE,'',"Error tokenizing arguments. Try using double quotation marks")
-					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
+				args = tokenize_arguments(' '.join(tokens))
 
 			plugins.command_call(gui,window,method,args)
 			return True
@@ -3879,18 +3867,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /macro name script
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro':
-			try:
-				stokens = shlex.split(user_input, comments=False)
-			except:
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}macro: Error tokenizing arguments. Try using double quotation marks")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
-				t = Message(ERROR_MESSAGE,'',"Error tokenizing arguments. Try using double quotation marks")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				return True
+			stokens = tokenize_arguments(user_input)
 
 			if stokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==3:
 				stokens.pop(0)
@@ -9105,18 +9082,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			filename = tokens.pop(0)
 
-			try:
-				arguments = shlex.split(' '.join(tokens), comments=False)
-			except:
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: "+config.ISSUE_COMMAND_SYMBOL+"script: Error tokenizing arguments. Try using double quotation marks")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
-				t = Message(ERROR_MESSAGE,'',"Error tokenizing arguments. Try using double quotation marks")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-				return True
+			arguments = tokenize_arguments(' '.join(tokens))
 
 			efilename = find_script(filename,SCRIPT_FILE_EXTENSION)
 			if efilename:
@@ -9144,8 +9110,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if e:
 					script = e[0]
 					pretoken = e[1]
-					if "'" in pretoken: pretoken = pretoken.replace("'","\\'")
-					args = shlex.split(pretoken, comments=False)
+					args = tokenize_arguments(pretoken)
 
 					# Check to see if the filename is a filename
 					# in the application's "path"
@@ -10230,13 +10195,7 @@ class ScriptThread(QThread):
 					if tokens[0].lower()=='insert':
 						tokens.pop(0)
 
-						# Use shlex to tokenize the input, so that we can
-						# handle filenames with spaces in them
-						try:
-							ftokens = shlex.split(' '.join(tokens), comments=False)
-						except Exception as e:
-							self.handle_script_error.emit([self.gui,self.window,f"Error processing insert: Error tokenizing arguments: {e}"])
-							got_error = True
+						ftokens = tokenize_arguments(' '.join(tokens))
 
 						if got_error==False:
 							for f in ftokens:
@@ -10592,7 +10551,7 @@ class ScriptThread(QThread):
 						break
 					else:
 						try:
-							stokens = shlex.split(line, comments=False)
+							stokens = tokenize_arguments(line)
 							stokens.pop(0)
 							stokens.pop(0)
 							stokens.pop(0)
@@ -11742,12 +11701,7 @@ class ScriptThread(QThread):
 							if tokens[0].lower()=='write' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES and config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
-									try:
-										stokens = shlex.split(line, comments=False)
-									except:
-										self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Error tokenizing write command. Try using double quotation marks"])
-										loop = False
-										continue
+									stokens = tokenize_arguments(line)
 
 									stokens.pop(0)
 									filename = stokens.pop(0)
@@ -11788,12 +11742,7 @@ class ScriptThread(QThread):
 							if tokens[0].lower()=='append' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES and config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
-									try:
-										stokens = shlex.split(line, comments=False)
-									except:
-										self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Error tokenizing append command. Try using double quotation marks"])
-										loop = False
-										continue
+									stokens = tokenize_arguments(line)
 
 									stokens.pop(0)
 									filename = stokens.pop(0)
@@ -11925,12 +11874,7 @@ class ScriptThread(QThread):
 						if len(tokens)>=5:
 							if tokens[0].lower()=='if':
 
-								try:
-									stokens = shlex.split(line, comments=False)
-								except:
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Error tokenizing if command. Try using double quotation marks"])
-									loop = False
-									continue
+								stokens = tokenize_arguments(line)
 
 								stokens.pop(0)
 

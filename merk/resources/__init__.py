@@ -42,6 +42,7 @@ import keyword
 import pkgutil
 import encodings
 import base64
+import shlex
 
 import emoji
 
@@ -2692,6 +2693,13 @@ def ignoreItemHtml(text):
 # |---------------------|
 # | All other functions |
 # |---------------------|
+
+def tokenize_arguments(data):
+	lexer = shlex.shlex(data, posix=True)
+	lexer.whitespace_split = True
+	lexer.quotes = '"'
+	lexer.commenters = ""
+	return list(lexer)
 
 def is_valid_message_target(value, client):
 	if not isinstance(value, str) or not value:

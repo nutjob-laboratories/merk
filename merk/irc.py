@@ -618,8 +618,6 @@ class IRC_Connection(irc.IRCClient):
 	def do_user_info_batch(self):
 		try:
 			nick = self.do_whois.pop(random.randrange(len(self.do_whois)))
-
-			# Add the WHOIS request to batch
 			if len(nick.strip())>0 and nick in self.all_visible_nicknames:
 				self.request_whois.append(nick)
 				self.batch.append(f"WHOIS {nick}")
@@ -843,7 +841,10 @@ class IRC_Connection(irc.IRCClient):
 			msgBox.setIconPixmap(QPixmap(SERVER_ICON))
 			msgBox.setWindowIcon(QIcon(APPLICATION_MENU_ICON))
 			msgBox.setText(message)
-			msgBox.setInformativeText(f"Disconnected from {self.server}! {dialog}")
+			if len(dialog.strip())>0:
+				msgBox.setInformativeText(f"Disconnected from {self.server}! {dialog}")
+			else:
+				msgBox.setInformativeText(f"Disconnected from {self.server}!")
 			msgBox.setWindowTitle("Disconnected")
 			msgBox.setStandardButtons(QMessageBox.Ok)
 			msgBox.exec()
