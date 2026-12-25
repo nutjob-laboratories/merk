@@ -80,7 +80,10 @@ class Dialog(QDialog):
 		self.parent = parent
 		self.script_name = ''
 
-		self.setWindowTitle(f"Execute script on \"{self.parent.name}\"")
+		if hasattr(self.parent,"name"):
+			self.setWindowTitle(f"Execute script on {self.parent.name}")
+		else:
+			self.setWindowTitle(f"Execute script")
 		self.setWindowIcon(QIcon(SCRIPT_MENU_ICON))
 
 		scripts = []

@@ -855,16 +855,6 @@ class Dialog(QDialog):
 		self.boldApply()
 		self.selector.setFocus()
 
-	def changedSettingHotkey(self,state):
-		if self.enableHotkeys.isChecked():
-			self.hotkeyCmd.setEnabled(True)
-		else:
-			self.hotkeyCmd.setEnabled(False)
-		self.syntax_did_change = True
-		self.changed.show()
-		self.boldApply()
-		self.selector.setFocus()
-
 	def changedSetting(self,state):
 		self.changed.show()
 		self.boldApply()
@@ -2916,51 +2906,51 @@ class Dialog(QDialog):
 		self.simpleConnect.stateChanged.connect(self.changedSetting)
 		
 		self.maxOnStart = HTMLCheckBox(self)
-		self.maxOnStart.setHtml(f"Maximize window on startup")
+		self.maxOnStart.setHtml(f"<b>Maximize</b> application window on startup")
 		if config.MAXIMIZE_ON_STARTUP: self.maxOnStart.setChecked(True)
 		self.maxOnStart.stateChanged.connect(self.changedSetting)
 
 		self.alwaysOnTop = HTMLCheckBox(self)
-		self.alwaysOnTop.setHtml(f"Force window to be always on top")
+		self.alwaysOnTop.setHtml(f"Show application <b>always on top</b>")
 		if config.ALWAYS_ON_TOP: self.alwaysOnTop.setChecked(True)
 		self.alwaysOnTop.stateChanged.connect(self.changedSetting)
 
 		if self.parent.ontop: self.alwaysOnTop.setEnabled(False)
 
 		self.askBeforeExit = HTMLCheckBox(self)
-		self.askBeforeExit.setHtml(f"Ask before closing application")
+		self.askBeforeExit.setHtml(f"Ask before <b>closing application</b>")
 		if config.ASK_BEFORE_CLOSE: self.askBeforeExit.setChecked(True)
 		self.askBeforeExit.stateChanged.connect(self.changedSetting)
 
 		self.noAppNameTitle = HTMLCheckBox(self)
-		self.noAppNameTitle.setHtml(f"Do not show application name in window title")
+		self.noAppNameTitle.setHtml(f"Do not show <b>application name</b> in <b>window title</b>")
 		if config.DO_NOT_SHOW_APPLICATION_NAME_IN_TITLE: self.noAppNameTitle.setChecked(True)
 		self.noAppNameTitle.stateChanged.connect(self.changedSetting)
 		
 		self.showConnect = HTMLCheckBox(self)
-		self.showConnect.setHtml(f"Ask for <b>connection information</b> on startup")
+		self.showConnect.setHtml(f"Ask for to <b>connect to a server</b> on startup")
 		if config.ASK_FOR_SERVER_ON_STARTUP: self.showConnect.setChecked(True)
 		self.showConnect.stateChanged.connect(self.changedSetting)
 
 		self.fullScreen = HTMLCheckBox(self)
-		self.fullScreen.setHtml(f"Show window full screen")
+		self.fullScreen.setHtml(f"Show application <b>full screen</b>")
 		if config.SHOW_FULL_SCREEN: self.fullScreen.setChecked(True)
 		self.fullScreen.stateChanged.connect(self.changedSetting)
 
 		if self.parent.fullscreen: self.fullScreen.setEnabled(False)
 
 		self.showTopicInTitle = HTMLCheckBox(self)
-		self.showTopicInTitle.setHtml(f"Show current channel topic in window title")
+		self.showTopicInTitle.setHtml(f"Show <b>current channel topic</b> in <b>window title</b>")
 		if config.SHOW_CHANNEL_TOPIC_IN_APPLICATION_TITLE: self.showTopicInTitle.setChecked(True)
 		self.showTopicInTitle.stateChanged.connect(self.changedSetting)
 		
 		self.noShowServerTitle = HTMLCheckBox(self)
-		self.noShowServerTitle.setHtml(f"Do not show server in window title")
+		self.noShowServerTitle.setHtml(f"Do not show <b>current server</b> in <b>window title</b>")
 		if config.DO_NOT_SHOW_SERVER_IN_TITLE: self.noShowServerTitle.setChecked(True)
 		self.noShowServerTitle.stateChanged.connect(self.changedSetting)
 		
 		self.showChatInTitle = HTMLCheckBox(self)
-		self.showChatInTitle.setHtml(f"Show active subwindow title in window title")
+		self.showChatInTitle.setHtml(f"Show <b>active subwindow</b> in <b>window title</b>")
 		if config.DISPLAY_ACTIVE_SUBWINDOW_IN_TITLE: self.showChatInTitle.setChecked(True)
 		self.showChatInTitle.stateChanged.connect(self.changedSetting)
 		
@@ -2994,60 +2984,57 @@ class Dialog(QDialog):
 		self.showTips.stateChanged.connect(self.changedSetting)
 
 		self.saveLocation = HTMLCheckBox(self)
-		self.saveLocation.setHtml(f"Save and restore window location")
+		self.saveLocation.setHtml(f"Save and restore <b>window location</b>")
 		if config.SAVE_MAIN_WINDOW_LOCATION: self.saveLocation.setChecked(True)
 		self.saveLocation.stateChanged.connect(self.changedSetting)
 
 		self.appShortcuts = HTMLCheckBox(self)
-		self.appShortcuts.setHtml(f"Enable <b>tool dialog</b> shortcuts")
+		self.appShortcuts.setHtml(f"Enable <b>tool dialog shortcuts</b>")
 		if config.APPLICATION_SHORTCUTS: self.appShortcuts.setChecked(True)
 		self.appShortcuts.stateChanged.connect(self.changedSetting)
 
 		self.scanLogs = HTMLCheckBox(self)
-		self.scanLogs.setHtml(f"Offer to backup saved logs larger than")
+		self.scanLogs.setHtml(f"Offer to <b>backup</b> saved <b>logs</b> larger than <b>{config.LOG_WARNING_SIZE} MB</b>")
 		if config.SCAN_FOR_LARGE_LOGS: self.scanLogs.setChecked(True)
 		self.scanLogs.stateChanged.connect(self.changedSettingAdvanced)
 
-		pspacerx = QLabel()
-		pspacerx.setFixedWidth(self.scanLogs.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
+		self.enableHotkeys = HTMLCheckBox(self)
+		self.enableHotkeys.setHtml(f"Enable <b>subwindow hotkeys</b>")
+		if config.ENABLE_HOTKEYS: self.enableHotkeys.setChecked(True)
+		self.enableHotkeys.stateChanged.connect(self.changedSettingEditor)
 
-		self.scanLogs2 = QLabel(f"<b>{config.LOG_WARNING_SIZE} MB</b> on startup",self)
-
-		scanline2Layout = QHBoxLayout()
-		scanline2Layout.addWidget(pspacerx)
-		scanline2Layout.addWidget(self.scanLogs2)
-
-		scanLayout = QVBoxLayout()
-		scanLayout.setSpacing(2)
-		scanLayout.addWidget(self.scanLogs)
-		scanLayout.addLayout(scanline2Layout)
-		
+		self.enableIgnore = HTMLCheckBox(self)
+		self.enableIgnore.setHtml(f"Enable <b>ignoring users</b>")
+		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
+		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
 
 		misLayout = QVBoxLayout()
-		misLayout.setSpacing(2)
+		misLayout.setSpacing(1)
 		misLayout.addWidget(self.simpleConnect)
 		misLayout.addWidget(self.showTips)
 		misLayout.addWidget(self.showConnect)
+		misLayout.addWidget(self.askBeforeExit)
 		misLayout.addWidget(self.enableDnD)
-		misLayout.addLayout(scanLayout)
+		misLayout.addWidget(self.scanLogs)
 		misLayout.addWidget(self.appShortcuts)
+		misLayout.addWidget(self.enableIgnore)
+		misLayout.addWidget(self.enableHotkeys)
 		misLayout.addLayout(managerTopLayout)
 		
 		titleLayout = QVBoxLayout()
-		titleLayout.setSpacing(2)
+		titleLayout.setSpacing(1)
 		titleLayout.addWidget(self.noAppNameTitle)
 		titleLayout.addWidget(self.noShowServerTitle)
 		titleLayout.addWidget(self.showTopicInTitle)
 		titleLayout.addWidget(self.showChatInTitle)
 
 		mwsLayout = QVBoxLayout()
-		mwsLayout.setSpacing(2)
+		mwsLayout.setSpacing(1)
+		mwsLayout.addWidget(self.fullScreen)
+		mwsLayout.addWidget(self.alwaysOnTop)
 		mwsLayout.addWidget(self.maxOnStart)
 		mwsLayout.addWidget(self.saveLocation)
-		mwsLayout.addWidget(self.alwaysOnTop)
-		mwsLayout.addWidget(self.fullScreen)
-		mwsLayout.addWidget(self.askBeforeExit)
-
+		
 		logo = QLabel()
 		pixmap = QPixmap(SPLASH_LOGO)
 		pixmap = pixmap.scaled(194, 50, Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -3070,11 +3057,12 @@ class Dialog(QDialog):
 			<small>
 			<a href=\"{APPLICATION_WEB}\"><b>{APPLICATION_NAME}</b></a> is a free, open source <b>IRC client</b> for <b>Windows</b>, <b>Linux</b>, and <b>macOS</b>.
 			Here, you can change <b>settings</b> that control almost all aspects of the application, including
-			how it <b>looks</b>, <b>behaves</b>, and <b>connects and communicates with servers</b>. For more information
-			on <b>settings</b>, and how they work, please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>,
+			how it <b>looks</b>, <b>behaves</b>, and <b>connects and communicates with servers</b>.
+			Select a <b>topic</b> in the <b>left panel</b> to view settings for that <b>topic</b>.
+			For more information, please see the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b>,
 			included in your installation. To open the <b><a href="{LINK_TO_GUIDE}">User Guide</a></b>, click the link
-			or open it from the <b>{config.MAIN_MENU_HELP_NAME}</b> menu. Select a <b>topic</b> in the <b>left panel</b> to view
-			settings for that <b>topic</b>. Settings are not <b>saved</b> or <b>applied</b> until the <b>Apply</b> or <b>Apply & Restart</b> button is clicked.
+			or open it from the <b>{config.MAIN_MENU_HELP_NAME}</b> menu.
+			Settings are not <b>saved</b> or <b>applied</b> until the <b>Apply</b> or <b>Apply & Restart</b> button is clicked.
 			</small>
 			
 			""")
@@ -3087,11 +3075,11 @@ class Dialog(QDialog):
 		applicationLayout.addLayout(logLayout)
 		applicationLayout.addWidget(QLabel(' '))
 		applicationLayout.addWidget(self.appDescription)
-		applicationLayout.addWidget(QLabel(' '))
+		applicationLayout.addStretch()
 		applicationLayout.addWidget(textSeparatorLabel(self,"<b>main window settings</b>"))
 		applicationLayout.addLayout(mwsLayout)
 		applicationLayout.addLayout(titleLayout)
-		applicationLayout.addWidget(QLabel(' '))
+		applicationLayout.addStretch()
 		applicationLayout.addWidget(textSeparatorLabel(self,"<b>application settings</b>"))
 		applicationLayout.addLayout(misLayout)
 		applicationLayout.addStretch()
@@ -4582,11 +4570,6 @@ class Dialog(QDialog):
 		if config.REJECT_ALL_CHANNEL_NOTICES: self.ignoreChannelNotice.setChecked(True)
 		self.ignoreChannelNotice.stateChanged.connect(self.changedSetting)
 
-		self.enableIgnore = HTMLCheckBox(self)
-		self.enableIgnore.setHtml(f"Enable ignoring users")
-		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
-		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
-
 		self.autoJoin = HTMLCheckBox(self)
 		self.autoJoin.setHtml(f"Automatically join channel on invite")
 		if config.JOIN_ON_INVITE: self.autoJoin.setChecked(True)
@@ -4614,7 +4597,6 @@ class Dialog(QDialog):
 
 		msLayout = QVBoxLayout()
 		msLayout.setSpacing(2)
-		msLayout.addWidget(self.enableIgnore)
 		msLayout.addWidget(self.showColors)
 		msLayout.addWidget(self.showLinks)
 		msLayout.addWidget(self.undMention)
@@ -8413,19 +8395,6 @@ class Dialog(QDialog):
 		if config.EXAMINE_TOPIC_IN_CHANNEL_LIST_SEARCH: self.examineTopic.setChecked(True)
 		self.examineTopic.stateChanged.connect(self.changedSetting)
 
-		self.enableHotkeys = HTMLCheckBox(self)
-		self.enableHotkeys.setHtml(f"Enable subwindow hotkeys")
-		if config.ENABLE_HOTKEYS: self.enableHotkeys.setChecked(True)
-		self.enableHotkeys.stateChanged.connect(self.changedSettingHotkey)
-
-		self.hotkeyCmd = HTMLCheckBox(self)
-		self.hotkeyCmd.setHtml(f"Execute hotkeys as commands, not scripts")
-		if config.EXECUTE_HOTKEY_AS_COMMAND: self.hotkeyCmd.setChecked(True)
-		self.hotkeyCmd.stateChanged.connect(self.changedSetting)
-		
-		if not config.ENABLE_HOTKEYS:
-			self.hotkeyCmd.setEnabled(False)
-
 		self.ignoreCase = HTMLCheckBox(self)
 		self.ignoreCase.setHtml(f"Ignore case in channel list search")
 		if config.CASE_INSENSITIVE_LIST_SEARCH: self.ignoreCase.setChecked(True)
@@ -8436,11 +8405,6 @@ class Dialog(QDialog):
 		setLayout.addWidget(self.ignoreCase)
 		setLayout.addWidget(self.searchAllTerms)
 		setLayout.addWidget(self.examineTopic)
-
-		hkLayout = QFormLayout()
-		hkLayout.setSpacing(2)
-		hkLayout.addWidget(self.enableHotkeys)
-		hkLayout.addWidget(self.hotkeyCmd)
 
 		self.mdDescription = QLabel(f"""
 			<small>
@@ -8519,9 +8483,6 @@ class Dialog(QDialog):
 		miscLayout.addStretch()
 		miscLayout.addWidget(textSeparatorLabel(self,"<b>channel list search</b>"))
 		miscLayout.addLayout(setLayout)
-		miscLayout.addStretch()
-		miscLayout.addWidget(textSeparatorLabel(self,"<b>subwindow hotkey settings</b>"))
-		miscLayout.addLayout(hkLayout)
 		miscLayout.addStretch()
 		miscLayout.addWidget(textSeparatorLabel(self,"<b>delete stored configuration settings</b>"))
 		miscLayout.addLayout(resButtons)
@@ -9115,7 +9076,6 @@ class Dialog(QDialog):
 		config.DISPLAY_LONG_MESSAGE_INDICATOR = self.showLongMessage.isChecked()
 		config.CURSOR_BLINK = self.cursorBlink.isChecked()
 		config.REJECT_ALL_CHANNEL_NOTICES = self.ignoreChannelNotice.isChecked()
-		config.EXECUTE_HOTKEY_AS_COMMAND = self.hotkeyCmd.isChecked()
 		config.ENABLE_HOTKEYS = self.enableHotkeys.isChecked()
 		config.ENABLE_IGNORE = self.enableIgnore.isChecked()
 		config.ENABLE_PLUGINS = self.enablePlugins.isChecked()

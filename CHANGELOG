@@ -2,6 +2,11 @@
 |                                    0.500.300                                 |
 |------------------------------------------------------------------------------|
 
+What's new:
+
+- **Hotkeys can no longer run as a script command**. This option has been removed from the option, as no one (including myself) used it. If you want to use script-only commands in a hotkey, write a script and call it with the `/script` command.
+- **Many bugfixes**.
+
 |==============================================================================|
 |                              APPLICATION CHANGES                             |
 |==============================================================================|
@@ -11,6 +16,18 @@
 * Bugfix: URLs could get "infected" with IRC colors/formatting that would be
   present still in clicked links or when copying the link location from the
   right-click menu.
+* The "/list" command now automatically fetches the channel list from the server
+  if the client hasn't yet. The client no longer shows the "you need to issue
+  the /refresh command" error message.
+* Bugfix: the "execute script" dialog could crash when called in certain
+  circumstances.
+* Removed the option to run a hotkey as a script.
+* Bugfix: the dialog to select and execute a script was being called with the
+  wrong parent dialog when ran as a command.
+* Moved the "enable subwindow hotkeys" to the "application" page in the
+  "settings" dialog.
+* Moved the "enable ignoring users" to the "application" page in the "settings"
+  dialog.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.250                                 |

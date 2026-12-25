@@ -305,7 +305,6 @@ CURSOR_BLINK = True
 REJECT_ALL_CHANNEL_NOTICES = False
 CURSOR_BLINK_RATE = 1060
 HOTKEYS = {}
-EXECUTE_HOTKEY_AS_COMMAND = True
 ENABLE_HOTKEYS = True
 ENABLE_IGNORE = True
 ENABLE_PLUGINS = True
@@ -710,7 +709,6 @@ def build_settings():
 		"enable_plugins": ENABLE_PLUGINS,
 		"enable_ignore": ENABLE_IGNORE,
 		"enable_hotkeys": ENABLE_HOTKEYS,
-		"execute_hotkey_as_command": EXECUTE_HOTKEY_AS_COMMAND,
 		"hotkeys": HOTKEYS,
 		"cursor_blink_rate": CURSOR_BLINK_RATE,
 		"reject_all_channel_notices": REJECT_ALL_CHANNEL_NOTICES,
@@ -1376,8 +1374,6 @@ def patch_settings(settings):
 		settings["enable_ignore"] = ENABLE_IGNORE
 	if not "enable_hotkeys" in settings:
 		settings["enable_hotkeys"] = ENABLE_HOTKEYS
-	if not "execute_hotkey_as_command" in settings:
-		settings["execute_hotkey_as_command"] = EXECUTE_HOTKEY_AS_COMMAND
 	if not "hotkeys" in settings:
 		settings["hotkeys"] = HOTKEYS
 	if not "cursor_blink_rate" in settings:
@@ -2162,7 +2158,6 @@ def load_settings(filename):
 	global REJECT_ALL_CHANNEL_NOTICES
 	global CURSOR_BLINK_RATE
 	global HOTKEYS
-	global EXECUTE_HOTKEY_AS_COMMAND
 	global ENABLE_HOTKEYS
 	global ENABLE_IGNORE
 	global ENABLE_PLUGINS
@@ -2572,7 +2567,6 @@ def load_settings(filename):
 		ENABLE_PLUGINS = settings["enable_plugins"]
 		ENABLE_IGNORE = settings["enable_ignore"]
 		ENABLE_HOTKEYS = settings["enable_hotkeys"]
-		EXECUTE_HOTKEY_AS_COMMAND = settings["execute_hotkey_as_command"]
 		HOTKEYS = settings["hotkeys"]
 		CURSOR_BLINK_RATE = settings["cursor_blink_rate"]
 		REJECT_ALL_CHANNEL_NOTICES = settings["reject_all_channel_notices"]

@@ -7574,14 +7574,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'list' and len(tokens)==1:
 
 			if len(window.client.server_channel_list)==0:
-				if is_script:
-					add_halt(script_id)
-					if config.DISPLAY_SCRIPT_ERRORS:
-						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}list: Channel list is empty, please use "+config.ISSUE_COMMAND_SYMBOL+"refresh to populate it.")
-						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-					return True
-				t = Message(ERROR_MESSAGE,'',"Channel list is empty, please use "+config.ISSUE_COMMAND_SYMBOL+"refresh to populate it.")
-				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				# Fetch the channel list and show the list window
+				if not is_script:
+					t = Message(SYSTEM_MESSAGE,'',"Fetching channel list from server...")
+					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: window.showChannelList(True))
 				return True
 
 			# Check for list "freshness"
@@ -7604,7 +7601,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			# BUGFIX: this prevents bad data from being passed to
 			# the channel list search
-			target = target.replace("\x0f", "")
+			target = strip_color(target)
 
 			# Check for list "freshness"
 			refresh_list = False
@@ -9142,8 +9139,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'script':
 
 			if config.PROMPT_FOR_SCRIPT_FILE and not is_script:
-				x = dialog.GetScript(gui)
-				e = x.get_script_information(gui)
+				x = dialog.GetScript(window)
+				e = x.get_script_information(window)
 				if e:
 					script = e[0]
 					pretoken = e[1]
