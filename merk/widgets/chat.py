@@ -3163,6 +3163,18 @@ class Window(QMainWindow):
 
 		copyMenu = self.userlist_menu.addMenu(QIcon(CLIPBOARD_ICON),"Copy to clipboard")
 
+		if user_nick==self.client.nickname:
+			if config.USE_STYLE_COLOR_FOR_SELF_IN_USERLISTS or config.HIGHLIGHT_NICKS_IN_CHAT:
+				act = QAction(QIcon(COLOR_ICON),"Nickname color", self)
+				act.triggered.connect(lambda : self.menuPasteClipboard(styles.parseColor(self.style['self'])))
+				copyMenu.addAction(act)
+		elif config.SHOW_COLORS_IN_USERLISTS or config.HIGHLIGHT_NICKS_IN_CHAT:
+			c = self.getNicknameColor(user_nick,user_hostmask)
+			if c!=None:
+				act = QAction(QIcon(COLOR_ICON),"Nickname color", self)
+				act.triggered.connect(lambda : self.menuPasteClipboard(c))
+				copyMenu.addAction(act)
+
 		act = QAction(QIcon(USER_MENU_ICON),"User nickname", self)
 		act.triggered.connect(lambda : self.menuPasteClipboard(user_nick))
 		copyMenu.addAction(act)

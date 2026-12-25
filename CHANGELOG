@@ -1,4 +1,18 @@
 |------------------------------------------------------------------------------|
+|                                    0.500.300                                 |
+|------------------------------------------------------------------------------|
+
+|==============================================================================|
+|                              APPLICATION CHANGES                             |
+|==============================================================================|
+
+* Added the option to copy a user's nickname color to the clipboard in the
+  userlist right-click menu.
+* Bugfix: URLs could get "infected" with IRC colors/formatting that would be
+  present still in clicked links or when copying the link location from the
+  right-click menu.
+
+|------------------------------------------------------------------------------|
 |                                    0.500.250                                 |
 |------------------------------------------------------------------------------|
 

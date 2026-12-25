@@ -333,7 +333,10 @@ def inject_www_links(txt, style):
 	def build_a_tag(u_visible):
 		href = u_visible
 		if not href.lower().startswith(('http://', 'https://')):
-			href = 'http://' + href
+			href = 'https://' + href
+		# BUGFIX: links could get "infected" with IRC colors/formatting
+		href = strip_color(href)
+		u_visible = strip_color(u_visible)
 		return f'<a href="{href}" style="{style_str}">{u_visible}</a>'
 
 	def repl(m):

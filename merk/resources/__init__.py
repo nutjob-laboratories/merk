@@ -2905,9 +2905,21 @@ def string_has_irc_formatting_codes(data):
 		if code in data: return True
 	return False
 
+# def strip_color(text):
+# 	text = re.sub(r'\x03(\d{0,2})(?:,(\d{0,2}))?', '', text)
+# 	text = re.sub(r'[\x02\x1F\x1D\x1E\x0F]', '', text)
+# 	return text
+
 def strip_color(text):
 	text = re.sub(r'\x03(\d{0,2})(?:,(\d{0,2}))?', '', text)
+	text = re.sub(
+		r'%03\d{0,2}(?:(?:,|%2C)\d{0,2})?',
+		'',
+		text,
+		flags=re.IGNORECASE
+	)
 	text = re.sub(r'[\x02\x1F\x1D\x1E\x0F]', '', text)
+	text = re.sub(r'%(?:02|1F|1D|1E|0F)', '', text, flags=re.IGNORECASE)
 	return text
 
 def inject_irc_colors(text, default_reset=True):
