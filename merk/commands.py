@@ -10550,74 +10550,70 @@ class ScriptThread(QThread):
 						threw_if_error = True
 						break
 					else:
-						try:
-							stokens = tokenize_arguments(line)
-							stokens.pop(0)
-							stokens.pop(0)
-							stokens.pop(0)
-							stokens.pop(0)
-							if len(stokens)>=1:
-								if stokens[0].lower()=='goto':
-									if not config.ENABLE_GOTO_COMMAND:
-										self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto has been disabled"])
-										no_errors = False
-										break
-									if len(stokens)==1:
-										self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called without enough arguments"])
-										no_errors = False
-										break
-
-								if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}unalias':
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unalias does nothing in scripts"])
+						stokens = tokenize_arguments(line)
+						stokens.pop(0)
+						stokens.pop(0)
+						stokens.pop(0)
+						stokens.pop(0)
+						if len(stokens)>=1:
+							if stokens[0].lower()=='goto':
+								if not config.ENABLE_GOTO_COMMAND:
+									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto has been disabled"])
 									no_errors = False
 									break
-								if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and not config.ENABLE_ALIASES:
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias has been disabled"])
-									no_errors = False
-									break
-								if stokens[0].lower()==f'msgbox' and len(stokens)==1:
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: msgbox called without enough arguments"])
-									no_errors = False
-									break
-								if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and len(stokens)<3 and config.ENABLE_ALIASES:
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias called without enough arguments"])
+								if len(stokens)==1:
+									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called without enough arguments"])
 									no_errors = False
 									break
 
-								script_only = [
-									"restrict",
-									"insert",
-									"usage",
-									"context",
-									"wait",
-									"end",
-									"only",
-									"exclude",
-									"if",
-									"random",
-									"read",
-									"target",
-									"loop",
-									"pool",
-									"input",
-									"number",
-									"hostmask",
-									"escape",
-									"write",
-									"getfile",
-									"setfile",
-									"append",
-									"decimal",
-									"strip",
-								]
-								if stokens[0].lower() in script_only:
-									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: \"{stokens[0]}\" cannot be called from if"])
-									no_errors = False
-									break
-						except:
-							self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Error tokenizing if command. Try using double quotation marks"])
-							no_errors = False
-							break
+							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}unalias':
+								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unalias does nothing in scripts"])
+								no_errors = False
+								break
+							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and not config.ENABLE_ALIASES:
+								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias has been disabled"])
+								no_errors = False
+								break
+							if stokens[0].lower()==f'msgbox' and len(stokens)==1:
+								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: msgbox called without enough arguments"])
+								no_errors = False
+								break
+							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and len(stokens)<3 and config.ENABLE_ALIASES:
+								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias called without enough arguments"])
+								no_errors = False
+								break
+
+							script_only = [
+								"restrict",
+								"insert",
+								"usage",
+								"context",
+								"wait",
+								"end",
+								"only",
+								"exclude",
+								"if",
+								"random",
+								"read",
+								"target",
+								"loop",
+								"pool",
+								"input",
+								"number",
+								"hostmask",
+								"escape",
+								"write",
+								"getfile",
+								"setfile",
+								"append",
+								"decimal",
+								"strip",
+							]
+							if stokens[0].lower() in script_only:
+								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: \"{stokens[0]}\" cannot be called from if"])
+								no_errors = False
+								break
+
 			if len(tokens)>=1 and not threw_if_error:
 				if tokens[0].lower()=='if':
 					if not config.ENABLE_IF_COMMAND:

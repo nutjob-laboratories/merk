@@ -31,6 +31,22 @@ What's new:
   dialog.
 * Bugfix: the command argument tokenizer/lexer now properly handles input with
   single quotation marks (as in apostrophes) without displaying an error.
+* Added custom icons for the example plugins.
+* The "settings" dialog now sets more settings to "disabled" to highlight what
+  enabling or disabling specific features does.
+* Bugfix: the event generator for the "joined" event in the editor didn't
+  generate the "right" code.
+
+|==============================================================================|
+|                              PLUGIN API CHANGES                              |
+|==============================================================================|
+
+* Bugfix: the "joined" event would not trigger for the first channel joined on a
+  server.
+* A list of users is now passed to the "joined" Plugin event.
+* Bugfix: the "message" event is no longer triggered for messages sent by the
+  client to a channel or user. The "me" event triggers for those messages. The
+  "message" event is only triggered for messages sent by other users.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.250                                 |

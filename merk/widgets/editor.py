@@ -1146,7 +1146,7 @@ class Window(QMainWindow):
 			self.menv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"me",self)
-			entry.triggered.connect(lambda state,u="me",v=["window","client","target","message"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="me",v=["client","window","target","message"]: self.doInsertEventMethod(u,v))
 			self.menv.addAction(entry)
 
 			entry = QAction(QIcon(WINDOW_ICON),"subwindow",self)
@@ -1164,7 +1164,7 @@ class Window(QMainWindow):
 			self.messenv = self.pInsertMenu.addMenu(QIcon(USER_MENU_ICON),f"Message Events")
 
 			entry = QAction(QIcon(USER_MENU_ICON),"action",self)
-			entry.triggered.connect(lambda state,u="action",v=["window","client","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="action",v=["client","window","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"ctcp",self)
@@ -1172,11 +1172,11 @@ class Window(QMainWindow):
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"message",self)
-			entry.triggered.connect(lambda state,u="message",v=["window","client","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="message",v=["client","window","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(USER_MENU_ICON),"notice",self)
-			entry.triggered.connect(lambda state,u="notice",v=["window","client","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="notice",v=["client","window","channel","user","nickname","hostmask","message"]: self.doInsertEventMethod(u,v))
 			self.messenv.addAction(entry)
 
 			entry = QAction(QIcon(CONNECT_MENU_ICON),"server",self)
@@ -1190,7 +1190,7 @@ class Window(QMainWindow):
 			self.conenv.addAction(entry)
 
 			entry = QAction(QIcon(CONNECT_MENU_ICON),"connected",self)
-			entry.triggered.connect(lambda state,u="connected",v=["window","client"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="connected",v=["client","window"]: self.doInsertEventMethod(u,v))
 			self.conenv.addAction(entry)
 
 			entry = QAction(QIcon(CONNECT_MENU_ICON),"connecting",self)
@@ -1262,15 +1262,15 @@ class Window(QMainWindow):
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(CHANNEL_MENU_ICON),"join",self)
-			entry.triggered.connect(lambda state,u="join",v=["window","channel","client","user"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="join",v=["client","channel","window","user"]: self.doInsertEventMethod(u,v))
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(CHANNEL_MENU_ICON),"joined",self)
-			entry.triggered.connect(lambda state,u="joined",v=["window","channel","client"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="joined",v=["client","channel","users"]: self.doInsertEventMethod(u,v))
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(KICK_ICON),"kick",self)
-			entry.triggered.connect(lambda state,u="kick",v=["window","channel","client","user","target","message"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="kick",v=["client","channel","window","user","target","message"]: self.doInsertEventMethod(u,v))
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(KICK_ICON),"kicked",self)
@@ -1282,11 +1282,11 @@ class Window(QMainWindow):
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(CHANNEL_MENU_ICON),"part",self)
-			entry.triggered.connect(lambda state,u="part",v=["window","channel","client","user"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="part",v=["client","channel","window","user"]: self.doInsertEventMethod(u,v))
 			self.chanenv.addAction(entry)
 
 			entry = QAction(QIcon(CHANNEL_MENU_ICON),"topic",self)
-			entry.triggered.connect(lambda state,u="topic",v=["window","channel","client","user","topic"]: self.doInsertEventMethod(u,v))
+			entry.triggered.connect(lambda state,u="topic",v=["client","channel","window","user","topic"]: self.doInsertEventMethod(u,v))
 			self.chanenv.addAction(entry)
 
 			self.pInsertMenu.addSeparator()

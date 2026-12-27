@@ -1646,9 +1646,6 @@ class Merk(QMainWindow):
 			t = Message(SYSTEM_MESSAGE,'',f"You joined {channel}")
 			w.writeText(t)
 
-	def joinedEvent(self,client,channel):
-		plugins.call(self,"joined",client=client,channel=channel)
-
 	def left(self,client,channel):
 
 		plugins.call(self,"left",client=client,channel=channel)
@@ -1745,7 +1742,7 @@ class Merk(QMainWindow):
 
 		return False
 
-	def privmsg(self,client,user,target,msg):
+	def privmsg(self,client,user,target,msg,myself=False):
 
 		# If the message is blank, do nothing
 		if len(msg.strip())==0: return
@@ -1791,7 +1788,7 @@ class Merk(QMainWindow):
 				t = Message(mtype,user,msg)
 				w.writeText(t)
 
-				plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=w)
+				if myself==False: plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=w)
 
 				if not self.isActiveWindow(w):
 					if not ignored:
@@ -1822,7 +1819,7 @@ class Merk(QMainWindow):
 				w.writeText(t)
 				displayed_private_message = True
 
-				plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=w)
+				if myself==False: plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=w)
 
 				if not self.isActiveWindow(w):
 					if not ignored:
@@ -1854,10 +1851,10 @@ class Merk(QMainWindow):
 						c = w.widget()
 						t = Message(mtype,user,msg)
 						c.writeText(t)
-						plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=c)
+						if myself==False: plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=c)
 						return
 			else:
-				plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=None)
+				if myself==False: plugins.call(self,"message",client=client,nickname=nickname,hostmask=hostmask,user=user,channel=target,message=msg,window=None)
 
 			# Client has received a private message, and will
 			# NOT see it, so write it to all chat windows

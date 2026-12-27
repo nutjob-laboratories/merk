@@ -158,7 +158,6 @@ class IRC_Connection(irc.IRCClient):
 		self.do_whois = []
 		self.long_messages = []
 		self.long_notices = []
-		self.joined_channel = []
 		self.channels = []
 		self.all_visible_nicknames = []
 		self.connection_timer = 0
@@ -212,6 +211,7 @@ class IRC_Connection(irc.IRCClient):
 		self.ison_checks = {}
 		self.ison_request = []
 		self.supports_bot_detection = False
+		self.joined_channels = []
 
 		if user.USERINFO=='':
 			self.userinfo = None
@@ -968,7 +968,8 @@ class IRC_Connection(irc.IRCClient):
 
 		self.channels.append(channel)
 		self.gui.joined(self,channel)
-		self.joined_channel.append(channel)
+
+		self.joined_channels.append(channel.lower())
 
 	def left(self, channel):
 		self.channelmodes.pop(channel,None)
@@ -1019,7 +1020,7 @@ class IRC_Connection(irc.IRCClient):
 			if i==0:
 				# We ignore CTCP messages here, that's handled elsewhere
 				if not message.startswith("\001"):
-					self.gui.privmsg(self,self.nickname,user,chunk)
+					self.gui.privmsg(self,self.nickname,user,chunk,True)
 
 					# Write to window, if we can
 					w = self.gui.getWindow(user,self)
@@ -1050,7 +1051,7 @@ class IRC_Connection(irc.IRCClient):
 				else:
 					# We ignore CTCP messages here, that's handled elsewhere
 					if not message.startswith("\001"):
-						self.gui.privmsg(self,self.nickname,user,chunk)
+						self.gui.privmsg(self,self.nickname,user,chunk,True)
 
 						# Write to window, if we can
 						w = self.gui.getWindow(user,self)
@@ -1432,10 +1433,6 @@ class IRC_Connection(irc.IRCClient):
 			self.gui.names(self,channel,self.names[channel])
 			del self.names[channel]
 
-		if channel in self.joined_channel:
-			self.joined_channel.remove(channel)
-			self.gui.joinedEvent(self,channel)
-
 		# Build and sort the channel and "all
 		# visibile nickname" lists
 		all_visible_nicknames = []
@@ -1468,6 +1465,10 @@ class IRC_Connection(irc.IRCClient):
 
 			# Sort the now "cleaned" per-channel nicklist
 			self.all_nicks[channel] = sorted(cleaned,key=str.lower)
+
+		if channel.lower() in self.joined_channels:
+			self.joined_channels.remove(channel.lower())
+			plugins.call(self,"joined",client=self,channel=channel,users=self.all_nicks[channel])
 
 		# Add in all private chat nicks, if we're not in a channel with them
 		for window in self.gui.getAllSubChatWindows(self):

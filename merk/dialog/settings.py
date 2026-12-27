@@ -443,6 +443,14 @@ class Dialog(QDialog):
 		self.selector.setFocus()
 
 	def changedSettingStatusBar(self):
+
+		self.statusInfo.setEnabled(True)
+		self.slStatusInfo.setEnabled(True)
+		if not self.showStatusServer.isChecked():
+			if not self.showStatusChat.isChecked():
+				self.statusInfo.setEnabled(False)
+				self.slStatusInfo.setEnabled(False)
+
 		self.do_status_bars = True
 		self.changed.show()
 		self.boldApply()
@@ -832,6 +840,8 @@ class Dialog(QDialog):
 		else:
 			self.alassTitle.setEnabled(True)
 
+		if not config.ENABLE_IGNORE: self.ignoreLog.setEnabled(False)
+
 		self.changed.show()
 		self.boldApply()
 		self.selector.setFocus()
@@ -1004,11 +1014,28 @@ class Dialog(QDialog):
 			self.plugInput.setEnabled(False)
 			self.eventDescription.setEnabled(False)
 			self.pleTitle.setEnabled(False)
+
+		self.managerTop.setEnabled(True)
+		self.managerTop2.setEnabled(True)
+		if not self.enableHotkeys.isChecked():
+			if not self.enableIgnore.isChecked():
+				if not self.enablePlugins.isChecked():
+					self.managerTop.setEnabled(False)
+					self.managerTop2.setEnabled(False)
+
 		self.changed.show()
 		self.boldApply()
 		self.selector.setFocus()
 
 	def changedSettingEditor(self,state):
+		self.managerTop.setEnabled(True)
+		self.managerTop2.setEnabled(True)
+		if not self.enableHotkeys.isChecked():
+			if not self.enableIgnore.isChecked():
+				if not self.enablePlugins.isChecked():
+					self.managerTop.setEnabled(False)
+					self.managerTop2.setEnabled(False)
+
 		self.syntax_did_change = True
 		self.changed.show()
 		self.boldApply()
@@ -1271,6 +1298,24 @@ class Dialog(QDialog):
 		self.selector.setFocus()
 
 	def changedSettingIgnore(self,state):
+
+		self.managerTop.setEnabled(True)
+		self.managerTop2.setEnabled(True)
+		if not self.enableHotkeys.isChecked():
+			if not self.enableIgnore.isChecked():
+				if not self.enablePlugins.isChecked():
+					self.managerTop.setEnabled(False)
+					self.managerTop2.setEnabled(False)
+
+		if self.enableIgnore.isChecked():
+			self.ignoreUserlist.setEnabled(True)
+			self.ignoreCreateWindow.setEnabled(True)
+			self.ignoreLog.setEnabled(True)
+		else:
+			self.ignoreUserlist.setEnabled(False)
+			self.ignoreCreateWindow.setEnabled(False)
+			self.ignoreLog.setEnabled(False)
+
 		self.changed.show()
 		self.boldApply()
 		self.rerender = True
@@ -2928,7 +2973,7 @@ class Dialog(QDialog):
 		self.noAppNameTitle.stateChanged.connect(self.changedSetting)
 		
 		self.showConnect = HTMLCheckBox(self)
-		self.showConnect.setHtml(f"Ask for to <b>connect to a server</b> on startup")
+		self.showConnect.setHtml(f"Ask to <b>connect to a server</b> on startup")
 		if config.ASK_FOR_SERVER_ON_STARTUP: self.showConnect.setChecked(True)
 		self.showConnect.stateChanged.connect(self.changedSetting)
 
@@ -3007,6 +3052,12 @@ class Dialog(QDialog):
 		self.enableIgnore.setHtml(f"Enable <b>ignoring users</b>")
 		if config.ENABLE_IGNORE: self.enableIgnore.setChecked(True)
 		self.enableIgnore.stateChanged.connect(self.changedSettingIgnore)
+
+		if not config.ENABLE_HOTKEYS:
+			if not config.ENABLE_IGNORE:
+				if not config.ENABLE_PLUGINS:
+					self.managerTop.setEnabled(False)
+					self.managerTop2.setEnabled(False)
 
 		misLayout = QVBoxLayout()
 		misLayout.setSpacing(1)
@@ -3356,7 +3407,7 @@ class Dialog(QDialog):
 		kernLayout.addWidget(kernDefault)
 
 		self.kernChat = HTMLCheckBox(self)
-		self.kernChat.setHtml(f"Set <b>font kerning</b> only for chat displays")
+		self.kernChat.setHtml(f"Set font kerning only for chat displays")
 		if config.ONLY_SET_KERNING_TO_CHAT: self.kernChat.setChecked(True)
 		self.kernChat.stateChanged.connect(self.changedSettingChatKern)
 
@@ -4180,6 +4231,8 @@ class Dialog(QDialog):
 		if config.SHOW_IGNORE_STATUS_IN_USERLISTS: self.ignoreUserlist.setChecked(True)
 		self.ignoreUserlist.stateChanged.connect(self.changedSettingRerenderUserlists)
 
+		if not config.ENABLE_IGNORE: self.ignoreUserlist.setEnabled(False)
+
 		self.showAwayStatus = HTMLCheckBox(self)
 		self.showAwayStatus.setHtml(f"Mark away users in userlists")
 		if config.SHOW_AWAY_STATUS_IN_USERLISTS: self.showAwayStatus.setChecked(True)
@@ -4546,6 +4599,8 @@ class Dialog(QDialog):
 		self.ignoreCreateWindow.setHtml(f"Do not create subwindows for ignored users")
 		if config.DO_NOT_CREATE_PRIVATE_CHAT_WINDOWS_FOR_IGNORED_USERS: self.ignoreCreateWindow.setChecked(True)
 		self.ignoreCreateWindow.stateChanged.connect(self.changedSetting)
+
+		if not config.ENABLE_IGNORE: self.ignoreCreateWindow.setEnabled(False)
 		
 		self.createNotice = HTMLCheckBox(self)
 		self.createNotice.setHtml(f"Create subwindows for incoming notices")
@@ -5261,6 +5316,8 @@ class Dialog(QDialog):
 			self.ignoreLog.setEnabled(False)
 			self.logChanDescription.setEnabled(False)
 			self.cliTitle.setEnabled(False)
+
+		if not config.ENABLE_IGNORE: self.ignoreLog.setEnabled(False)
 
 		self.logViewSize = QCheckBox("Log viewer only displays last",self)
 		if config.LIMIT_LOG_VIEW: self.logViewSize.setChecked(True)
@@ -6316,14 +6373,14 @@ class Dialog(QDialog):
 		self.showInputMenu.stateChanged.connect(self.changedSettingInputMenu)
 
 		self.showContext = HTMLCheckBox(self)
-		self.showContext.setHtml(f"Right-click menus on <b>channel</b>, <b>private</b>, and")
+		self.showContext.setHtml(f"Right-click menus on channel, private, and")
 		if config.SHOW_CHAT_CONTEXT_MENUS: self.showContext.setChecked(True)
 		self.showContext.stateChanged.connect(self.changedSetting)
 
 		zspacer = QLabel()
 		zspacer.setFixedWidth(self.showContext.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
 
-		self.showContext2 = QLabel("<b>server</b> chat displays",self)
+		self.showContext2 = QLabel("server chat displays",self)
 
 		refLine = QHBoxLayout()
 		refLine.addWidget(zspacer)
@@ -6509,16 +6566,35 @@ class Dialog(QDialog):
 		sizeButton.setToolTip("Change initial subwindow size")
 
 		self.statusInfo = HTMLCheckBox(self)
-		self.statusInfo.setHtml(f"Show channel/server information in status bar")
+		self.statusInfo.setHtml(f"Show chat and connection type in subwindow")
 		if config.DISPLAY_WINDOW_INFORMATION_IN_STATUSBAR: self.statusInfo.setChecked(True)
 		self.statusInfo.stateChanged.connect(self.changedSettingStatusBar)
+
+		xyspacer = QLabel()
+		xyspacer.setFixedWidth(self.statusInfo.style().pixelMetric(QStyle.PM_IndicatorWidth) * 2)
+
+		self.slStatusInfo = QLabel("status bar",self)
+
+		if not config.SHOW_STATUS_BAR_ON_SERVER_WINDOWS:
+			if not config.SHOW_STATUS_BAR_ON_CHAT_WINDOWS:
+				self.statusInfo.setEnabled(False)
+				self.slStatusInfo.setEnabled(False)
+
+		refLine = QHBoxLayout()
+		refLine.addWidget(xyspacer)
+		refLine.addWidget(self.slStatusInfo)
+
+		sciStatusLayout = QVBoxLayout()
+		sciStatusLayout.setSpacing(0)
+		sciStatusLayout.addWidget(self.statusInfo)
+		sciStatusLayout.addLayout(refLine)
 
 		sizeLayout = QHBoxLayout()
 		sizeLayout.addWidget(sizeButton)
 		sizeLayout.addWidget(self.sizeLabel)
 		
 		swsSettings = QVBoxLayout()
-		swsSettings.setSpacing(2)
+		swsSettings.setSpacing(0)
 		swsSettings.addWidget(self.autoMaxSubwindow)
 		swsSettings.addLayout(distanceLayout)
 		swsSettings.addLayout(showConLayout)
@@ -6529,7 +6605,7 @@ class Dialog(QDialog):
 		swsSettings.addWidget(self.showInfo)
 		swsSettings.addWidget(self.showUsermodes)
 		swsSettings.addWidget(self.enableNickClick)
-		swsSettings.addWidget(self.statusInfo)
+		swsSettings.addLayout(sciStatusLayout)
 
 		ssLayout = QVBoxLayout()
 		ssLayout.setSpacing(0)
@@ -6581,6 +6657,7 @@ class Dialog(QDialog):
 		orderLayout2.setSpacing(0)
 		orderLayout2.addWidget(textSeparatorLabel(self,"<b>order subwindows on...</b>"))
 		orderLayout2.addLayout(orderLayout)
+
 		statusLayout2 = QVBoxLayout()
 		statusLayout2.setSpacing(0)
 		statusLayout2.addWidget(textSeparatorLabel(self,"<b>show status bars on these subwindow types</b>"))

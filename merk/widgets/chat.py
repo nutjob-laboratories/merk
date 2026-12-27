@@ -35,7 +35,6 @@ import pathlib
 import random
 from datetime import datetime, timezone
 import html
-import shlex
 import time
 
 import emoji
@@ -1850,8 +1849,7 @@ class Window(QMainWindow):
 		if e:
 			script = e[0]
 			pretoken = e[1]
-			if "'" in pretoken: pretoken = pretoken.replace("'","\\'")
-			args = shlex.split(pretoken, comments=False)
+			args = tokenize_arguments(pretoken)
 
 			# Check to see if the filename is a filename
 			# in the application's "path"

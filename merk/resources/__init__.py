@@ -2695,11 +2695,14 @@ def ignoreItemHtml(text):
 # |---------------------|
 
 def tokenize_arguments(data):
-	lexer = shlex.shlex(data, posix=True)
-	lexer.whitespace_split = True
-	lexer.quotes = '"'
-	lexer.commenters = ""
-	return list(lexer)
+	try:
+		lexer = shlex.shlex(data, posix=True)
+		lexer.whitespace_split = True
+		lexer.quotes = '"'
+		lexer.commenters = ""
+		return list(lexer)
+	except:
+		return [data]
 
 def is_valid_message_target(value, client):
 	if not isinstance(value, str) or not value:
