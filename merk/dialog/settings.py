@@ -116,7 +116,7 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 						if self.textCursor().hasSelection():
 							text = self.textCursor().selectedText()
 							for a in commands.BUILT_IN_ALIAS_LIST:
-								if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.lower(),f"{text.lower()}*"):
+								if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.casefold(),f"{text.casefold()}*"):
 									cursor.beginEditBlock()
 									cursor.insertText(f"{config.ALIAS_INTERPOLATION_SYMBOL+a}")
 									cursor.endEditBlock()
@@ -135,7 +135,7 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 					if self.textCursor().hasSelection():
 						text = self.textCursor().selectedText()
 						for c in EMOJI_AUTOCOMPLETE:
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()
@@ -154,7 +154,7 @@ class EmojiQuitAutocomplete(QPlainTextEdit):
 					if self.textCursor().hasSelection():
 						text = self.textCursor().selectedText()
 						for c in ASCIIMOIJI:
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()
@@ -249,7 +249,7 @@ class EmojiAwayAutocomplete(QPlainTextEdit):
 						if self.textCursor().hasSelection():
 							text = self.textCursor().selectedText()
 							for a in commands.BUILT_IN_ALIAS_LIST:
-								if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.lower(),f"{text.lower()}*"):
+								if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.casefold(),f"{text.casefold()}*"):
 									cursor.beginEditBlock()
 									cursor.insertText(f"{config.ALIAS_INTERPOLATION_SYMBOL+a}")
 									cursor.endEditBlock()
@@ -268,7 +268,7 @@ class EmojiAwayAutocomplete(QPlainTextEdit):
 					if self.textCursor().hasSelection():
 						text = self.textCursor().selectedText()
 						for c in EMOJI_AUTOCOMPLETE:
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()
@@ -287,7 +287,7 @@ class EmojiAwayAutocomplete(QPlainTextEdit):
 					if self.textCursor().hasSelection():
 						text = self.textCursor().selectedText()
 						for c in ASCIIMOIJI:
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()
@@ -1973,7 +1973,7 @@ class Dialog(QDialog):
 	def prependChange(self,i):
 		self.system_prepend = self.sysPrepend.itemText(i)
 
-		if self.system_prepend.lower()=='nothing':
+		if self.system_prepend.casefold()=='nothing':
 			self.setSystemPrepend.setText(f"Do not display prefix ")
 		else:
 			self.setSystemPrepend.setText(f"Currently selected: <big>{self.system_prepend}</big> ")
@@ -6172,10 +6172,10 @@ class Dialog(QDialog):
 		self.windowBarIcons.stateChanged.connect(self.menuChange)
 
 		self.windowbarSort = QComboBox(self)
-		if config.WINDOWBAR_SORT.lower()=="creation": self.windowbarSort.addItem("creation")
-		if config.WINDOWBAR_SORT.lower()=="reverse": self.windowbarSort.addItem("reverse creation")
-		if config.WINDOWBAR_SORT.lower()=="alpha": self.windowbarSort.addItem("alphabetically")
-		if config.WINDOWBAR_SORT.lower()=="ralpha": self.windowbarSort.addItem("reverse alphabetically")
+		if config.WINDOWBAR_SORT.casefold()=="creation": self.windowbarSort.addItem("creation")
+		if config.WINDOWBAR_SORT.casefold()=="reverse": self.windowbarSort.addItem("reverse creation")
+		if config.WINDOWBAR_SORT.casefold()=="alpha": self.windowbarSort.addItem("alphabetically")
+		if config.WINDOWBAR_SORT.casefold()=="ralpha": self.windowbarSort.addItem("reverse alphabetically")
 		if config.WINDOWBAR_SORT!='creation': self.windowbarSort.addItem('creation')
 		if config.WINDOWBAR_SORT!='reverse': self.windowbarSort.addItem('reverse creation')
 		if config.WINDOWBAR_SORT!='alpha': self.windowbarSort.addItem('alphabetically')
@@ -9371,11 +9371,11 @@ class Dialog(QDialog):
 
 		if config.LOAD_AND_SAVE_USERLIST_WIDTH: self.saveWidth.setChecked(True)
 
-		if self.SET_SUBWINDOW_ORDER.lower()=='creation':
+		if self.SET_SUBWINDOW_ORDER.casefold()=='creation':
 			self.parent.MDI.setActivationOrder(QMdiArea.CreationOrder)
-		elif self.SET_SUBWINDOW_ORDER.lower()=='stacking':
+		elif self.SET_SUBWINDOW_ORDER.casefold()=='stacking':
 			self.parent.MDI.setActivationOrder(QMdiArea.StackingOrder)
-		elif self.SET_SUBWINDOW_ORDER.lower()=='activation':
+		elif self.SET_SUBWINDOW_ORDER.casefold()=='activation':
 			self.parent.MDI.setActivationOrder(QMdiArea.ActivationHistoryOrder)
 		else:
 			self.parent.MDI.setActivationOrder(QMdiArea.CreationOrder)

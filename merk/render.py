@@ -267,8 +267,8 @@ def highlight_words_in_chat(text, target_words, user_colors, highlighted_words, 
 		nick_str = style["username"]
 
 	# Build lookup table for the nick/color dict
-	color_lookup = {word.lower(): word for word in user_colors.keys()}
-	hlword_lookup = {word.lower(): word for word in highlighted_words.keys()}
+	color_lookup = {word.casefold(): word for word in user_colors.keys()}
+	hlword_lookup = {word.casefold(): word for word in highlighted_words.keys()}
 	
 	# Escape each word and join with | for alternation
 	escaped_words = [re.escape(word) for word in target_words]
@@ -277,10 +277,10 @@ def highlight_words_in_chat(text, target_words, user_colors, highlighted_words, 
 	
 	def replacer(match):
 		original_word = match.group(0)
-		matched_word = original_word.lower()
+		matched_word = original_word.casefold()
 		
 		# Check if this word is the first in the list
-		if matched_word == target_words[0].lower():
+		if matched_word == target_words[0].casefold():
 			style_to_use = style_str
 		else:
 			# All the other nicknames get colored differently
@@ -332,7 +332,7 @@ def inject_www_links(txt, style):
 
 	def build_a_tag(u_visible):
 		href = u_visible
-		if not href.lower().startswith(('http://', 'https://')):
+		if not href.casefold().startswith(('http://', 'https://')):
 			href = 'https://' + href
 		# BUGFIX: links could get "infected" with IRC colors/formatting
 		href = strip_color(href)

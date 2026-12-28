@@ -63,7 +63,7 @@ class Window(QMainWindow):
 			_, file_extension = os.path.splitext(fileName)
 			if file_extension=='':
 				efl = len("csv")+1
-				if fileName[-efl:].lower()!=f".csv": fileName = fileName+f".csv"
+				if fileName[-efl:].casefold()!=f".csv": fileName = fileName+f".csv"
 			dump = logs.dumpLogCSV(elog)
 			code = open(fileName,mode="w",encoding="utf-8")
 			code.write(dump)
@@ -86,7 +86,7 @@ class Window(QMainWindow):
 			_, file_extension = os.path.splitext(fileName)
 			if file_extension=='':
 				efl = len("txt")+1
-				if fileName[-efl:].lower()!=f".txt": fileName = fileName+f".txt"
+				if fileName[-efl:].casefold()!=f".txt": fileName = fileName+f".txt"
 			dump = logs.dumpLogHuman(elog,False,False)
 			code = open(fileName,mode="w",encoding="utf-8")
 			code.write(dump)
@@ -109,7 +109,7 @@ class Window(QMainWindow):
 			_, file_extension = os.path.splitext(fileName)
 			if file_extension=='':
 				efl = len("json")+1
-				if fileName[-efl:].lower()!=f".json": fileName = fileName+f".json"
+				if fileName[-efl:].casefold()!=f".json": fileName = fileName+f".json"
 			dump = logs.dumpLogJson(elog,True)
 			code = open(fileName,mode="w",encoding="utf-8")
 			code.write(dump)
@@ -222,7 +222,7 @@ class Window(QMainWindow):
 				_, file_extension = os.path.splitext(fileName)
 				if file_extension=='':
 					efl = len("txt")+1
-					if fileName[-efl:].lower()!=f".txt": fileName = fileName+f".txt"
+					if fileName[-efl:].casefold()!=f".txt": fileName = fileName+f".txt"
 
 				QApplication.setOverrideCursor(Qt.WaitCursor)
 				logs.backup_log_direct(item.file,fileName)
@@ -309,8 +309,8 @@ class Window(QMainWindow):
 
 						add_to_list = True
 						if self.target!=None:
-							if self.target.lower()!=netname.lower(): add_to_list = False
-							if self.target.lower() in channel.lower(): add_to_list = True
+							if self.target.casefold()!=netname.casefold(): add_to_list = False
+							if self.target.casefold() in channel.casefold(): add_to_list = True
 
 						if is_a_server_log:
 							item = QListWidgetItem(netname+":"+channel+" (SERVER)")

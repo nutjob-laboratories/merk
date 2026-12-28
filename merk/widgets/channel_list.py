@@ -63,7 +63,7 @@ class Window(QMainWindow):
 
 		if hasattr(self.client,"network"):
 			self.network = self.client.network+" network"
-			if self.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+			if self.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 				self.setWindowTitle(f"Channels on {self.server_name}")
 			else:
 				self.setWindowTitle(f"Channels on {self.server_name} ({self.client.network})")
@@ -283,14 +283,14 @@ class Window(QMainWindow):
 		else:
 			target = f"*{self.search_terms.text()}*"
 
-		if config.CASE_INSENSITIVE_LIST_SEARCH: target = target.lower()
+		if config.CASE_INSENSITIVE_LIST_SEARCH: target = target.casefold()
 
 		results = []
 		for entry in self.client.server_channel_list:
 			if config.CASE_INSENSITIVE_LIST_SEARCH:
-				channel_name = entry[0].lower()
-				channel_count = entry[1].lower()
-				channel_topic = entry[2].lower()
+				channel_name = entry[0].casefold()
+				channel_count = entry[1].casefold()
+				channel_topic = entry[2].casefold()
 			else:
 				channel_name = entry[0]
 				channel_count = entry[1]

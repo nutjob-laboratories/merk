@@ -196,13 +196,13 @@ class Window():
 			return 'normal'
 
 		if self.wtype!=CHANNEL_WINDOW: return False
-		if self._window.owner and status.lower()=='owner': return True
-		if self._window.admin and status.lower()=='admin': return True
-		if self._window.operator and status.lower()=='operator': return True
-		if self._window.halfop and status.lower()=='halfop': return True
-		if self._window.protected and status.lower()=='protected': return True
-		if self._window.voiced and status.lower()=='voiced': return True
-		if status.lower()=='normal': return True
+		if self._window.owner and status.casefold()=='owner': return True
+		if self._window.admin and status.casefold()=='admin': return True
+		if self._window.operator and status.casefold()=='operator': return True
+		if self._window.halfop and status.casefold()=='halfop': return True
+		if self._window.protected and status.casefold()=='protected': return True
+		if self._window.voiced and status.casefold()=='voiced': return True
+		if status.casefold()=='normal': return True
 		return False
 
 	def title(self,title=None):
@@ -468,31 +468,31 @@ class Window():
 		if self.wtype!=CHANNEL_WINDOW: return []
 		if status==None: return self._window.users
 
-		if status.lower()=='normal':
+		if status.casefold()=='normal':
 			if len(self._window.users_normal)==0: return []
 			return self._window.users_normal
 
-		if status.lower()=='protected':
+		if status.casefold()=='protected':
 			if len(self._window.users_protected)==0: return []
 			return self._window.users_protected
 
-		if status.lower()=='halfop' or status.lower()=='half-operator':
+		if status.casefold()=='halfop' or status.casefold()=='half-operator':
 			if len(self._window.users_halfop)==0: return []
 			return self._window.users_halfop
 
-		if status.lower()=='admin' or status.lower()=='administrator':
+		if status.casefold()=='admin' or status.casefold()=='administrator':
 			if len(self._window.users_admin)==0: return []
 			return self._window.users_admin
 
-		if status.lower()=='owner':
+		if status.casefold()=='owner':
 			if len(self._window.users_owner)==0: return []
 			return self._window.users_owner
 
-		if status.lower()=='voiced':
+		if status.casefold()=='voiced':
 			if len(self._window.users_voiced)==0: return []
 			return self._window.users_voiced
 		
-		if status.lower()=='operator' or status.lower()=='op':
+		if status.casefold()=='operator' or status.casefold()=='op':
 			if len(self._window.users_operator)==0: return []
 			return self._window.users_operator
 
@@ -1415,7 +1415,7 @@ def list_plugin_files():
 	for root, _, files in os.walk(PLUGIN_DIRECTORY):
 		for file in files:
 			name_without_extension, extension = os.path.splitext(file)
-			if extension.lower()=='.py':
+			if extension.casefold()=='.py':
 				file_paths.append(os.path.basename(os.path.join(root, file)))
 	file_paths = list(set(file_paths))
 	return file_paths

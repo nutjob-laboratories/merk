@@ -69,7 +69,7 @@ class Dialog(QMainWindow):
 		if self.findCase:
 			c = f.count(sterm)
 		else:
-			c = f.lower().count(sterm.lower())
+			c = f.casefold().count(sterm.casefold())
 		if c>=1:
 			self.icount.setText("<small>"+str(c)+" matches</small>")
 		else:
@@ -95,7 +95,7 @@ class Dialog(QMainWindow):
 		if self.findCase:
 			c = f.count(sterm)
 		else:
-			c = f.lower().count(sterm.lower())
+			c = f.casefold().count(sterm.casefold())
 		if c>=1:
 			self.icount.setText("<small>"+str(c)+" matches</small>")
 		else:

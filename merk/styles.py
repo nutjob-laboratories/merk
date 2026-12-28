@@ -44,7 +44,7 @@ def loadStyleFile(filename):
 
 def encodeStyleName(network,name=None):
 	network = network.replace(":","-")
-	network = network.lower()
+	network = network.casefold()
 
 	network = escape_for_filename(network)
 
@@ -148,7 +148,7 @@ def parseColor(style):
 		for e in ps:
 			px = e.split(':')
 			if len(px)==2:
-				if px[0].strip().lower()=='color':
+				if px[0].strip().casefold()=='color':
 					text_color = px[1].strip()
 
 		return text_color
@@ -160,9 +160,9 @@ def parseBackgroundAndForegroundColor(style):
 		for e in ps:
 			px = e.split(':')
 			if len(px)==2:
-				if px[0].strip().lower()=='background-color':
+				if px[0].strip().casefold()=='background-color':
 					background_color = px[1].strip()
-				if px[0].strip().lower()=='color':
+				if px[0].strip().casefold()=='color':
 					text_color = px[1].strip()
 
 		return background_color,text_color

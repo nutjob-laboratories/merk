@@ -36,15 +36,17 @@ Open Source IRC Client for Windows, Linux, and macOS
 <p>If you'd like to help with <strong>MERK</strong>'s development, but don't write code, <a href="buymeacoffee.com/danhetrick">feel free to donate to <strong>MERK</strong></a>! Anyone who donates $50 or more will get their name immortalized on the "patrons" tab in the "About" dialog.</p>
 <h1 id="usage">Usage</h1>
 <p>The PyInstaller version of MERK will not always display progress or error messages when using command-line flags. When using this version, if <strong>MERK</strong> fails to launch when using a command-line flag that would normally launch <strong>MERK</strong>, assume that an error has occurred, re-check the command-line flags you are using, and check the documentation.</p>
-<pre><code>usage: python merk.py [--ssl] [-p PASSWORD] [-c CHANNEL[:KEY]] [-a NICKNAME]
-                      [-C SERVER:PORT[:PASSWORD]] [-n NICKNAME] [-u USERNAME]
-                      [-S SERVER:PORT[:PASSWORD]] [-r REALNAME] [-h] [-d] [-x] [-N]
-                      [-t] [-R] [-o] [-P] [-f] [-s FILENAME][--config-name NAME] 
-                      [--config-directory DIRECTORY] [--config-local] [-D] [-L]
-                      [--scripts-directory DIRECTORY] [--user-file FILENAME] [-E]
-                      [--config-file FILENAME] [--reset] [--reset-user] [-Q NAME]
-                      [--reset-all] [--uninstall [FILE]] [--install FILE] [-A]
-                      [--reset-style] [SERVER] [PORT]
+<pre><code>usage: python merk.py [--ssl] [-p PASSWORD] [-c CHANNEL[:KEY]]
+                      [-C SERVER:PORT[:PASSWORD]] [-S SERVER:PORT[:PASSWORD]]
+                      [-n NICKNAME] [-u USERNAME] [-a NICKNAME] [-r REALNAME]
+                      [-h] [-d] [-x] [-N] [-A] [-t] [-R] [-o] [-f] [-s FILE]
+                      [-P] [-E] [--config-name NAME]
+                      [--config-directory DIRECTORY] [--config-local]
+                      [--scripts-directory DIRECTORY] [--user-file FILE]
+                      [--config-file FILE] [--reset] [--reset-style]
+                      [--reset-user] [--reset-all] [--uninstall [FILE]]
+                      [--install FILE] [-Q NAME] [-D] [-L]
+                      [SERVER] [PORT]
 
 
 Connection:

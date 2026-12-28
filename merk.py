@@ -173,7 +173,7 @@ misc_group.add_argument("-Q","--qtstyle",dest="qtstyle",type=str,help="Set Qt wi
 misc_group.add_argument("-D","--dark",dest="darkmode",help=f"Run in dark mode",action="store_true")
 misc_group.add_argument("-L","--light",dest="lightmode",help=f"Run in light mode",action="store_true")
 
-args = parser.parse_args()
+args = parser.parse_intermixed_args()
 
 if __name__ == '__main__':
 
@@ -290,7 +290,7 @@ if __name__ == '__main__':
 			SASL_Username = None
 			SASL_Password = None
 
-		if not args.nosasl:
+		if args.nosasl:
 			SASL_Username = None
 			SASL_Password = None
 
@@ -367,14 +367,14 @@ if __name__ == '__main__':
 				for member in zf.infolist():
 					extract_file = False
 					name_without_extension, extension = os.path.splitext(member.filename)
-					if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+					if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 					if extract_file: zf.extract(member, plugins.PLUGIN_DIRECTORY)
 
 					if config.IMPORT_SCRIPTS_IN_PLUGINS:
 						extract_file = False
 						name_without_extension, extension = os.path.splitext(member.filename)
-						if extension.lower()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
+						if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
 
 						if extract_file: zf.extract(member, commands.SCRIPTS_DIRECTORY)
 
@@ -617,9 +617,9 @@ if __name__ == '__main__':
 	if args.install:
 		base = os.path.basename(args.install)
 		name_without_extension, extension = os.path.splitext(args.install)
-		if extension.lower()=='.zip':
+		if extension.casefold()=='.zip':
 			install_zip_plugin(args.install)
-		elif extension.lower()=='.py':
+		elif extension.casefold()=='.py':
 			install_python_plugin(args.install)
 		else:
 			if not is_running_from_pyinstaller():

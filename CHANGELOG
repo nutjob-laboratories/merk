@@ -6,6 +6,7 @@ What's new:
 
 - **Hotkeys can no longer run as a script command**. This option has been removed from the option, as no one (including myself) used it. If you want to use script-only commands in a hotkey, write a script and call it with the `/script` command.
 - **Command arguments are tokenized properly**. The `Error tokenizing arguments` error message should no longer appear, and arguments to commands will be tokenized properly.
+- **The MERK executable now can take intermixed command-line arguments**. The `SERVER` and `PORT` arguments are not necessarily positional, and can be intermixed with other command-line arguments.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -36,6 +37,13 @@ What's new:
   enabling or disabling specific features does.
 * Bugfix: the event generator for the "joined" event in the editor didn't
   generate the "right" code.
+* Migrated the entire codebase to use .casefold() rather than .lower(), due to
+  the fact that .lower() doesn't work with all languages.
+* Bugfix: the --nosasl command-line flag was always turned on. SASL logins
+  from the command-line would only work if this was was ENABLED.
+* Tweaked the display of command-line arguments in the documentation and the
+  README to be identical to the display from the "-h/--help" command-line
+  option.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

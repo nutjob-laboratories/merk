@@ -130,7 +130,7 @@ class Dialog(QDialog):
 		fileName, _ = QFileDialog.getSaveFileName(self,"Save style as...",styles.STYLE_DIRECTORY,"Style File (*.style);;All Files (*)", options=options)
 		if fileName:
 			efl = len("style")+1
-			if fileName[-efl:].lower()!=f".style": fileName = fileName+f".style"
+			if fileName[-efl:].casefold()!=f".style": fileName = fileName+f".style"
 
 			self.style['system'] = self.system_style.exportQss()
 			self.style['action'] = self.action_style.exportQss()
@@ -249,7 +249,7 @@ class Dialog(QDialog):
 			if self.selected_window.window_type==SERVER_WINDOW:
 				name = self.selected_window.client.server+":"+str(self.selected_window.client.port)
 				if hasattr(self.selected_window.client,"network"):
-					if self.selected_window.client.network.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+					if self.selected_window.client.network.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 						self.setWindowTitle(f"Text style for {name} ({self.selected_window.client.network} server)")
 					else:
 						self.setWindowTitle(f"Text style for {name} (SERVER)")
@@ -259,7 +259,7 @@ class Dialog(QDialog):
 				if hasattr(self.selected_window.client,"network"):
 					hostid = self.selected_window.client.network
 					name = self.selected_window.name
-					if self.selected_window.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+					if self.selected_window.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 						hostid = self.selected_window.client.server+":"+str(self.selected_window.client.port)
 					self.setWindowTitle(f"Text style for {name} ({hostid})")
 				else:
@@ -329,7 +329,7 @@ class Dialog(QDialog):
 			if self.wchat.window_type==SERVER_WINDOW:
 				name = self.wchat.client.server+":"+str(self.wchat.client.port)
 				if hasattr(self.wchat.client,"network"):
-					if self.wchat.client.network.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+					if self.wchat.client.network.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 						self.setWindowTitle(f"Text style for {name} ({self.wchat.client.network} server)")
 					else:
 						self.setWindowTitle("Text style for "+name+" (SERVER)")
@@ -339,7 +339,7 @@ class Dialog(QDialog):
 				if hasattr(self.wchat.client,"network"):
 					hostid = self.wchat.client.network
 					name = self.wchat.name
-					if self.wchat.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+					if self.wchat.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 						hostid = self.wchat.client.server+":"+str(self.wchat.client.port)
 					self.setWindowTitle(f"Text style for {name} ({hostid})")
 				else:
@@ -580,7 +580,7 @@ class Dialog(QDialog):
 			else:
 				if hasattr(self.wchat.client,"network"):
 					hostid = self.wchat.client.network
-					if self.wchat.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+					if self.wchat.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 						hostid = self.wchat.client.server+":"+str(self.wchat.client.port)
 					hostid = elide_text(hostid,20)
 					name = f"{self.wchat.name} ({hostid})"
@@ -604,7 +604,7 @@ class Dialog(QDialog):
 				else:
 					if hasattr(e.client,"network"):
 						hostid = e.client.network
-						if e.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+						if e.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 							hostid = e.client.server+":"+str(e.client.port)
 						hostid = elide_text(hostid,20)
 						name = f"{e.name} ({hostid})"

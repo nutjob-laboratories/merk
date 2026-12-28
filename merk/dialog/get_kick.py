@@ -99,7 +99,7 @@ class EmojiAutocomplete(QPlainTextEdit):
 
 						for c in EMOJI_AUTOCOMPLETE:
 
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()
@@ -119,7 +119,7 @@ class EmojiAutocomplete(QPlainTextEdit):
 
 						for c in ASCIIMOIJI:
 
-							if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(c)
 								cursor.endEditBlock()

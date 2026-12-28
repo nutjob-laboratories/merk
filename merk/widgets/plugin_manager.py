@@ -81,7 +81,7 @@ class Window(QMainWindow):
 					ifileName, _ = QFileDialog.getOpenFileName(self,"Plugin Icon", str(Path.home()), f"48x48 PNG (*.png);;All Files (*)", options=options)
 					if ifileName:
 						efl = len("png")+1
-						if ifileName[-efl:].lower()!=f".png": ifileName = ifileName+f".png"
+						if ifileName[-efl:].casefold()!=f".png": ifileName = ifileName+f".png"
 						
 						name_without_extension, extension = os.path.splitext(item.filename)
 						imported_file = name_without_extension+".png"
@@ -104,7 +104,7 @@ class Window(QMainWindow):
 			_, file_extension = os.path.splitext(fileName)
 			if file_extension=='':
 				efl = len("zip")+1
-				if fileName[-efl:].lower()!=f".zip": fileName = fileName+f".zip"
+				if fileName[-efl:].casefold()!=f".zip": fileName = fileName+f".zip"
 
 				with zipfile.ZipFile(fileName, "w") as zipf:
 					zipf.write(item.filename, arcname=os.path.basename(item.filename))
@@ -135,12 +135,12 @@ class Window(QMainWindow):
 
 						extract_file = False
 						name_without_extension, extension = os.path.splitext(file_path)
-						if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+						if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 						if config.IMPORT_SCRIPTS_IN_PLUGINS:
 							sfile_path = os.path.join(commands.SCRIPTS_DIRECTORY, member.filename)
 							name_without_extension, extension = os.path.splitext(sfile_path)
-							if extension.lower()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
+							if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
 
 
 						if extract_file:
@@ -193,7 +193,7 @@ class Window(QMainWindow):
 
 						extract_file = False
 						name_without_extension, extension = os.path.splitext(file_path)
-						if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+						if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 						if extract_file: zf.extract(member, plugins.PLUGIN_DIRECTORY)
 
@@ -202,7 +202,7 @@ class Window(QMainWindow):
 
 							extract_file = False
 							name_without_extension, extension = os.path.splitext(file_path)
-							if extension.lower()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
+							if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
 
 							if extract_file: zf.extract(member, commands.SCRIPTS_DIRECTORY)
 
@@ -488,7 +488,7 @@ class Window(QMainWindow):
 			imported_file = os.path.join(plugins.PLUGIN_DIRECTORY,base)
 
 			name_without_extension, extension = os.path.splitext(fileName)
-			if extension.lower()=='.zip':
+			if extension.casefold()=='.zip':
 				self.import_zip(fileName)
 			else:
 

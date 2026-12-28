@@ -947,7 +947,7 @@ class IRC_Connection(irc.IRCClient):
 		self.gui.signedOn(self)
 
 		if self.hostname:
-			if self.hostname.lower()!=f"{self.server}".lower():
+			if self.hostname.casefold()!=f"{self.server}".casefold():
 				sid = f"Connected to {self.hostname} ({self.server}:{self.port})!"
 			else:
 				sid = f"Connected to {self.hostname}!"
@@ -969,7 +969,7 @@ class IRC_Connection(irc.IRCClient):
 		self.channels.append(channel)
 		self.gui.joined(self,channel)
 
-		self.joined_channels.append(channel.lower())
+		self.joined_channels.append(channel.casefold())
 
 	def left(self, channel):
 		self.channelmodes.pop(channel,None)
@@ -1415,7 +1415,7 @@ class IRC_Connection(irc.IRCClient):
 		self.gui.irc_QUIT(self,nick,msg)
 
 	def irc_RPL_NAMREPLY(self, prefix, params):
-		channel = params[2].lower()
+		channel = params[2].casefold()
 		nicklist = params[3].split(' ')
 		 
 		if channel in self.names:
@@ -1426,7 +1426,7 @@ class IRC_Connection(irc.IRCClient):
 
 	def irc_RPL_ENDOFNAMES(self, prefix, params):
 
-		channel = params[1].lower()
+		channel = params[1].casefold()
 
 		if channel in self.names:
 			self.all_nicks[channel] = list(self.names[channel])
@@ -1466,8 +1466,8 @@ class IRC_Connection(irc.IRCClient):
 			# Sort the now "cleaned" per-channel nicklist
 			self.all_nicks[channel] = sorted(cleaned,key=str.lower)
 
-		if channel.lower() in self.joined_channels:
-			self.joined_channels.remove(channel.lower())
+		if channel.casefold() in self.joined_channels:
+			self.joined_channels.remove(channel.casefold())
 			plugins.call(self,"joined",client=self,channel=channel,users=self.all_nicks[channel])
 
 		# Add in all private chat nicks, if we're not in a channel with them
@@ -1789,14 +1789,14 @@ class IRC_Connection(irc.IRCClient):
 		# Hack to get away notifications
 		s = line.decode().split(' ')
 		if len(s)>=3:
-			if s[1].lower()=='away':
+			if s[1].casefold()=='away':
 				nick = s[0][1:]
 				s.pop(0)
 				s.pop(0)
 				msg = ' '.join(s)[1:]
 				self.irc_RPL_AWAY(nick,msg)
 		elif len(s)==2:
-			if s[1].lower()=='away':
+			if s[1].casefold()=='away':
 				nick = s[0][1:]
 				self.irc_RPL_AWAY(nick,None)
 
@@ -1836,7 +1836,7 @@ class IRC_Connection(irc.IRCClient):
 		for o in options:
 			p = o.split('=')
 			if len(p)==2:
-				if p[0].lower()=='network':
+				if p[0].casefold()=='network':
 					self.network = p[1]
 
 		for option in options:
@@ -1890,21 +1890,21 @@ class IRC_Connection(irc.IRCClient):
 			if "=" in o:
 				p = o.split("=")
 				if len(p)>1:
-					if p[0].lower() == "maxchannels": maxchannels = int(p[1])
-					if p[0].lower() == "channellen": channellen = int(p[1])
-					if p[0].lower() == "topiclen": topiclen = int(p[1])
-					if p[0].lower() == "kicklen": kicklen = int(p[1])
-					if p[0].lower() == "awaylen": awaylen = int(p[1])
-					if p[0].lower() == "maxtargets": maxtargets = int(p[1])
-					if p[0].lower() == "modes": modes = int(p[1])
-					if p[0].lower() == "casemapping": casemapping = p[1]
-					if p[0].lower() == "nicklen": nicklen = int(p[1])
+					if p[0].casefold() == "maxchannels": maxchannels = int(p[1])
+					if p[0].casefold() == "channellen": channellen = int(p[1])
+					if p[0].casefold() == "topiclen": topiclen = int(p[1])
+					if p[0].casefold() == "kicklen": kicklen = int(p[1])
+					if p[0].casefold() == "awaylen": awaylen = int(p[1])
+					if p[0].casefold() == "maxtargets": maxtargets = int(p[1])
+					if p[0].casefold() == "modes": modes = int(p[1])
+					if p[0].casefold() == "casemapping": casemapping = p[1]
+					if p[0].casefold() == "nicklen": nicklen = int(p[1])
 
-					if p[0].lower() == "cmds":
+					if p[0].casefold() == "cmds":
 						for c in p[1].split(","):
 							cmds.append(c)
 
-					if p[0].lower() == "prefix":
+					if p[0].casefold() == "prefix":
 						pl = p[1].split(")")
 						if len(pl)>=2:
 							pl[0] = pl[0][1:]	# get rid of prefixed (
@@ -1913,11 +1913,11 @@ class IRC_Connection(irc.IRCClient):
 								entry = [ pl[0][i], pl[1][i] ]
 								prefix.append(entry)
 
-					if p[0].lower() == "chanmodes":
+					if p[0].casefold() == "chanmodes":
 						for e in p[1].split(","):
 							chanmodes.append(e)
 
-					if p[0].lower() == "maxlist":
+					if p[0].casefold() == "maxlist":
 						for e in p[1].split(","):
 							ml = e.split(':')
 							if len(ml)==2:

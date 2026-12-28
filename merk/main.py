@@ -211,11 +211,11 @@ class Merk(QMainWindow):
 			if not config.SHOW_FULL_SCREEN:
 				self.showFullScreen()
 
-		if config.SET_SUBWINDOW_ORDER.lower()=='creation':
+		if config.SET_SUBWINDOW_ORDER.casefold()=='creation':
 			self.MDI.setActivationOrder(QMdiArea.CreationOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='stacking':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='stacking':
 			self.MDI.setActivationOrder(QMdiArea.StackingOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='activation':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='activation':
 			self.MDI.setActivationOrder(QMdiArea.ActivationHistoryOrder)
 		else:
 			# Default
@@ -418,14 +418,14 @@ class Merk(QMainWindow):
 
 	def is_shortcut(self,keys):
 		for e in self.shortcuts:
-			if e[0].lower()==keys.lower(): return True
+			if e[0].casefold()==keys.casefold(): return True
 		return False
 
 	def remove_shortcut(self,keys):
 		copy = []
 		ds = None
 		for e in self.shortcuts:
-			if e[0].lower()==keys.lower():
+			if e[0].casefold()==keys.casefold():
 				e[1].setEnabled(False)
 				e[1].setKey(QKeySequence())
 				ds = e[1]
@@ -638,22 +638,22 @@ class Merk(QMainWindow):
 			if len(window_list)==0: return
 
 		if not is_floating:
-			if config.WINDOWBAR_JUSTIFY.lower()=='center' or config.WINDOWBAR_JUSTIFY.lower()=='right':
+			if config.WINDOWBAR_JUSTIFY.casefold()=='center' or config.WINDOWBAR_JUSTIFY.casefold()=='right':
 				widgets.menubar.add_toolbar_stretch(self.windowbar)
 
 		# Sort entries in the windowbar based on the config
 		# If we end up with an invalid sorting type, then
 		# just set it to the default and save
-		if config.WINDOWBAR_SORT.lower()=='reverse':
+		if config.WINDOWBAR_SORT.casefold()=='reverse':
 			# Reverse creation order
 			window_list = list(reversed(window_list))
-		elif config.WINDOWBAR_SORT.lower()=='alpha':
+		elif config.WINDOWBAR_SORT.casefold()=='alpha':
 			# Alphabetical order
-			window_list = sorted(window_list, key=lambda obj: re.sub(r"[#\&\!\+]", "", obj.widget().name.lower()))
-		elif config.WINDOWBAR_SORT.lower()=='ralpha':
+			window_list = sorted(window_list, key=lambda obj: re.sub(r"[#\&\!\+]", "", obj.widget().name.casefold()))
+		elif config.WINDOWBAR_SORT.casefold()=='ralpha':
 			# Reverse alphabetical order
-			window_list = sorted(window_list, reverse=True, key=lambda obj: re.sub(r"[#\&\!\+]", "", obj.widget().name.lower()))
-		elif config.WINDOWBAR_SORT.lower()=='creation':
+			window_list = sorted(window_list, reverse=True, key=lambda obj: re.sub(r"[#\&\!\+]", "", obj.widget().name.casefold()))
+		elif config.WINDOWBAR_SORT.casefold()=='creation':
 			# The default, do nothing
 			pass
 		else:
@@ -970,7 +970,7 @@ class Merk(QMainWindow):
 			self.windowbar.hide()
 
 		if not is_floating:
-			if config.WINDOWBAR_JUSTIFY.lower()=='center':
+			if config.WINDOWBAR_JUSTIFY.casefold()=='center':
 				widgets.menubar.add_toolbar_stretch(self.windowbar)
 		else:
 			widgets.menubar.add_toolbar_spacer(self.windowbar)
@@ -1258,10 +1258,10 @@ class Merk(QMainWindow):
 							disco.triggered.connect(c.disconnect)
 
 							if config.SHOW_LINKS_TO_NETWORK_WEBPAGES:
-								if mynet.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+								if mynet.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 									netlink = get_network_link(mynet)
 									if netlink!=None:
-										entry = QAction(QIcon(NETWORK_MENU_ICON),f"{mynet} network website",self)
+										entry = QAction(QIcon(NETWORK_MENU_ICON),f"{mynet} website",self)
 										entry.triggered.connect(lambda state,u=netlink: self.openLinkInBrowser(u))
 										sm.addAction(entry)
 
@@ -1729,11 +1729,11 @@ class Merk(QMainWindow):
 
 		if nick!=None:
 			for i in config.IGNORE_LIST:
-				if i.lower()==nick.lower(): return True
+				if i.casefold()==nick.casefold(): return True
 
 		if hostmask!=None:
 			for i in config.IGNORE_LIST:
-				if i.lower()==hostmask.lower(): return True
+				if i.casefold()==hostmask.casefold(): return True
 
 		for i in config.IGNORE_LIST:
 			if fnmatch.fnmatch(nick,f"{i}"): return True
@@ -2761,7 +2761,7 @@ class Merk(QMainWindow):
 	def getHostmask(self,client,nick):
 		if client in self.hostmasks:
 			for entry in self.hostmasks[client]:
-				if entry[0].lower()==nick.lower():
+				if entry[0].casefold()==nick.casefold():
 					return entry[1]
 		return None
 
@@ -2897,7 +2897,7 @@ class Merk(QMainWindow):
 
 		for i in listOfConnections:
 			entry = listOfConnections[i]
-			if f"{entry.server}:{entry.port}".lower()==f"{server}:{port}".lower(): return True
+			if f"{entry.server}:{entry.port}".casefold()==f"{server}:{port}".casefold(): return True
 
 		return False
 
@@ -3365,11 +3365,11 @@ class Merk(QMainWindow):
 				else:
 					c.client.fingerReply = user.FINGER
 
-		if config.SET_SUBWINDOW_ORDER.lower()=='creation':
+		if config.SET_SUBWINDOW_ORDER.casefold()=='creation':
 			self.MDI.setActivationOrder(QMdiArea.CreationOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='stacking':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='stacking':
 			self.MDI.setActivationOrder(QMdiArea.StackingOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='activation':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='activation':
 			self.MDI.setActivationOrder(QMdiArea.ActivationHistoryOrder)
 		else:
 			# Default
@@ -3575,7 +3575,7 @@ class Merk(QMainWindow):
 		for window in self.MDI.subWindowList():
 			c = window.widget()
 			if hasattr(c,"name"):
-				if c.name.lower() == channel.lower():
+				if c.name.casefold() == channel.casefold():
 					if hasattr(c,"client"):
 						if c.client.client_id == client.client_id:
 							return c
@@ -3608,7 +3608,7 @@ class Merk(QMainWindow):
 		for window in self.MDI.subWindowList():
 			c = window.widget()
 			if hasattr(c,"name"):
-				if c.name.lower() == channel.lower():
+				if c.name.casefold() == channel.casefold():
 					if hasattr(c,"client"):
 						if c.client.client_id == client.client_id:
 							return window
@@ -3620,7 +3620,7 @@ class Merk(QMainWindow):
 			if hasattr(c,"name"):
 				if hasattr(c,"client"):
 					if c.client.client_id == client.client_id:
-						if f"{c.client.server.lower()}:{c.client.port}"==hostid.lower():
+						if f"{c.client.server.casefold()}:{c.client.port}"==hostid.casefold():
 							if c.window_type==SERVER_WINDOW:
 								return window
 		return None
@@ -3638,7 +3638,7 @@ class Merk(QMainWindow):
 		for window in self.MDI.subWindowList():
 			c = window.widget()
 			if hasattr(c,"name"):
-				if c.name.lower() == channel.lower():
+				if c.name.casefold() == channel.casefold():
 					if hasattr(c,"client"):
 						if c.client.client_id == client.client_id:
 							return window
@@ -5317,11 +5317,11 @@ class Merk(QMainWindow):
 	def menuSetOrder(self,order):
 		config.SET_SUBWINDOW_ORDER = order
 		self.save_config()
-		if config.SET_SUBWINDOW_ORDER.lower()=='creation':
+		if config.SET_SUBWINDOW_ORDER.casefold()=='creation':
 			self.MDI.setActivationOrder(QMdiArea.CreationOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='stacking':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='stacking':
 			self.MDI.setActivationOrder(QMdiArea.StackingOrder)
-		elif config.SET_SUBWINDOW_ORDER.lower()=='activation':
+		elif config.SET_SUBWINDOW_ORDER.casefold()=='activation':
 			self.MDI.setActivationOrder(QMdiArea.ActivationHistoryOrder)
 		self.buildSettingsMenu()
 
@@ -6070,7 +6070,7 @@ class Merk(QMainWindow):
 				if icon!=None:
 					counter = counter + 1
 					if self.multiple_servers:
-						if c.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+						if c.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 							if c.client.hostname:
 								target = c.client.hostname
 							else:
@@ -6106,7 +6106,7 @@ class Merk(QMainWindow):
 				# Channel list subwindows
 				if c.window_type==LIST_WINDOW:
 					counter = counter + 1
-					if c.client.network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+					if c.client.network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 						if c.client.hostname:
 							target = c.client.hostname
 						else:
@@ -6255,7 +6255,7 @@ class Merk(QMainWindow):
 								connection_name = f"{sentry.server}:{sentry.port}&nbsp;&nbsp;"
 
 								no_network = False
-								if connection_network.lower()==config.UNKNOWN_NETWORK_NAME.lower():
+								if connection_network.casefold()==config.UNKNOWN_NETWORK_NAME.casefold():
 									icon = CONNECT_MENU_ICON
 									no_network = True
 									icon_size = CUSTOM_MENU_ICON_SIZE
@@ -6540,7 +6540,7 @@ class Merk(QMainWindow):
 			self.menuTool.topLevelChanged.connect(self.menuDocked)
 			self.menuTool.setMovable(config.MENUBAR_CAN_FLOAT)
 
-			if config.MENUBAR_JUSTIFY.lower()=='center' or config.MENUBAR_JUSTIFY.lower()=='right':
+			if config.MENUBAR_JUSTIFY.casefold()=='center' or config.MENUBAR_JUSTIFY.casefold()=='right':
 				widgets.menubar.add_toolbar_stretch(self.menuTool)
 
 			# Set menubar height
@@ -6556,7 +6556,7 @@ class Merk(QMainWindow):
 			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_WINDOWS_NAME,self.windowsMenu)
 			widgets.menubar.add_toolbar_menu(self.menuTool,config.MAIN_MENU_HELP_NAME,self.helpMenu)
 
-			if config.MENUBAR_JUSTIFY.lower()=='center':
+			if config.MENUBAR_JUSTIFY.casefold()=='center':
 				widgets.menubar.add_toolbar_stretch(self.menuTool)
 
 		self.buildSettingsMenu()
@@ -7439,12 +7439,12 @@ class MdiArea(QMdiArea):
 
 								extract_file = False
 								name_without_extension, extension = os.path.splitext(efile_path)
-								if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+								if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 								if config.IMPORT_SCRIPTS_IN_PLUGINS:
 									sfile_path = os.path.join(commands.SCRIPTS_DIRECTORY, member.filename)
 									name_without_extension, extension = os.path.splitext(sfile_path)
-									if extension.lower()=='.'+SCRIPT_FILE_EXTENSION.lower(): extract_file = True
+									if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION.casefold(): extract_file = True
 								if extract_file:
 									if os.path.exists(efile_path):
 										overwrite = True
@@ -7495,7 +7495,7 @@ class MdiArea(QMdiArea):
 
 								extract_file = False
 								name_without_extension, extension = os.path.splitext(efile_path)
-								if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+								if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 								if extract_file: zf.extract(member, plugins.PLUGIN_DIRECTORY)
 
@@ -7504,7 +7504,7 @@ class MdiArea(QMdiArea):
 
 									extract_file = False
 									name_without_extension, extension = os.path.splitext(efile_path)
-									if extension.lower()=='.'+SCRIPT_FILE_EXTENSION.lower(): extract_file = True
+									if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION.casefold(): extract_file = True
 
 									if extract_file: zf.extract(member, commands.SCRIPTS_DIRECTORY)
 

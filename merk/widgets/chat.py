@@ -168,19 +168,19 @@ class Window(QMainWindow):
 
 	def encodeNetwork(self):
 		if self.client.network:
-			network = self.client.network.lower()
+			network = self.client.network.casefold()
 		else:
-			network = config.UNKNOWN_NETWORK_NAME.lower()
+			network = config.UNKNOWN_NETWORK_NAME.casefold()
 		return network
 
 	def encodeChannel(self):
 		network = self.encodeNetwork()
-		name = self.name.lower()
+		name = self.name.casefold()
 		return f"{network}-{name}"
 
 	def encodeScriptFilename(self):
 		network = self.encodeNetwork()
-		name = self.name.lower()
+		name = self.name.casefold()
 		return os.path.join(commands.SCRIPTS_DIRECTORY,f"{network}-{name}.{SCRIPT_FILE_EXTENSION}")
 
 	def showEvent(self, event):
@@ -1536,7 +1536,7 @@ class Window(QMainWindow):
 						copyMenu.addAction(act)
 
 					if self.client.network:
-						if self.client.network.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+						if self.client.network.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 							act = QAction(QIcon(NETWORK_MENU_ICON),"Server network", self)
 							act.triggered.connect(lambda : self.menuPasteClipboard(f"{self.client.network}"))
 							copyMenu.addAction(act)
@@ -1629,7 +1629,7 @@ class Window(QMainWindow):
 						copyMenu.addAction(act)
 
 					if self.client.network:
-						if self.client.network.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+						if self.client.network.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 							act = QAction(QIcon(NETWORK_MENU_ICON),"Server network", self)
 							act.triggered.connect(lambda : self.menuPasteClipboard(f"{self.client.network}"))
 							copyMenu.addAction(act)
@@ -2315,10 +2315,10 @@ class Window(QMainWindow):
 			if line.sender!='':
 				p = line.sender.split("!")
 				if len(p)==2:
-					nickname = p[0].lower()
-					hostmask = p[1].lower()
+					nickname = p[0].casefold()
+					hostmask = p[1].casefold()
 				else:
-					nickname = line.sender.lower()
+					nickname = line.sender.casefold()
 					hostmask = None
 
 				if self.is_ignored(nickname,hostmask): do_render = False
@@ -2564,24 +2564,24 @@ class Window(QMainWindow):
 						c.force_chat_log_rerender = c.uptime + random.randint(MIN_RERENDER_TIME_COLORCHANGE,MAX_RERENDER_TIME_COLORCHANGE)
 
 	def is_hidden_by_nickname(self,user_nick):
-		if user_nick.lower() in config.IGNORE_LIST: return True
+		if user_nick.casefold() in config.IGNORE_LIST: return True
 		return False
 
 	def is_hidden_by_hostmask(self,user_hostmask):
-		if user_hostmask.lower() in config.IGNORE_LIST: return True
+		if user_hostmask.casefold() in config.IGNORE_LIST: return True
 		return False
 	
 	def menuDoIgnore(self,user_nick,user_hostmask):
 		if user_hostmask!=None:
-			if user_hostmask.lower() in config.IGNORE_LIST:
-				config.IGNORE_LIST.remove(user_hostmask.lower())
+			if user_hostmask.casefold() in config.IGNORE_LIST:
+				config.IGNORE_LIST.remove(user_hostmask.casefold())
 			else:
-				config.IGNORE_LIST.append(user_hostmask.lower())
+				config.IGNORE_LIST.append(user_hostmask.casefold())
 		if user_nick!=None:
-			if user_nick.lower() in config.IGNORE_LIST:
-				config.IGNORE_LIST.remove(user_nick.lower())
+			if user_nick.casefold() in config.IGNORE_LIST:
+				config.IGNORE_LIST.remove(user_nick.casefold())
 			else:
-				config.IGNORE_LIST.append(user_nick.lower())
+				config.IGNORE_LIST.append(user_nick.casefold())
 		self.save_config()
 		self.parent.buildSettingsMenu()
 		self.parent.reRenderAll(True)
@@ -2817,8 +2817,8 @@ class Window(QMainWindow):
 
 		is_hidden = False
 		if user_hostmask!=None:
-			if user_hostmask.lower() in config.IGNORE_LIST: is_hidden = True
-		if user_nick.lower() in config.IGNORE_LIST: is_hidden = True
+			if user_hostmask.casefold() in config.IGNORE_LIST: is_hidden = True
+		if user_nick.casefold() in config.IGNORE_LIST: is_hidden = True
 
 		shown_box = False
 
@@ -3192,7 +3192,7 @@ class Window(QMainWindow):
 			copyMenu.addAction(act)
 
 		if self.client.network:
-			if self.client.network.lower()!=config.UNKNOWN_NETWORK_NAME.lower():
+			if self.client.network.casefold()!=config.UNKNOWN_NETWORK_NAME.casefold():
 				act = QAction(QIcon(NETWORK_MENU_ICON),"Server network", self)
 				act.triggered.connect(lambda : self.menuPasteClipboard(f"{self.client.network}"))
 				copyMenu.addAction(act)
@@ -3437,11 +3437,11 @@ class Window(QMainWindow):
 
 		if nick in self.hostmasks:
 			for i in config.IGNORE_LIST:
-				if i.lower()==self.hostmasks[nick].lower(): return True
+				if i.casefold()==self.hostmasks[nick].casefold(): return True
 
 		if hostmask!=None:
 			for i in config.IGNORE_LIST:
-				if i.lower()==hostmask.lower(): return True
+				if i.casefold()==hostmask.casefold(): return True
 
 		for i in config.IGNORE_LIST:
 			if fnmatch.fnmatch(nick,f"{i}"): return True
@@ -3449,7 +3449,7 @@ class Window(QMainWindow):
 				if fnmatch.fnmatch(hostmask,f"{i}"): return True
 
 		for i in config.IGNORE_LIST:
-			if i.lower()==nick.lower(): return True
+			if i.casefold()==nick.casefold(): return True
 
 		return False
 
@@ -4005,7 +4005,7 @@ class Window(QMainWindow):
 
 		if config.PRINT_SCRIPT_ERRORS_TO_STDOUT:
 			if message.type==ERROR_MESSAGE:
-				if "error on line" in message.contents.lower():
+				if "error on line" in message.contents.casefold():
 					sys.stdout.write(f"{message.contents}\n")
 
 		try:
@@ -4017,10 +4017,10 @@ class Window(QMainWindow):
 				if message.sender!='':
 					p = message.sender.split("!")
 					if len(p)==2:
-						nickname = p[0].lower()
-						hostmask = p[1].lower()
+						nickname = p[0].casefold()
+						hostmask = p[1].casefold()
 					else:
-						nickname = message.sender.lower()
+						nickname = message.sender.casefold()
 						hostmask = None
 				
 					if self.is_ignored(nickname,hostmask):
@@ -4679,7 +4679,7 @@ def buildServerSettingsMenu(self,client):
 		e = plainTextAction(self,f"<b>Hostname</b>: {client.hostname}")
 		optionsMenu.addAction(e)
 
-	if mynet.lower()!= config.UNKNOWN_NETWORK_NAME.lower():
+	if mynet.casefold()!= config.UNKNOWN_NETWORK_NAME.casefold():
 		e = plainTextAction(self,f"<b>Network</b>: {mynet}")
 		optionsMenu.addAction(e)
 
@@ -5138,7 +5138,7 @@ class TextInputWidget(QPlainTextEdit):
 									if type(settings[s]) is list or type(settings[s]) is dict: continue
 									settings_list.append(s)
 								for setting in settings_list:
-									if fnmatch.fnmatch(setting.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(setting.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{setting} ")
 										cursor.endEditBlock()
@@ -5164,7 +5164,7 @@ class TextInputWidget(QPlainTextEdit):
 									if type(settings[s]) is list or type(settings[s]) is dict: continue
 									settings_list.append(s)
 								for setting in settings_list:
-									if fnmatch.fnmatch(setting.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(setting.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{setting} ")
 										cursor.endEditBlock()
@@ -5180,7 +5180,7 @@ class TextInputWidget(QPlainTextEdit):
 							if self.textCursor().hasSelection():
 								text = self.textCursor().selectedText()
 								for script in commands.list_scripts():
-									if fnmatch.fnmatch(script.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(script.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{script}")
 										cursor.endEditBlock()
@@ -5196,7 +5196,7 @@ class TextInputWidget(QPlainTextEdit):
 							if self.textCursor().hasSelection():
 								text = self.textCursor().selectedText()
 								for hword in config.HIGHLIGHTED_WORDS:
-									if fnmatch.fnmatch(hword.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(hword.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{hword} ")
 										cursor.endEditBlock()
@@ -5212,7 +5212,7 @@ class TextInputWidget(QPlainTextEdit):
 							if self.textCursor().hasSelection():
 								text = self.textCursor().selectedText()
 								for script in plugins.list_plugin_files():
-									if fnmatch.fnmatch(script.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(script.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{script}")
 										cursor.endEditBlock()
@@ -5228,7 +5228,7 @@ class TextInputWidget(QPlainTextEdit):
 							if self.textCursor().hasSelection():
 								text = self.textCursor().selectedText()
 								for method in plugins.list_all_call_methods():
-									if fnmatch.fnmatch(method.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(method.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{method}")
 										cursor.endEditBlock()
@@ -5249,14 +5249,14 @@ class TextInputWidget(QPlainTextEdit):
 							if self.textCursor().hasSelection():
 								text = self.textCursor().selectedText()
 								for a in commands.ALIAS:
-									if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{config.ALIAS_INTERPOLATION_SYMBOL+a}")
 										cursor.endEditBlock()
 										self.ensureCursorVisible()
 										return
 								for a in commands.TEMPORARY_ALIAS_AUTOCOMPLETE:
-									if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.lower(),f"{text.lower()}*"):
+									if fnmatch.fnmatch(config.ALIAS_INTERPOLATION_SYMBOL+a.casefold(),f"{text.casefold()}*"):
 										cursor.beginEditBlock()
 										cursor.insertText(f"{config.ALIAS_INTERPOLATION_SYMBOL+a}")
 										cursor.endEditBlock()
@@ -5273,7 +5273,7 @@ class TextInputWidget(QPlainTextEdit):
 						for c in self.COMMAND_LIST:
 							cmd = c
 							rep = self.COMMAND_LIST[c]
-							if fnmatch.fnmatch(cmd.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(cmd.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(rep)
 								cursor.endEditBlock()
@@ -5283,7 +5283,7 @@ class TextInputWidget(QPlainTextEdit):
 						for c in self.COMMAND_LIST:
 							cmd = c
 							rep = self.COMMAND_LIST[c]
-							if fnmatch.fnmatch(cmd.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(cmd.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(rep)
 								cursor.endEditBlock()
@@ -5298,7 +5298,7 @@ class TextInputWidget(QPlainTextEdit):
 						text = self.textCursor().selectedText()
 						for c in commands.USER_MACROS:
 							cmd = config.ISSUE_COMMAND_SYMBOL+commands.USER_MACROS[c].name
-							if fnmatch.fnmatch(cmd.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(cmd.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(f"{cmd} ")
 								cursor.endEditBlock()
@@ -5318,7 +5318,7 @@ class TextInputWidget(QPlainTextEdit):
 						if self.textCursor().hasSelection():
 							text = self.textCursor().selectedText()
 							for c in EMOJI_AUTOCOMPLETE:
-								if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+								if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 									cursor.beginEditBlock()
 									cursor.insertText(c)
 									cursor.endEditBlock()
@@ -5338,7 +5338,7 @@ class TextInputWidget(QPlainTextEdit):
 						if self.textCursor().hasSelection():
 							text = self.textCursor().selectedText()
 							for c in ASCIIMOIJI:
-								if fnmatch.fnmatchcase(c.lower(),f"{text.lower()}*"):
+								if fnmatch.fnmatchcase(c.casefold(),f"{text.casefold()}*"):
 									cursor.beginEditBlock()
 									cursor.insertText(c)
 									cursor.endEditBlock()
@@ -5371,7 +5371,7 @@ class TextInputWidget(QPlainTextEdit):
 						for nick in nicks:
 							if nick == self.parent.client.nickname and config.INCLUDE_SELF_IN_AUTOCOMPLETE==False:
 								continue
-							if fnmatch.fnmatch(nick.lower(), f"{text.lower()}*"):
+							if fnmatch.fnmatch(nick.casefold(), f"{text.casefold()}*"):
 								cursor.setPosition(block.position() + left)
 								cursor.setPosition(block.position() + end, QTextCursor.KeepAnchor)
 								cursor.beginEditBlock()
@@ -5387,7 +5387,7 @@ class TextInputWidget(QPlainTextEdit):
 						text = self.textCursor().selectedText()
 						# Make sure that the current context's
 						# server is the first to attempt to match
-						if fnmatch.fnmatch(f"{self.parent.client.server.lower()}",f"{text.lower()}*"):
+						if fnmatch.fnmatch(f"{self.parent.client.server.casefold()}",f"{text.casefold()}*"):
 							cursor.beginEditBlock()
 							cursor.insertText(f"{self.parent.client.server}")
 							cursor.endEditBlock()
@@ -5396,7 +5396,7 @@ class TextInputWidget(QPlainTextEdit):
 						# hosts
 						hosts = self.parent.parent.getAllHosts()
 						for hostid in hosts:
-							if fnmatch.fnmatch(hostid.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(hostid.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(f"{hostid}")
 								cursor.endEditBlock()
@@ -5405,7 +5405,7 @@ class TextInputWidget(QPlainTextEdit):
 						# hostIDs
 						hostids = self.parent.parent.getAllHostids()
 						for hostid in hostids:
-							if fnmatch.fnmatch(hostid.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(hostid.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(f"{hostid}")
 								cursor.endEditBlock()
@@ -5425,7 +5425,7 @@ class TextInputWidget(QPlainTextEdit):
 						text = self.textCursor().selectedText()
 						# Channel/server names
 						for name in self.parent.parent.getAllChatNames():
-							if fnmatch.fnmatch(name.lower(),f"{text.lower()}*"):
+							if fnmatch.fnmatch(name.casefold(),f"{text.casefold()}*"):
 								cursor.beginEditBlock()
 								cursor.insertText(f"{name}")
 								cursor.endEditBlock()
@@ -5447,7 +5447,7 @@ class TextInputWidget(QPlainTextEdit):
 							text = self.textCursor().selectedText()
 							# Channel/server names
 							for name in self.parent.parent.getAllChatNames():
-								if fnmatch.fnmatch(name.lower(),f"{text.lower()}*"):
+								if fnmatch.fnmatch(name.casefold(),f"{text.casefold()}*"):
 									cursor.beginEditBlock()
 									cursor.insertText(f"{name}")
 									cursor.endEditBlock()
@@ -5835,7 +5835,7 @@ class ChatViewer(QTextBrowser):
 					for n in self.parent.nicks:
 						# If the word being double clicked on is in the local
 						# nicklist, and it's not the client's nickname...
-						if n.lower()==nick.lower() and n!=self.parent.client.nickname:
+						if n.casefold()==nick.casefold() and n!=self.parent.client.nickname:
 							# ...open a private chat window
 							self.parent.parent.openPrivate(self.parent.client,n)
 							return
@@ -5843,9 +5843,9 @@ class ChatViewer(QTextBrowser):
 					for n in self.parent.client.all_visible_nicknames:
 						# If the word being double clicked on is in the global
 						# nicklist, and it's not the client's nickname...
-						if n.lower()==nick.lower() and n!=self.parent.client.nickname:
+						if n.casefold()==nick.casefold() and n!=self.parent.client.nickname:
 							if self.parent.window_type==PRIVATE_WINDOW:
-								if n.lower()!=self.parent.name.lower():
+								if n.casefold()!=self.parent.name.casefold():
 									# ...open a private chat window
 									self.parent.parent.openPrivate(self.parent.client,n)
 									return

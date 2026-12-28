@@ -1350,15 +1350,15 @@ class MiniStyler(QWidget):
 				key = e[0].strip()
 				value = e[1].strip()
 
-				if key.lower()=='color':
+				if key.casefold()=='color':
 					self.color = value
 
-				if key.lower()=='font-style':
-					if value.lower()=='italic':
+				if key.casefold()=='font-style':
+					if value.casefold()=='italic':
 						self.italic = True
 
-				if key.lower()=='font-weight':
-					if value.lower()=='bold':
+				if key.casefold()=='font-weight':
+					if value.casefold()=='bold':
 						self.bold = True
 
 	def checkBold(self,state):
@@ -2769,7 +2769,7 @@ def replace_first_style_color(style, new_color):
 
 def get_network_link(network):
 	for ent in LIST_OF_NETWORK_LINKS:
-		if ent[0].lower()==network.lower(): return ent[1]
+		if ent[0].casefold()==network.casefold(): return ent[1]
 	return None
 
 def random_alphanumeric_string(length):
@@ -2811,7 +2811,7 @@ def preserve_existing_spacing_for_display(s):
 
 def get_key_ignore_case(d, key):
 	for k in d:
-		if k.lower() == key.lower():
+		if k.casefold() == key.casefold():
 			return k
 	return None
 
@@ -3216,7 +3216,7 @@ def escape_for_filename(filename):
 	filename = filename.replace('*','_ax_')
 	filename = filename.replace(LOG_AND_STYLE_FILENAME_DELIMITER,'_dm_')
 
-	return filename.lower()
+	return filename.casefold()
 
 def deescape_for_filename(filename):
 	filename = filename.replace('_lt_','<')
@@ -3230,7 +3230,7 @@ def deescape_for_filename(filename):
 	filename = filename.replace('_ax_','*')
 	filename = filename.replace('_dm_',LOG_AND_STYLE_FILENAME_DELIMITER)
 
-	return filename.lower()
+	return filename.casefold()
 
 def remove_duplicate_sublists(list_of_lists):
 	seen = set()
@@ -3313,7 +3313,7 @@ def test_if_background_is_light(style):
 		y = e.split(':')
 		if len(y)==2:
 			c = y[0].strip()
-			if c.lower()=='background-color':
+			if c.casefold()=='background-color':
 				bg = y[1].strip()
 	if bg!=None:
 		c = tuple(int(bg[i:i + 2], 16) / 255. for i in (1, 3, 5))
@@ -3332,7 +3332,7 @@ def test_if_foreground_is_light(style):
 		y = e.split(':')
 		if len(y)==2:
 			c = y[0].strip()
-			if c.lower()=='color':
+			if c.casefold()=='color':
 				bg = y[1].strip()
 	if bg!=None:
 		c = tuple(int(bg[i:i + 2], 16) / 255. for i in (1, 3, 5))

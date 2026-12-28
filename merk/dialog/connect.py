@@ -1032,12 +1032,12 @@ class Dialog(QDialog):
 		for s in finallist:
 			if s[0]:
 				if s[1][2]==config.UNKNOWN_NETWORK_NAME: s[1][2] = "No network"
-				if s[1][3].lower()=='ssl':
+				if s[1][3].casefold()=='ssl':
 					self.servers.addItem(QIcon(VISITED_SECURE_ICON),s[1][2]+" - "+s[1][0])
 				else:
 					self.servers.addItem(QIcon(VISITED_BOOKMARK_ICON),s[1][2]+" - "+s[1][0])
 			else:
-				if s[1][3].lower()=='ssl':
+				if s[1][3].casefold()=='ssl':
 					self.servers.addItem(QIcon(SECURE_ICON),s[1][2]+" - "+s[1][0])
 				else:
 					self.servers.addItem(QIcon(BOOKMARK_ICON),s[1][2]+" - "+s[1][0])

@@ -1408,7 +1408,7 @@ def check_for_sane_values(setting,value):
 
 	if setting=="windowbar_sorting":
 		v = ["creation","reverse","alpha","ralpha"]
-		if not value.lower() in v: return INVALID_SORTING
+		if not value.casefold() in v: return INVALID_SORTING
 
 	if setting=="bad_nickname_fallback":
 		if len(value)>=9:
@@ -1419,7 +1419,7 @@ def check_for_sane_values(setting,value):
 			return INVALID_NICK
 
 	if setting=="mdi_background_image_style":
-		if value.lower()!="center" and value.lower()!="scale" and value.lower()!="tile": return INVALID_MDI_STYLE
+		if value.casefold()!="center" and value.casefold()!="scale" and value.casefold()!="tile": return INVALID_MDI_STYLE
 
 	if setting=="alias_interpolation_symbol":
 		if "*" in value: return INVALID_VALUE
@@ -1454,10 +1454,10 @@ def check_for_sane_values(setting,value):
 		if not value in QT_STYLES: return INVALID_STYLE
 
 	if setting=="windowbar_justify":
-		if value.lower()!="left" and value.lower()!="right" and value.lower()!="center": return INVALID_JUSTIFY
+		if value.casefold()!="left" and value.casefold()!="right" and value.casefold()!="center": return INVALID_JUSTIFY
 
 	if setting=="menubar_justify":
-		if value.lower()!="left" and value.lower()!="right" and value.lower()!="center": return INVALID_JUSTIFY
+		if value.casefold()!="left" and value.casefold()!="right" and value.casefold()!="center": return INVALID_JUSTIFY
 
 	if setting=="syntax_nickname_color":
 		if not QColor(value).isValid(): return INVALID_COLOR
@@ -1494,52 +1494,52 @@ def check_for_sane_values(setting,value):
 
 	if setting=="default_spellcheck_language":
 		v = ["en","fr","es","de","pt","it","nl","ru"]
-		if not value.lower() in v: return INVALID_LANGUAGE
+		if not value.casefold() in v: return INVALID_LANGUAGE
 
 	v = ["bold","italic"]
 	if setting=="syntax_comment_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_command_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_channel_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_alias_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_script_only_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_operator_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_nickname_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="syntax_shortcode_style":
 		for e in value.split():
-			if e.lower() in v: continue
+			if e.casefold() in v: continue
 			return INVALID_TEXT_STYLE
 
 	if setting=="subwindow_order":
 		v = ["creation","stacking","activation"]
-		if not value.lower() in v: return INVALID_ORDER
+		if not value.casefold() in v: return INVALID_ORDER
 
 	if setting=="sound_notification_file":
 		efilename = find_file(value,"wav")
@@ -1650,7 +1650,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /reload |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reload' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reload' and len(tokens)==1:
 			t = Message(SYSTEM_MESSAGE,'',"Reloading and applying configuration settings...")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: gui.reload_settings())
@@ -1660,7 +1660,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /close |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.close()
 			gui.buildWindowbar()
@@ -1670,7 +1670,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /show |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.show()
 			gui.buildWindowbar()
@@ -1680,7 +1680,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /hide |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.hide()
 			gui.buildWindowbar()
@@ -1690,7 +1690,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /clear |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==1:
 			window.clearChat()
 			return True
 
@@ -1698,7 +1698,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /invite |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'invite' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'invite' and len(tokens)==2:
 			if window.name[:1]=='#' or window.name[:1]=='&' or window.name[:1]=='!' or window.name[:1]=='+':
 				tokens.pop(0)
 				user = tokens.pop(0)
@@ -1719,7 +1719,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /kick |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'kick' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'kick' and len(tokens)>=2:
 			tokens.pop(0)
 			if tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+':
 				# It's a channel, so do nothing; this will be handled
@@ -1747,7 +1747,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /mode |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'mode' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'mode' and len(tokens)>=2:
 			tokens.pop(0)
 			if tokens[0][:1]=='#':
 				# It's a channel, so do nothing; this will be handled
@@ -1769,7 +1769,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# | /me |
 	# |-----|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'me' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = ' '.join(tokens)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -1778,7 +1778,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 			window.client.describe(window.name,msg)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'me':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -1795,7 +1795,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# The version of the command allows the user to omit the
 	# channel name in the command, much like with /part
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'topic' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'topic' and len(tokens)>=2:
 			tokens.pop(0)
 			if tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+':
 				# It's a channel, so do nothing; this will be handled
@@ -1831,7 +1831,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	# name in the command, with the channel name being the name of
 	# the chat window it was issued from
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			if w:
 				c = w.widget()
@@ -1847,7 +1847,7 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 				t = Message(ERROR_MESSAGE,'',f"Channel \"{window.name}\" not found")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)>=2:
 			tokens.pop(0)
 			if tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+':
 				# It's a channel, so do nothing; this will be handled
@@ -1935,7 +1935,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
 			if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
 				if is_script:
 					add_halt(script_id)
@@ -1947,7 +1947,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'uncolor' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -1989,7 +1989,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'uncolor':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -2005,7 +2005,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'color':
 			if not config.SHOW_COLORS_IN_USERLISTS and not config.HIGHLIGHT_NICKS_IN_CHAT:
 				if is_script:
 					add_halt(script_id)
@@ -2017,7 +2017,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -2066,7 +2066,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'color' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			color = tokens.pop(0)
@@ -2120,7 +2120,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'color':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'color':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -2136,14 +2136,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ping' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ping' and len(tokens)==2:
 			tokens.pop(0)
-			target = tokens.pop(0).lower()
+			target = tokens.pop(0).casefold()
 
 			window.sendCTCPPing(target)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ping':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ping':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -2157,7 +2157,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-----|
 	# | /op |
 	# |-----|
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'op' and len(tokens)>=3:
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'op' and len(tokens)>=3:
 		tokens.pop(0)
 		if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
 			target = tokens.pop(0)
@@ -2184,7 +2184,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			for e in uchunk:
 				window.client.sendLine(f"MODE {target} +{"o" * len(e)} {' '.join(e)}")
 		return True
-	elif tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'op' and len(tokens)>=2:
+	elif tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'op' and len(tokens)>=2:
 		if window.window_type==CHANNEL_WINDOW:
 			tokens.pop(0)
 			if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
@@ -2215,7 +2215,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	# | /deop |
 	# |-------|
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'deop' and len(tokens)>=3:
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'deop' and len(tokens)>=3:
 		tokens.pop(0)
 		if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
 			target = tokens.pop(0)
@@ -2243,7 +2243,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			for e in uchunk:
 				window.client.sendLine(f"MODE {target} -{"o" * len(e)} {' '.join(e)}")
 		return True
-	elif tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'deop' and len(tokens)>=2:
+	elif tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'deop' and len(tokens)>=2:
 		if window.window_type==CHANNEL_WINDOW:
 			tokens.pop(0)
 			if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
@@ -2274,7 +2274,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------|
 	# | /voice |
 	# |--------|
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'voice' and len(tokens)>=3:
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'voice' and len(tokens)>=3:
 		tokens.pop(0)
 		if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
 			target = tokens.pop(0)
@@ -2301,7 +2301,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			for e in uchunk:
 				window.client.sendLine(f"MODE {target} +{"v" * len(e)} {' '.join(e)}")
 		return True
-	elif tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'voice' and len(tokens)>=2:
+	elif tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'voice' and len(tokens)>=2:
 		if window.window_type==CHANNEL_WINDOW:
 			tokens.pop(0)
 			if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
@@ -2332,7 +2332,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	# | /devoice |
 	# |----------|
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'devoice' and len(tokens)>=3:
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'devoice' and len(tokens)>=3:
 		tokens.pop(0)
 		if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
 			target = tokens.pop(0)
@@ -2359,7 +2359,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			for e in uchunk:
 				window.client.sendLine(f"MODE {target} -{"v" * len(e)} {' '.join(e)}")
 		return True
-	elif tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'devoice' and len(tokens)>=2:
+	elif tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'devoice' and len(tokens)>=2:
 		if window.window_type==CHANNEL_WINDOW:
 			tokens.pop(0)
 			if (tokens[0][:1]=='#' or tokens[0][:1]=='&' or tokens[0][:1]=='!' or tokens[0][:1]=='+') and len(tokens)>=2:
@@ -2390,11 +2390,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |---------|
 	# | /toggle |
 	# |---------|
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'toggle' and len(tokens)==2:
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'toggle' and len(tokens)==2:
 		tokens.pop(0)
 		setting = tokens.pop(0)
 
-		if setting.lower()=="protect" or setting.lower()=="protection":
+		if setting.casefold()=="protect" or setting.casefold()=="protection":
 			if config.COMMAND_ERROR_PROTECTION:
 				config.COMMAND_ERROR_PROTECTION = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"Command input protection has been turned off")
@@ -2407,7 +2407,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="markdown" or setting.lower()=="merkdown":
+		if setting.casefold()=="markdown" or setting.casefold()=="merkdown":
 			if config.ENABLE_MARKDOWN_MARKUP:
 				config.ENABLE_MARKDOWN_MARKUP = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"Markdown input has been turned off")
@@ -2420,7 +2420,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="color" or setting.lower()=="colors" :
+		if setting.casefold()=="color" or setting.casefold()=="colors" :
 			if config.ENABLE_IRC_COLOR_MARKUP:
 				config.ENABLE_IRC_COLOR_MARKUP = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"IRC color input has been turned off")
@@ -2433,7 +2433,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="emoji" or setting.lower()=="emojis" :
+		if setting.casefold()=="emoji" or setting.casefold()=="emojis" :
 			if config.ENABLE_EMOJI_SHORTCODES:
 				config.ENABLE_EMOJI_SHORTCODES = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"Emoji shortcode input has been turned off")
@@ -2446,7 +2446,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="asciimoji" or setting.lower()=="asciimojis" :
+		if setting.casefold()=="asciimoji" or setting.casefold()=="asciimojis" :
 			if config.ENABLE_ASCIIMOJI_SHORTCODES:
 				config.ENABLE_ASCIIMOJI_SHORTCODES = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"ASCIImoji shortcode input has been turned off")
@@ -2459,7 +2459,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="audio":
+		if setting.casefold()=="audio":
 			if config.SOUND_NOTIFICATIONS:
 				config.SOUND_NOTIFICATIONS = False
 				if not is_script: t = Message(SYSTEM_MESSAGE,'',"Audio notifications have been turned off")
@@ -2472,7 +2472,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if not is_script: window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if setting.lower()=="systray" or setting.lower()=="tray":
+		if setting.casefold()=="systray" or setting.casefold()=="tray":
 			if config.SHOW_SYSTRAY_ICON:
 				config.SHOW_SYSTRAY_ICON = False
 				gui.tray.setVisible(False)
@@ -2497,7 +2497,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 		return True
 
-	if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'toggle':
+	if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'toggle':
 		if is_script:
 			add_halt(script_id)
 			if config.DISPLAY_SCRIPT_ERRORS:
@@ -2513,7 +2513,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unhighlight':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unhighlight':
 			if not config.HIGHLIGHT_WORDS_IN_CHAT:
 				if is_script:
 					add_halt(script_id)
@@ -2525,7 +2525,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unhighlight' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unhighlight' and len(tokens)==2:
 			tokens.pop(0)
 			hword = tokens.pop(0)
 
@@ -2575,7 +2575,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unhighlight':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unhighlight':
 			count = len(config.HIGHLIGHTED_WORDS)
 			if count<1:
 				t = Message(SYSTEM_MESSAGE,'',f"No words are highlighted")
@@ -2595,7 +2595,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |------------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'highlight':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'highlight':
 			if not config.HIGHLIGHT_WORDS_IN_CHAT:
 				if is_script:
 					add_halt(script_id)
@@ -2607,7 +2607,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'highlight' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'highlight' and len(tokens)==2:
 			tokens.pop(0)
 			hword = tokens.pop(0)
 
@@ -2637,7 +2637,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'highlight' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'highlight' and len(tokens)==3:
 			tokens.pop(0)
 			hword = tokens.pop(0)
 			color = tokens.pop(0)
@@ -2672,7 +2672,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'highlight':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'highlight':
 			count = len(config.HIGHLIGHTED_WORDS)
 			if count<1:
 				t = Message(SYSTEM_MESSAGE,'',f"No words are highlighted")
@@ -2691,7 +2691,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /error |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -2703,7 +2703,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if is_script: add_halt(script_id)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = tokens.pop(0)
@@ -2752,7 +2752,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script: add_halt(script_id)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)>=4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)>=4:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -2783,7 +2783,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -2797,7 +2797,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 						if is_script: add_halt(script_id)
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -2838,7 +2838,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script: add_halt(script_id)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==1:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -2853,11 +2853,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /rerender |
 	# |-----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==1:
 			QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: window.rerenderChatLog())
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -2884,7 +2884,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'rerender' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -2892,7 +2892,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -2901,7 +2901,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: w.rerenderChatLog())
 						window.input.setFocus()
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -2926,7 +2926,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /warn |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -2937,7 +2937,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = tokens.pop(0)
@@ -2983,7 +2983,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)>=4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)>=4:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -3013,7 +3013,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -3027,7 +3027,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -3065,7 +3065,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==1:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3081,7 +3081,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==2:
 			tokens.pop(0)
 			amount = tokens.pop(0)
 			try:
@@ -3124,7 +3124,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==4:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -3155,7 +3155,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						opacity_effect = QGraphicsOpacityEffect()
@@ -3172,7 +3172,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						opacity_effect = QGraphicsOpacityEffect()
@@ -3199,7 +3199,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'fade' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			amount = tokens.pop(0)
@@ -3244,7 +3244,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'fade':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'fade':
 			if hasattr(window,"opacity"):
 				o = window.opacity 
 				t = Message(SYSTEM_MESSAGE,'',f"{window.name}: {o}%")
@@ -3264,7 +3264,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /folder |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'folder' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'folder' and len(tokens)>=2:
 			tokens.pop(0)
 			dirs = ' '.join(tokens)
 			if os.path.isdir(dirs):
@@ -3279,7 +3279,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"\"{dirs}\" is not a valid path")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'folder':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'folder':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3295,7 +3295,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'browser' and len(tokens)>=1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'browser' and len(tokens)>=1:
 			if not config.ENABLE_BROWSER_COMMAND:
 				if is_script:
 					add_halt(script_id)
@@ -3307,7 +3307,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'browser' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'browser' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			if has_url(target) and target.count(' ')==0:
@@ -3322,7 +3322,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"\"{target}\" is not a valid URL")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'browser':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'browser':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3337,12 +3337,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /_trace |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_trace' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_trace' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			window.client.sendLine(f'TRACE {target}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_trace':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_trace':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3357,7 +3357,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /python |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'python' and len(tokens)>=1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'python' and len(tokens)>=1:
 			if not config.ENABLE_PLUGINS:
 				if is_script:
 					add_halt(script_id)
@@ -3385,7 +3385,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				file = None
 			gui.openPythonEditorCommand(file)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'python':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'python':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3400,12 +3400,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /userhost |
 	# |-----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'userhost' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'userhost' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = " ".join(tokens)
 			window.client.sendLine(f'USERHOST {msg}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'userhost':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'userhost':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3420,7 +3420,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /wallops |
 	# |----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'wallops' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'wallops' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = " ".join(tokens)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -3429,7 +3429,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 			window.client.sendLine(f'WALLOPS {msg}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'wallops':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'wallops':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3444,10 +3444,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /_rehash |
 	# |----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_rehash' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_rehash' and len(tokens)==1:
 			window.client.sendLine('REHASH')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_rehash':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_rehash':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3462,16 +3462,16 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /lusers |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'lusers' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'lusers' and len(tokens)>=2:
 			tokens.pop(0)
 			target = ' '.join(tokens)
 			window.client.sendLine(f'LUSERS {target}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'lusers' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'lusers' and len(tokens)==1:
 			tokens.pop(0)
 			window.client.sendLine('LUSERS')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'lusers':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'lusers':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3486,16 +3486,16 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /links |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'links' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'links' and len(tokens)>=2:
 			tokens.pop(0)
 			target = ' '.join(tokens)
 			window.client.sendLine(f'LINKS {target}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'links' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'links' and len(tokens)==1:
 			tokens.pop(0)
 			window.client.sendLine('LINKS')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'links':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'links':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3510,13 +3510,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /_kill |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_kill' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_kill' and len(tokens)>=3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			comment = ' '.join(tokens)
 			window.client.sendLine(f'KILL {target} {comment}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_kill':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_kill':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3531,7 +3531,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /ison |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ison' and len(tokens)>=2:
 			tokens.pop(0)
 			if len(tokens)>1:
 				t = tokens.pop(0)
@@ -3541,7 +3541,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.client.ison_request.append(t.casefold())
 				window.client.batch.append(f'ISON {t}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ison':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ison':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3556,15 +3556,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /info |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'info' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'info' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			window.client.sendLine(f'INFO {target}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'info' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'info' and len(tokens)==1:
 			window.client.sendLine('INFO')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'info':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'info':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3579,20 +3579,20 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /_connect |
 	# |-----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_connect' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_connect' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			port = tokens.pop(0)
 			window.client.sendLine(f'CONNECT {target} {port}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_connect' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_connect' and len(tokens)==4:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			port = tokens.pop(0)
 			remote = tokens.pop(0)
 			window.client.sendLine(f'CONNECT {target} {port} {remote}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_connect':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_connect':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3607,10 +3607,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /_die |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_die' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_die' and len(tokens)==1:
 			window.client.sendLine('DIE')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'_die':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'_die':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3625,12 +3625,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /admin |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'admin' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'admin' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			window.client.sendLine(f'ADMIN {target}')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'admin' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'admin' and len(tokens)==1:
 			window.client.sendLine('ADMIN')
 			return True
 
@@ -3640,7 +3640,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_PLUGINS:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'call':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'call':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -3652,7 +3652,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		if not config.ENABLE_CALL_COMMAND:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'call':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'call':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -3663,7 +3663,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'call' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'call' and len(tokens)>=2:
 			tokens.pop(0)
 			method = tokens.pop(0)
 
@@ -3707,7 +3707,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			plugins.command_call(gui,window,method,args)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'call':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'call':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3724,7 +3724,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_HOTKEYS:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unbind':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unbind':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -3735,7 +3735,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unbind' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unbind' and len(tokens)==2:
 			tokens.pop(0)
 			seq = tokens.pop(0)
 
@@ -3757,7 +3757,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if gui.hotkey_manager!=None:
 				gui.hotkey_manager.refresh()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unbind':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unbind':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -3774,7 +3774,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_HOTKEYS:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'bind':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'bind':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -3785,7 +3785,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'bind' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'bind' and len(tokens)==1:
 			r = gui.list_all_shortcuts()
 			if len(r)>0:
 				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(r)} binds")
@@ -3800,7 +3800,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'bind' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'bind' and len(tokens)>=3:
 			tokens.pop(0)
 			seq = tokens.pop(0)
 			cmd = ' '.join(tokens)
@@ -3838,7 +3838,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------|
 	if len(tokens)>=1:
 		if not config.ENABLE_SCRIPTING_ENGINE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -3850,7 +3850,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /macro
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(tokens)==1:
 			r = list_all_macros()
 			if len(r)>0:
 				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(r)} macros")
@@ -3866,10 +3866,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			return True
 
 		# /macro name script
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro':
 			stokens = tokenize_arguments(user_input)
 
-			if stokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==3:
+			if stokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==3:
 				stokens.pop(0)
 				name = stokens.pop(0)
 				script = stokens.pop(0)
@@ -3931,7 +3931,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 			# /macro name script usage
-			if stokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==4:
+			if stokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==4:
 				stokens.pop(0)
 				name = stokens.pop(0)
 				script = stokens.pop(0)
@@ -3994,7 +3994,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 			# /macro name script usage help
-			if stokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==5:
+			if stokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro' and len(stokens)==5:
 				stokens.pop(0)
 				name = stokens.pop(0)
 				script = stokens.pop(0)
@@ -4057,7 +4057,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				add_macro(name,script,usage,mhelp)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'macro':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'macro':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4073,7 +4073,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	if len(tokens)>=1:
 		if not config.ENABLE_SCRIPTING_ENGINE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unmacro':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unmacro':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -4084,7 +4084,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unmacro' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unmacro' and len(tokens)==2:
 			tokens.pop(0)
 			name = tokens.pop(0)
 
@@ -4105,7 +4105,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unmacro':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unmacro':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4122,7 +4122,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_USER_COMMAND:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -4134,7 +4134,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# No arguments dumps a list of all editable config values
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==1:
 			settings = USER.build_settings()
 
 			count = 0
@@ -4163,8 +4163,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl
 		# Display all SASL accounts stored in the config
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==2:
-			if tokens[1].lower()=='sasl':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==2:
+			if tokens[1].casefold()=='sasl':
 
 				if len(USER.SASL)==0:
 					if is_script:
@@ -4192,7 +4192,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# One argument displays the config value
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==2:
 			settings = USER.build_settings()
 
 			tokens.pop(0)
@@ -4260,8 +4260,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl edit HOSTID USERNAME PASSWORD...
 		# Edits an SASL account to the config
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=6:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='edit':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=6:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='edit':
 				tokens.pop(0)
 				tokens.pop(0)
 				tokens.pop(0)
@@ -4301,8 +4301,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl add HOSTID USERNAME PASSWORD...
 		# Adds an SASL account to the config
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=6:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='add':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=6:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='add':
 				tokens.pop(0)
 				tokens.pop(0)
 				tokens.pop(0)
@@ -4342,8 +4342,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl edit HOSTID
 		# Edits an SASL account to the config using a dialog
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='edit':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='edit':
 				tokens.pop(0)
 				tokens.pop(0)
 				tokens.pop(0)
@@ -4400,8 +4400,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl add HOSTID
 		# Adds an SASL account to the config using a dialog
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='add':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='add':
 				tokens.pop(0)
 				tokens.pop(0)
 				tokens.pop(0)
@@ -4448,8 +4448,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl add
 		# Usage information
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=3:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='add':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=3:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='add':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -4462,8 +4462,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl remove HOSTID
 		# Removes an SASL account from the config
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='remove':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)==4:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='remove':
 				tokens.pop(0)
 				tokens.pop(0)
 				tokens.pop(0)
@@ -4499,8 +4499,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 		# /user sasl remove
 		# Usage information
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=3:
-			if tokens[1].lower()=='sasl' and tokens[2].lower()=='remove':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>=3:
+			if tokens[1].casefold()=='sasl' and tokens[2].casefold()=='remove':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -4512,7 +4512,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# Two and more, we're editing user values
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'user' and len(tokens)>2:
 			settings = USER.build_settings()
 
 			tokens.pop(0)
@@ -4521,7 +4521,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if my_value==BLANK_OR_SERVER_WINDOW_SYMBOL: my_value = ''
 
-			if my_setting.lower()=='nickname' or my_setting.lower()=='alternate' or my_setting.lower()=='username':
+			if my_setting.casefold()=='nickname' or my_setting.casefold()=='alternate' or my_setting.casefold()=='username':
 				if not is_allowed_nickname(my_value) and config.PREVENT_ILLEGAL_NICKNAMES:
 					if is_script:
 						add_halt(script_id)
@@ -4549,8 +4549,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				try:
 					my_value=int(my_value)
 				except:
-					if str(my_value).lower()=='true': my_value = True
-					if str(my_value).lower()=='false': my_value = False
+					if str(my_value).casefold()=='true': my_value = True
+					if str(my_value).casefold()=='false': my_value = False
 
 				if type(my_value)!= type(settings[my_setting]):
 					if type(settings[my_setting]).__name__=='bool':
@@ -4600,14 +4600,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |---------------|
 	if not SSL_AVAILABLE:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl':
 				t = Message(ERROR_MESSAGE,'',"SSL/TLS is not available. Please install pyOpenSSL and service_identity to use this command.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 	if len(tokens)>=1:
 		# /reconnectssl HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -4626,7 +4626,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,True,False)
 			return True
 		# /reconnectssl HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4645,7 +4645,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,True,True,False)
 			return True
 		# /reconnectssl HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4665,10 +4665,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,True,False)
 			return True
 		# /reconnectssl
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnectssl':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4684,7 +4684,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |------------|
 	if len(tokens)>=1:
 		# /reconnect HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 
@@ -4703,7 +4703,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,True,False)
 			return True
 		# /reconnect HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4722,7 +4722,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,False,True,False)
 			return True
 		# /reconnect HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4742,10 +4742,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,True,False)
 			return True
 		# /reconnect
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnect' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'reconnect':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'reconnect':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4760,14 +4760,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------------|
 	if not SSL_AVAILABLE:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl':
 				t = Message(ERROR_MESSAGE,'',"SSL/TLS is not available. Please install pyOpenSSL and service_identity to use this command.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 	if len(tokens)>=1:
 		# /reconnectssl HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -4786,7 +4786,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,True,True)
 			return True
 		# /reconnectssl HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4805,7 +4805,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,True,True,True)
 			return True
 		# /reconnectssl HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4825,10 +4825,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,True,True)
 			return True
 		# /xreconnectssl
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnectssl':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4844,7 +4844,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------------|
 	if len(tokens)>=1:
 		# /reconnect HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -4863,7 +4863,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,True,True)
 			return True
 		# /reconnect HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4882,7 +4882,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,False,True,True)
 			return True
 		# /reconnect HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -4902,10 +4902,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,True,True)
 			return True
 		# /xreconnect
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnect' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xreconnect':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xreconnect':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -4921,7 +4921,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==5:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==5:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -4953,7 +4953,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server in win.widget().name.lower():
+				if server in win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						if gui.is_valid_position(w,x_val,y_val):
@@ -4977,7 +4977,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						if gui.is_valid_position(w,x_val,y_val):
@@ -5011,7 +5011,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==4:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			x_val = tokens.pop(0)
@@ -5064,7 +5064,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==3:
 			tokens.pop(0)
 			x_val = tokens.pop(0)
 			y_val = tokens.pop(0)
@@ -5116,7 +5116,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			x_val = w.x()
 			y_val = w.y()
@@ -5124,7 +5124,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)>4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)>4:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5140,7 +5140,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==5:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==5:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -5172,7 +5172,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server in win.widget().name.lower():
+				if server in win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.resize(width,height)
@@ -5187,7 +5187,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.resize(width,height)
@@ -5211,7 +5211,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==4:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			width = tokens.pop(0)
@@ -5254,7 +5254,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==3:
 			tokens.pop(0)
 			width = tokens.pop(0)
 			height = tokens.pop(0)
@@ -5296,7 +5296,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			width = w.width()
 			height = w.height()
@@ -5304,7 +5304,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)>4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)>4:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5319,7 +5319,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /rem |
 	# |------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'rem':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'rem':
 			# Does absolutely nothing
 			return True
 
@@ -5327,7 +5327,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /quitall |
 	# |----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quitall' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quitall' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -5340,7 +5340,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			gui.disconnectAll(msg)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quitall' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quitall' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = ' '.join(tokens)
 
@@ -5360,7 +5360,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /forcequitall |
 	# |---------------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -5373,7 +5373,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			gui.disconnectAll(msg,True)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = ' '.join(tokens)
 
@@ -5394,7 +5394,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |---------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -5406,7 +5406,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = tokens.pop(0)
@@ -5454,7 +5454,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)>=4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)>=4:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -5484,7 +5484,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -5499,7 +5499,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -5540,7 +5540,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==1:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5555,20 +5555,20 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /close |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.close()
 			gui.buildWindowbar()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.close()
@@ -5584,7 +5584,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.close()
@@ -5609,7 +5609,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			w = gui.getSubWindow(target,window.client)
@@ -5627,7 +5627,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'close':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5642,7 +5642,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /window |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==1:
 			results = []
 			for w in gui.getAllAllConnectedSubWindows():
 				if w.isVisible():
@@ -5697,8 +5697,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			return True
 
 		# /window layout
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='layout':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='layout':
 
 				if not config.ENABLE_SCRIPTING_ENGINE:
 					if is_script:
@@ -5762,8 +5762,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window layout FILENAME
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
-			if tokens[1].lower()=='layout':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
+			if tokens[1].casefold()=='layout':
 
 				if not config.ENABLE_SCRIPTING_ENGINE:
 					if is_script:
@@ -5828,7 +5828,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				_, file_extension = os.path.splitext(output_file)
 				if file_extension=='':
 					efl = len(f"{SCRIPT_FILE_EXTENSION}")+1
-					if output_file[-efl:].lower()!=f".{SCRIPT_FILE_EXTENSION}": output_file = output_file+f".{SCRIPT_FILE_EXTENSION}"
+					if output_file[-efl:].casefold()!=f".{SCRIPT_FILE_EXTENSION}": output_file = output_file+f".{SCRIPT_FILE_EXTENSION}"
 
 				ffile = os.path.join(SCRIPTS_DIRECTORY,output_file)
 				f = open(ffile,mode="w",encoding="utf-8",errors="ignore")
@@ -5840,8 +5840,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window ontop
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='ontop':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='ontop':
 				if gui.ontop:
 					if is_script:
 						add_halt(script_id)
@@ -5871,8 +5871,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window fullscreen
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='fullscreen':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='fullscreen':
 				if gui.fullscreen:
 					if is_script:
 						add_halt(script_id)
@@ -5898,8 +5898,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window pause
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='pause':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='pause':
 				if not config.ENABLE_PLUGINS:
 					if is_script:
 						add_halt(script_id)
@@ -5928,8 +5928,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
-			if tokens[1].lower()=='pause':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
+			if tokens[1].casefold()=='pause':
 				if not config.ENABLE_PLUGINS:
 					if is_script:
 						add_halt(script_id)
@@ -5965,8 +5965,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window install
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='install':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='install':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -5978,8 +5978,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window uninstall
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='uninstall':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='uninstall':
 				if not config.ENABLE_PLUGINS:
 					if is_script:
 						add_halt(script_id)
@@ -6005,8 +6005,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window uninstall FILE
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
-			if tokens[1].lower()=='uninstall':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
+			if tokens[1].casefold()=='uninstall':
 
 				if not config.ENABLE_PLUGINS:
 					if is_script:
@@ -6097,8 +6097,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window install FILE
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)>=3:
-			if tokens[1].lower()=='install':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)>=3:
+			if tokens[1].casefold()=='install':
 				if not config.ENABLE_PLUGINS:
 					if is_script:
 						add_halt(script_id)
@@ -6212,7 +6212,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 								extract_file = False
 								name_without_extension, extension = os.path.splitext(file_path)
-								if extension.lower()=='.py' or extension.lower()=='.png': extract_file = True
+								if extension.casefold()=='.py' or extension.casefold()=='.png': extract_file = True
 
 								if not config.OVERWRITE_PLUGINS_ON_IMPORT:
 									if os.path.isfile(file_path):
@@ -6226,7 +6226,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 									extract_file = False
 									name_without_extension, extension = os.path.splitext(file_path)
-									if extension.lower()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
+									if extension.casefold()=='.'+SCRIPT_FILE_EXTENSION: extract_file = True
 
 									if not config.OVERWRITE_PLUGINS_ON_IMPORT:
 										if os.path.isfile(file_path):
@@ -6298,8 +6298,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window plugin
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='plugin':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='plugin':
 				if not config.ENABLE_PLUGINS:
 					if is_script:
 						add_halt(script_id)
@@ -6314,8 +6314,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window hotkey
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='hotkey':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='hotkey':
 				if not config.ENABLE_HOTKEYS:
 					if is_script:
 						add_halt(script_id)
@@ -6330,8 +6330,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window fade NUMBER
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
-			if tokens[1].lower()=='fade':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
+			if tokens[1].casefold()=='fade':
 				tokens.pop(0)
 				tokens.pop(0)
 				perc = tokens.pop(0)
@@ -6360,57 +6360,57 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window next
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='next':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='next':
 				gui.MDI.activateNextSubWindow()
 				return True
 
 		# /window previous
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='previous':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='previous':
 				gui.MDI.activatePreviousSubWindow()
 				return True
 
 		# /window cascade
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='cascade':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='cascade':
 				gui.MDI.cascadeSubWindows()
 				return True
 
 		# /window tile
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='tile':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='tile':
 				gui.MDI.tileSubWindows()
 				return True
 
 		# /window logs
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='logs':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='logs':
 				QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: gui.menuExportLog())
 				return True
 
 		# /window logs target
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
-			if tokens[1].lower()=='logs':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==3:
+			if tokens[1].casefold()=='logs':
 				target = tokens[2]
 				QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: gui.menuExportLogTarget(target))
 				return True
 
 		# /window settings
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='settings':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='settings':
 				gui.openSettings()
 				return True
 
 		# /window readme
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='readme':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='readme':
 				gui.menuReadMeCmd()
 				return True
 
 		# /window move X Y
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==4:
-			if tokens[1].lower()=='move':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==4:
+			if tokens[1].casefold()=='move':
 				tokens.pop(0)
 				tokens.pop(0)
 				x_val = tokens.pop(0)
@@ -6454,8 +6454,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window size X Y
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==4:
-			if tokens[1].lower()=='size':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==4:
+			if tokens[1].casefold()=='size':
 				tokens.pop(0)
 				tokens.pop(0)
 				x_val = tokens.pop(0)
@@ -6489,36 +6489,36 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# /window restart
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='restart':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='restart':
 				gui.settingsRestart()
 				return True
 
 		# /window minimize
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='minimize':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='minimize':
 				gui.showMinimized()
 				return True
-			if tokens[1].lower()=='min':
+			if tokens[1].casefold()=='min':
 				gui.showMinimized()
 				return True
 
 		# /window maximized
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='maximize':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='maximize':
 				gui.showMaximized()
 				return True
-			if tokens[1].lower()=='max':
+			if tokens[1].casefold()=='max':
 				gui.showMaximized()
 				return True
 
 		# /window restore
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
-			if tokens[1].lower()=='restore':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='restore':
 				gui.showNormal()
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'window':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6533,20 +6533,20 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /show |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.show()
 			gui.buildWindowbar()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						gui.showSubWindow(w)
@@ -6562,7 +6562,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						gui.showSubWindow(w)
@@ -6588,7 +6588,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -6615,7 +6615,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'show':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6630,20 +6630,20 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /hide |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==1:
 			w = gui.getSubWindow(window.name,window.client)
 			w.hide()
 			gui.buildWindowbar()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.hide()
@@ -6658,7 +6658,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.hide()
@@ -6683,7 +6683,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -6708,7 +6708,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'hide':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6724,7 +6724,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'delay':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'delay':
 			if not config.ENABLE_DELAY_COMMAND:
 				if is_script:
 					add_halt(script_id)
@@ -6736,7 +6736,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'delay' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'delay' and len(tokens)>=3:
 			tokens.pop(0)
 			wait = tokens.pop(0)
 			command = ' '.join(tokens)
@@ -6761,7 +6761,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			gui.scripts[script_id].start()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'delay':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'delay':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6776,7 +6776,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /query |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'query' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'query' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			if target[:1]=='#' or target[:1]=='&' or target[:1]=='!' or target[:1]=='+':
@@ -6815,7 +6815,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if w: w.show()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'query':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'query':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6831,7 +6831,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-----|
 	if window.window_type==SERVER_WINDOW:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'me' and len(tokens)>=3:
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me' and len(tokens)>=3:
 				tokens.pop(0)
 				target = tokens.pop(0)
 				msg = ' '.join(tokens)
@@ -6863,7 +6863,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 				window.client.describe(target,msg)
 				return True
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'me':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -6878,7 +6878,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /ctcp |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ctcp' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ctcp' and len(tokens)>=3:
 			tokens.pop(0)
 			request = tokens.pop(0).upper()
 			target = tokens.pop(0)
@@ -6909,7 +6909,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			window.client.ctcpMakeQuery(target, [(request, args)])
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ctcp':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ctcp':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -6924,7 +6924,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /find |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'find' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'find' and len(tokens)==1:
 			if config.SEARCH_INSTALL_DIRECTORY_FOR_FILES: QApplication.setOverrideCursor(Qt.WaitCursor)
 			flist = list_files()
 
@@ -6939,7 +6939,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if config.SEARCH_INSTALL_DIRECTORY_FOR_FILES: QApplication.restoreOverrideCursor()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'find' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'find' and len(tokens)>=2:
 			tokens.pop(0)
 			target = ' '.join(tokens)
 			QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: display_find_files(window,target))
@@ -6951,7 +6951,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_IGNORE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ignore':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ignore':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -6962,12 +6962,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ignore' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ignore' and len(tokens)==2:
 			tokens.pop(0)
-			target = tokens.pop(0).lower()
+			target = tokens.pop(0).casefold()
 
 			for e in config.IGNORE_LIST:
-				if target.lower()==e.lower():
+				if target.casefold()==e.casefold():
 					if is_script==True:
 						add_halt(script_id)
 						if config.DISPLAY_SCRIPT_ERRORS:
@@ -6988,7 +6988,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				gui.ignore_manager.refresh()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'ignore':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'ignore':
 			# Open the ignore manager
 			gui.openIgnore()
 			return True
@@ -6999,7 +6999,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_IGNORE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unignore':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unignore':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -7010,9 +7010,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unignore' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unignore' and len(tokens)==2:
 			tokens.pop(0)
-			target = tokens.pop(0).lower()
+			target = tokens.pop(0).casefold()
 
 			if target==BLANK_OR_SERVER_WINDOW_SYMBOL:
 				config.IGNORE_LIST = []
@@ -7045,7 +7045,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if gui.ignore_manager!=None:
 				gui.ignore_manager.refresh()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unignore':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unignore':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7062,7 +7062,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_CONFIG_COMMAND:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -7073,8 +7073,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
-			if tokens[1].lower()=='import':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
+			if tokens[1].casefold()=='import':
 
 				if is_script:
 					add_halt(script_id)
@@ -7098,8 +7098,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				else:
 					return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>=3:
-			if tokens[1].lower()=='import':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>=3:
+			if tokens[1].casefold()=='import':
 				tokens.pop(0)
 				tokens.pop(0)
 				filename = ' '.join(tokens)
@@ -7124,8 +7124,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
-			if tokens[1].lower()=='export':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
+			if tokens[1].casefold()=='export':
 
 				if is_script:
 					add_halt(script_id)
@@ -7141,7 +7141,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					_, file_extension = os.path.splitext(fileName)
 					if file_extension=='':
 						efl = len("json")+1
-						if fileName[-efl:].lower()!=f".json": fileName = fileName+f".json"
+						if fileName[-efl:].casefold()!=f".json": fileName = fileName+f".json"
 					settings = config.build_settings()
 					config.save_settings(fileName,settings)
 					t = Message(SYSTEM_MESSAGE,'',f"Exported configuration to \"{fileName}\"")
@@ -7150,8 +7150,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				else:
 					return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>=3:
-			if tokens[1].lower()=='export':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>=3:
+			if tokens[1].casefold()=='export':
 				tokens.pop(0)
 				tokens.pop(0)
 				filename = ' '.join(tokens)
@@ -7162,7 +7162,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 		# No arguments dumps a list of all editable config values
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==1:
 			settings = config.build_settings()
 
 			count = 0
@@ -7195,7 +7195,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			return True
 
 		# One argument displays the config value
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)==2:
 			settings = config.build_settings()
 
 			tokens.pop(0)
@@ -7277,7 +7277,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			return True
 
 		# Two and more, we're editing config values
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'config' and len(tokens)>2:
 			settings = config.build_settings()
 
 			tokens.pop(0)
@@ -7307,8 +7307,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				try:
 					my_value=int(my_value)
 				except:
-					if str(my_value).lower()=='true': my_value = True
-					if str(my_value).lower()=='false': my_value = False
+					if str(my_value).casefold()=='true': my_value = True
+					if str(my_value).casefold()=='false': my_value = False
 
 				if my_setting=="mdi_workspace_background" and my_value==BLANK_OR_SERVER_WINDOW_SYMBOL: my_value=""
 				if my_setting=="subwindow_background" and my_value==BLANK_OR_SERVER_WINDOW_SYMBOL: my_value=""
@@ -7342,7 +7342,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 				# Make sure the spellcheck language is lowercase
 				if my_setting=="default_spellcheck_language":
-					my_value = my_value.lower()
+					my_value = my_value.casefold()
 
 				# Check for sanity
 				check = check_for_sane_values(my_setting,my_value)
@@ -7432,7 +7432,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /exit |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'exit' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'exit' and len(tokens)==2:
 			tokens.pop(0)
 			timer = tokens.pop(0)
 
@@ -7458,7 +7458,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			gui.scripts[script_id].start()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'exit' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'exit' and len(tokens)==1:
 			t = Message(SYSTEM_MESSAGE,'',f"Exiting {APPLICATION_NAME}...")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
@@ -7472,7 +7472,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /knock |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'knock' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'knock' and len(tokens)==2:
 			if not 'KNOCK' in window.client.supports:
 				if is_script:
 					add_halt(script_id)
@@ -7489,7 +7489,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.client.sendLine(f'KNOCK {target}')
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'knock' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'knock' and len(tokens)>=2:
 			if not 'KNOCK' in window.client.supports:
 				if is_script:
 					add_halt(script_id)
@@ -7511,7 +7511,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.client.sendLine(f'KNOCK {target} {message}')
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'knock':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'knock':
 			if not 'KNOCK' in window.client.supports:
 				t = Message(ERROR_MESSAGE,'',config.ISSUE_COMMAND_SYMBOL+"knock command is not supported by this server")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -7530,10 +7530,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /refresh |
 	# |----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'refresh' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'refresh' and len(tokens)==1:
 			window.client.sendLine('LIST')
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'refresh':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'refresh':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7548,7 +7548,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /list |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'list' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'list' and len(tokens)==1:
 
 			if len(window.client.server_channel_list)==0:
 				# Fetch the channel list and show the list window
@@ -7571,7 +7571,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			QTimer.singleShot(PAUSE_TO_PREVENT_APP_FREEZE, lambda: window.showChannelList(refresh_list))
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'list' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'list' and len(tokens)>=2:
 
 			tokens.pop(0)
 			target = ' '.join(tokens)
@@ -7597,7 +7597,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /play |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'play' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'play' and len(tokens)==2:
 
 			tokens.pop(0)
 			filename = tokens.pop(0)
@@ -7625,7 +7625,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',"Audio file \""+filename+"\" cannot be found.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'play':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'play':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7645,7 +7645,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 	if not config.ENABLE_ALIASES:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -7657,7 +7657,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)>=3:
 			if is_script: return True
 			tokens.pop(0)
 			a = tokens.pop(0)
@@ -7688,7 +7688,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)==1:
 			if is_script: return True
 			if len(ALIAS)==0 and len(TEMPORARY_ALIAS)==0:
 				t = Message(SYSTEM_MESSAGE,'',"No aliases are currently defined.")
@@ -7707,7 +7707,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias':
 			if is_script: return True
 			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"alias TOKEN TEXT...")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -7721,13 +7721,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 	if not config.ENABLE_ALIASES:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unalias' and len(tokens)>=1:
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unalias' and len(tokens)>=1:
 				t = Message(ERROR_MESSAGE,'',"Aliases have been disabled in settings")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 	if len(tokens)>0:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unalias' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unalias' and len(tokens)>=2:
 			if is_script: return True
 			tokens.pop(0)
 			for target in tokens:
@@ -7738,7 +7738,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					t = Message(ERROR_MESSAGE,'',f"Alias \"{target}\" not found.")
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unalias':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unalias':
 			if is_script: return True
 			t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"unalias TOKEN [...]")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -7749,14 +7749,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------------|
 	if not SSL_AVAILABLE:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl':
 				t = Message(ERROR_MESSAGE,'',"SSL/TLS is not available. Please install pyOpenSSL and service_identity to use this command.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 	if len(tokens)>=1:
 		# /connectssl HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -7775,7 +7775,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,False,False)
 			return True
 		# /connectssl HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7794,7 +7794,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,True,False,False)
 			return True
 		# /connectssl HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7814,10 +7814,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,False,False)
 			return True
 		# /connectssl
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connectssl':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connectssl':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7833,7 +7833,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	if len(tokens)>=1:
 		# /connect HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 
@@ -7852,7 +7852,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,False,False)
 			return True
 		# /connect HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7871,7 +7871,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,False,False,False)
 			return True
 		# /connect HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7891,10 +7891,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,False,False)
 			return True
 		# /connect
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connect' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'connect':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'connect':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7909,14 +7909,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |--------------|
 	if not SSL_AVAILABLE:
 		if len(tokens)>=1:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl':
 				t = Message(ERROR_MESSAGE,'',"SSL/TLS is not available. Please install pyOpenSSL and service_identity to use this command.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 	if len(tokens)>=1:
 		# /connectssl HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -7935,7 +7935,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,False,True)
 			return True
 		# /connectssl HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7954,7 +7954,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,True,False,True)
 			return True
 		# /connectssl HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -7974,10 +7974,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,True,False,True)
 			return True
 		# /xconnectssl
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnectssl':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -7993,7 +7993,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-----------|
 	if len(tokens)>=1:
 		# /connect HOST
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==2:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			
@@ -8012,7 +8012,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,False,True)
 			return True
 		# /connect HOST PORT
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==3:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -8031,7 +8031,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,None,False,False,True)
 			return True
 		# /connect HOST PORT PASSWORD
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==4:
 			tokens.pop(0)
 			host = tokens.pop(0)
 			port = tokens.pop(0)
@@ -8051,10 +8051,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			connect_to_irc(gui,window,host,port,password,False,False,True)
 			return True
 		# /xconnect
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnect' and len(tokens)==1:
 			gui.connectToIrc()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'xconnect':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'xconnect':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8071,12 +8071,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_SCRIPTING_ENGINE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'edit':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'edit':
 				t = Message(ERROR_MESSAGE,'',"Scripting is disabled")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'edit' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'edit' and len(tokens)>=2:
 
 			tokens.pop(0)
 			filename = ' '.join(tokens)
@@ -8102,10 +8102,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',"File \""+filename+"\" doesn't exist or is not readable.")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'edit' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'edit' and len(tokens)==1:
 			gui.newEditorWindow()
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'edit':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'edit':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8120,15 +8120,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /version |
 	# |----------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'version' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'version' and len(tokens)==1:
 			window.client.sendLine("VERSION")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'version' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'version' and len(tokens)==2:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			window.client.sendLine(f"VERSION {server}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'version':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'version':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8143,7 +8143,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /print |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -8155,7 +8155,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = tokens.pop(0)
@@ -8203,7 +8203,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)>=4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)>=4:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
@@ -8233,7 +8233,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8248,7 +8248,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8289,7 +8289,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==1:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8304,10 +8304,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /time |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'time' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'time' and len(tokens)==1:
 			window.client.sendLine("TIME")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'time':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'time':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8322,7 +8322,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /quote |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -8332,7 +8332,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.client.sendLine(msg)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)>=3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -8342,7 +8342,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8355,7 +8355,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						else:
 							w.client.sendLine(msg)
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8379,7 +8379,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)==1:
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8394,11 +8394,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /back |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'back' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'back' and len(tokens)==1:
 			window.client.back()
 			return True
 			
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'back' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'back' and len(tokens)==2:
 			tokens.pop(0)
 			server = tokens.pop(0)
 
@@ -8406,7 +8406,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						if hasattr(w,"widget"):
@@ -8415,7 +8415,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							w.client.back(msg)
 						return True
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						if hasattr(w,"widget"):
@@ -8438,7 +8438,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /away |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)==2:
 			tokens.pop(0)
 			server = tokens.pop(0)
 
@@ -8447,7 +8447,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8482,7 +8482,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 								w.client.away(msg)
 								w.client.away_msg = msg
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8532,7 +8532,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)>=3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -8542,7 +8542,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			displayed = False
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8560,7 +8560,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							w.client.away(msg)
 							w.client.away_msg = msg
 
-				elif server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				elif server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
@@ -8593,7 +8593,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'away' and len(tokens)==1:
 			if config.PROMPT_FOR_AWAY_MESSAGE:
 				x = Away(window)
 				msg = x.get_away_information(window)
@@ -8626,14 +8626,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /oper |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'oper' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'oper' and len(tokens)==3:
 			tokens.pop(0)
 			username = tokens.pop(0)
 			password = tokens.pop(0)
 			window.client.sendLine(f"OPER {username} {password}")
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'oper':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'oper':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -8650,7 +8650,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_STYLE_EDITOR:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'style':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'style':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -8661,14 +8661,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.widget().pressedStyleButton()
@@ -8682,7 +8682,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.widget().pressedStyleButton()
@@ -8705,7 +8705,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',"Server \""+server+"\" not found")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			w = gui.getSubWindow(target,window.client)
@@ -8722,7 +8722,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)>=1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'style' and len(tokens)>=1:
 			window.pressedStyleButton()
 			return True
 
@@ -8730,13 +8730,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /clear |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.widget().clearChat()
@@ -8751,7 +8751,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.widget().clearChat()
@@ -8776,7 +8776,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'clear' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			w = gui.getSubWindow(target,window.client)
@@ -8794,7 +8794,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'clear':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'clear':
 			window.clearChat()
 			return True
 
@@ -8803,14 +8803,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |----------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'restore' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'restore' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showNormal()
@@ -8826,7 +8826,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showNormal()
@@ -8852,7 +8852,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'restore' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'restore' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -8877,7 +8877,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'restore':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'restore':
 			window.showNormal()
 			return True
 
@@ -8886,14 +8886,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-----------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'minimize' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'minimize' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showMinimized()
@@ -8908,7 +8908,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showMinimized()
@@ -8933,7 +8933,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'minimize' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'minimize' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -8956,7 +8956,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'minimize':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'minimize':
 			window.showMinimized()
 			return True
 
@@ -8965,14 +8965,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-----------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'maximize' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'maximize' and len(tokens)==3:
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
-				if server.lower()==win.widget().name.lower():
+				if server.casefold()==win.widget().name.casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showMaximized()
@@ -8986,7 +8986,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							t = Message(ERROR_MESSAGE,'',"Subwindow \""+target+"\" not found")
 							window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 					return True
-				if server.lower()==f"{win.widget().client.server.lower()}" or server.lower()==f"{win.widget().client.server}:{win.widget().client.port}".lower():
+				if server.casefold()==f"{win.widget().client.server.casefold()}" or server.casefold()==f"{win.widget().client.server}:{win.widget().client.port}".casefold():
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						w.showMaximized()
@@ -9010,7 +9010,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'maximize' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'maximize' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 
@@ -9035,7 +9035,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'maximize':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'maximize':
 			window.showMaximized()
 			return True
 
@@ -9043,13 +9043,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /invite |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'invite' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'invite' and len(tokens)==3:
 			tokens.pop(0)
 			user = tokens.pop(0)
 			channel = tokens.pop(0)
 			window.client.sendLine(f"INVITE {user} {channel}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'invite':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'invite':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9066,7 +9066,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	if len(tokens)>=1:
 
 		if not config.ENABLE_SCRIPTING_ENGINE:
-			if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'script':
+			if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'script':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -9077,7 +9077,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'script' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'script' and len(tokens)>=2:
 
 			tokens.pop(0)
 			filename = tokens.pop(0)
@@ -9102,7 +9102,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'script':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'script':
 
 			if config.PROMPT_FOR_SCRIPT_FILE and not is_script:
 				x = dialog.GetScript(window)
@@ -9156,12 +9156,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /whowas |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==2:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			window.client.sendLine(f"WHOWAS {nick}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==3:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			arg = tokens.pop(0)
@@ -9179,7 +9179,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			window.client.sendLine(f"WHOWAS {nick} {arg}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whowas' and len(tokens)==4:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			arg = tokens.pop(0)
@@ -9198,7 +9198,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			window.client.sendLine(f"WHOWAS {nick} {arg} {serv}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whowas':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whowas':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9213,16 +9213,16 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /who |
 	# |------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'who' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'who' and len(tokens)==2:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			window.client.sendLine(f"WHO {nick}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'who' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'who' and len(tokens)==3:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			arg = tokens.pop(0)
-			if arg.lower()!='o':
+			if arg.casefold()!='o':
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -9234,7 +9234,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				return True
 			window.client.sendLine(f"WHO {nick} o")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'who':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'who':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9249,18 +9249,18 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /whois |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whois' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whois' and len(tokens)==2:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			window.client.whois(nick)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whois' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whois' and len(tokens)==3:
 			tokens.pop(0)
 			nick = tokens.pop(0)
 			server = tokens.pop(0)
 			window.client.whois(nick,server)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'whois':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'whois':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9275,7 +9275,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /kick |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'kick' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'kick' and len(tokens)>=3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			target = tokens.pop(0)
@@ -9287,7 +9287,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if len(msg.strip())==0: msg = None
 			window.client.kick(channel,target,msg)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'kick':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'kick':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9302,13 +9302,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /mode |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'mode' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'mode' and len(tokens)>=2:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			mode = ' '.join(tokens)
 			window.client.sendLine(f"MODE {target} {mode}")
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'mode':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'mode':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9324,7 +9324,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /notice |
 	# |---------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'notice' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'notice' and len(tokens)>=3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9346,7 +9346,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 			window.client.notice(target,msg)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'notice':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'notice':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9361,7 +9361,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /msg |
 	# |------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'msg' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'msg' and len(tokens)>=3:
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9389,7 +9389,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 						t = Message(SELF_MESSAGE,PRIVATE_MESSAGE_INDICATOR+target,msg)
 						window.writeText(t)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'msg':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'msg':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9404,7 +9404,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /help |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'help' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'help' and len(tokens)==2:
 			tokens.pop(0)
 			cmd = tokens.pop(0)
 			if cmd[0]!=config.ISSUE_COMMAND_SYMBOL:
@@ -9441,7 +9441,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			t = Message(ERROR_MESSAGE,'',"Command "+cmd+" not found.")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'help':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'help':
 			window.writeText(HELP,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
@@ -9449,7 +9449,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /topic |
 	# |--------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'topic' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'topic' and len(tokens)>=3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9459,7 +9459,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 			window.client.topic(channel,msg)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'topic':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'topic':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9474,7 +9474,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /quit |
 	# |-------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -9490,7 +9490,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			else:
 				window.disconnect(None)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)>=2:
 			
 			tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9505,7 +9505,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /forcequit |
 	# |------------|
 	if len(tokens)>=1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -9521,7 +9521,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			else:
 				window.disconnect(None,True)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)>=2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)>=2:
 			
 			tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9537,20 +9537,20 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==1:
 			tokens.pop(0)
 
 			# Launch "get nickname" dialog
 			window.changeNick()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'nick' and len(tokens)==2:
 			tokens.pop(0)
 			newnick = tokens.pop(0)
 
 			# Check to see if the user is trying set their
 			# new nickname to the nickname they are already using
-			if window.client.nickname.lower()==newnick.lower():
+			if window.client.nickname.casefold()==newnick.casefold():
 				t = Message(ERROR_MESSAGE,'',"You are currently using \""+newnick+"\" as a nickname")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
@@ -9582,7 +9582,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			window.client.setNick(newnick)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'nick':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'nick':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9597,7 +9597,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# | /part |
 	# |-------|
 	if len(tokens)>1:
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)==2:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			w = gui.getSubWindow(channel,window.client)
@@ -9615,7 +9615,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"Channel \"{channel}\" not found")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)>=3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)>=3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			msg = ' '.join(tokens)
@@ -9635,7 +9635,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',f"Channel \"{channel}\" not found")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'part':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9651,14 +9651,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# |-------|
 	if len(tokens)>=1:
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==1:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==1:
 			tokens.pop(0)
 
 			# Raise "join channel" dialog
 			window.joinChannel()
 			return True
 
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==2:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==2:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
@@ -9676,7 +9676,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			# Check to see if the user is trying to /join the
 			# channel from the same channel they are in
-			if window.name.lower()==channel.lower():
+			if window.name.casefold()==channel.casefold():
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -9701,7 +9701,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			window.client.join(channel)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==3:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'join' and len(tokens)==3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			key = tokens.pop(0)
@@ -9720,7 +9720,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			# Check to see if the user is trying to /join the
 			# channel from the same channel they are in
-			if window.name.lower()==channel.lower():
+			if window.name.casefold()==channel.casefold():
 				if is_script:
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
@@ -9745,7 +9745,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			window.client.join(channel,key)
 			return True
-		if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'join':
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'join':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -9788,11 +9788,11 @@ def execute_script_line(data):
 		tokens = line.split()
 		if len(tokens)>0:
 			if len(tokens)==1:
-				if tokens[0].lower()=='end':
+				if tokens[0].casefold()=='end':
 					add_halt(script_id)
 					return
 			else:
-				if tokens[1].lower()=='end':
+				if tokens[1].casefold()=='end':
 					add_halt(script_id)
 					if config.DISPLAY_SCRIPT_ERRORS:
 						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: end called with too many arguments")
@@ -10102,11 +10102,11 @@ class ScriptThread(QThread):
 
 	def target(self,label,line_number=None):
 		if line_number==None:
-			if label.lower()=='end': return 0
-			if label.lower() in self.TARGETS: return self.TARGETS[label]
+			if label.casefold()=='end': return 0
+			if label.casefold() in self.TARGETS: return self.TARGETS[label]
 			return None
 
-		self.TARGETS[label.lower()] = line_number
+		self.TARGETS[label.casefold()] = line_number
 
 	@pyqtSlot(str, object)
 	def handle_update(self, k, v):
@@ -10192,7 +10192,7 @@ class ScriptThread(QThread):
 			# |========|
 			if len(tokens)>=1:
 				if len(tokens)>=2:
-					if tokens[0].lower()=='insert':
+					if tokens[0].casefold()=='insert':
 						tokens.pop(0)
 
 						ftokens = tokenize_arguments(' '.join(tokens))
@@ -10216,7 +10216,7 @@ class ScriptThread(QThread):
 									self.handle_script_error.emit([self.gui,self.window,f"Error processing insert: File \"{f}\" cannot be found or is not readable"])
 									got_error = True
 						skip_this_line = True
-				elif tokens[0].lower()=='insert' and len(tokens)==1:
+				elif tokens[0].casefold()=='insert' and len(tokens)==1:
 					self.handle_script_error.emit([self.gui,self.window,f"Error processing insert: insert called without any arguments"])
 					skip_this_line = True
 					got_error = True
@@ -10243,7 +10243,7 @@ class ScriptThread(QThread):
 			# | context |
 			# |=========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='context':
+				if tokens[0].casefold()=='context':
 					if len(tokens)==1:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: context called without enough arguments"])
 						no_errors = False
@@ -10257,7 +10257,7 @@ class ScriptThread(QThread):
 			# | append |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='append':
+				if tokens[0].casefold()=='append':
 					if not config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: append has been disabled"])
 						no_errors = False
@@ -10275,7 +10275,7 @@ class ScriptThread(QThread):
 			# | getfile |
 			# |=========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='getfile':
+				if tokens[0].casefold()=='getfile':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: getfile: aliases are disabled"])
 						no_errors = False
@@ -10289,7 +10289,7 @@ class ScriptThread(QThread):
 			# | setfile |
 			# |=========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='setfile':
+				if tokens[0].casefold()=='setfile':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: setfile: aliases are disabled"])
 						no_errors = False
@@ -10303,7 +10303,7 @@ class ScriptThread(QThread):
 			# | write |
 			# |=======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='write':
+				if tokens[0].casefold()=='write':
 					if not config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: write has been disabled"])
 						no_errors = False
@@ -10321,7 +10321,7 @@ class ScriptThread(QThread):
 			# | escape |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='escape':
+				if tokens[0].casefold()=='escape':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: escape: aliases are disabled"])
 						no_errors = False
@@ -10335,7 +10335,7 @@ class ScriptThread(QThread):
 			# | strip |
 			# |=======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='strip':
+				if tokens[0].casefold()=='strip':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: strip: aliases are disabled"])
 						no_errors = False
@@ -10349,7 +10349,7 @@ class ScriptThread(QThread):
 			# | hostmask |
 			# |==========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='hostmask':
+				if tokens[0].casefold()=='hostmask':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: hostmask: aliases are disabled"])
 						no_errors = False
@@ -10367,7 +10367,7 @@ class ScriptThread(QThread):
 			# | /unalias |
 			# |==========|
 			if len(tokens)>=1:
-				if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'unalias':
+				if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'unalias':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unalias has been disabled"])
 						no_errors = False
@@ -10381,7 +10381,7 @@ class ScriptThread(QThread):
 			# | msgbox |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='msgbox':
+				if tokens[0].casefold()=='msgbox':
 					if len(tokens)==1:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: msgbox called without enough arguments"])
 						no_errors = False
@@ -10392,7 +10392,7 @@ class ScriptThread(QThread):
 			# | number |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='number':
+				if tokens[0].casefold()=='number':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: number: aliases are disabled"])
 						no_errors = False
@@ -10406,7 +10406,7 @@ class ScriptThread(QThread):
 			# | decimal |
 			# |=========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='decimal':
+				if tokens[0].casefold()=='decimal':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: decimal: aliases are disabled"])
 						no_errors = False
@@ -10420,7 +10420,7 @@ class ScriptThread(QThread):
 			# | input |
 			# |=======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='input':
+				if tokens[0].casefold()=='input':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: input: aliases are disabled"])
 						no_errors = False
@@ -10434,7 +10434,7 @@ class ScriptThread(QThread):
 			# | loop |
 			# |======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='loop':
+				if tokens[0].casefold()=='loop':
 					if len(tokens)!=2:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: wrong number of arguments to loop"])
 						no_errors = False
@@ -10446,7 +10446,7 @@ class ScriptThread(QThread):
 			# | pool |
 			# |======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='pool':
+				if tokens[0].casefold()=='pool':
 					if len(tokens)>1:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: pool takes no arguments"])
 						no_errors = False
@@ -10462,7 +10462,7 @@ class ScriptThread(QThread):
 			# | target |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='target':
+				if tokens[0].casefold()=='target':
 					if not config.ENABLE_GOTO_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto has been disabled"])
 						no_errors = False
@@ -10472,7 +10472,7 @@ class ScriptThread(QThread):
 			# | random |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='random':
+				if tokens[0].casefold()=='random':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: random: aliases are disabled"])
 						no_errors = False
@@ -10490,7 +10490,7 @@ class ScriptThread(QThread):
 			# | read |
 			# |======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='read':
+				if tokens[0].casefold()=='read':
 					if not config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: read has been disabled"])
 						no_errors = False
@@ -10508,7 +10508,7 @@ class ScriptThread(QThread):
 			# | goto |
 			# |======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='goto':
+				if tokens[0].casefold()=='goto':
 					if not config.ENABLE_GOTO_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto has been disabled"])
 						no_errors = False
@@ -10522,7 +10522,7 @@ class ScriptThread(QThread):
 			# | insert |
 			# |========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='insert':
+				if tokens[0].casefold()=='insert':
 					if not config.ENABLE_INSERT_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: insert has been disabled"])
 						no_errors = False
@@ -10537,13 +10537,13 @@ class ScriptThread(QThread):
 			# |====|
 			threw_if_error = False
 			if len(tokens)<5:
-				if tokens[0].lower()=='if':
+				if tokens[0].casefold()=='if':
 					if config.ENABLE_IF_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: if called without enough arguments"])
 						no_errors = False
 						break
 			if len(tokens)>=5:
-				if tokens[0].lower()=='if':
+				if tokens[0].casefold()=='if':
 					if not config.ENABLE_IF_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: if has been disabled"])
 						no_errors = False
@@ -10556,7 +10556,7 @@ class ScriptThread(QThread):
 						stokens.pop(0)
 						stokens.pop(0)
 						if len(stokens)>=1:
-							if stokens[0].lower()=='goto':
+							if stokens[0].casefold()=='goto':
 								if not config.ENABLE_GOTO_COMMAND:
 									self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto has been disabled"])
 									no_errors = False
@@ -10566,19 +10566,19 @@ class ScriptThread(QThread):
 									no_errors = False
 									break
 
-							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}unalias':
+							if stokens[0].casefold()==f'{config.ISSUE_COMMAND_SYMBOL}unalias':
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}unalias does nothing in scripts"])
 								no_errors = False
 								break
-							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and not config.ENABLE_ALIASES:
+							if stokens[0].casefold()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and not config.ENABLE_ALIASES:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias has been disabled"])
 								no_errors = False
 								break
-							if stokens[0].lower()==f'msgbox' and len(stokens)==1:
+							if stokens[0].casefold()==f'msgbox' and len(stokens)==1:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: msgbox called without enough arguments"])
 								no_errors = False
 								break
-							if stokens[0].lower()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and len(stokens)<3 and config.ENABLE_ALIASES:
+							if stokens[0].casefold()==f'{config.ISSUE_COMMAND_SYMBOL}alias' and len(stokens)<3 and config.ENABLE_ALIASES:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias called without enough arguments"])
 								no_errors = False
 								break
@@ -10609,13 +10609,13 @@ class ScriptThread(QThread):
 								"decimal",
 								"strip",
 							]
-							if stokens[0].lower() in script_only:
+							if stokens[0].casefold() in script_only:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: \"{stokens[0]}\" cannot be called from if"])
 								no_errors = False
 								break
 
 			if len(tokens)>=1 and not threw_if_error:
-				if tokens[0].lower()=='if':
+				if tokens[0].casefold()=='if':
 					if not config.ENABLE_IF_COMMAND:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: if has been disabled"])
 						no_errors = False
@@ -10625,7 +10625,7 @@ class ScriptThread(QThread):
 			# | alias |
 			# |=======|
 			if len(tokens)>=1:
-				if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias':
+				if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias':
 					if not config.ENABLE_ALIASES:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: {config.ISSUE_COMMAND_SYMBOL}alias has been disabled"])
 						no_errors = False
@@ -10639,14 +10639,14 @@ class ScriptThread(QThread):
 			# | exclude |
 			# |=========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='exclude' and len(tokens)>=2:
+				if tokens[0].casefold()=='exclude' and len(tokens)>=2:
 					tokens.pop(0)
 					
 					valid = True
 					buildTemporaryAliases(self.gui,self.window)
 					for e in tokens:
 						e = self.interpolateAliases(e)
-						if e.lower()==self.window.name.lower(): valid = False
+						if e.casefold()==self.window.name.casefold(): valid = False
 
 					if valid==False:
 						if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION:
@@ -10654,7 +10654,7 @@ class ScriptThread(QThread):
 						no_errors = False
 						break
 
-				if tokens[0].lower()=='exclude' and len(tokens)==1:
+				if tokens[0].casefold()=='exclude' and len(tokens)==1:
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: exclude called without an argument"])
 					no_errors = False
 					break
@@ -10663,14 +10663,14 @@ class ScriptThread(QThread):
 			# | only |
 			# |======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='only' and len(tokens)>=2:
+				if tokens[0].casefold()=='only' and len(tokens)>=2:
 					tokens.pop(0)
 					
 					valid = False
 					buildTemporaryAliases(self.gui,self.window)
 					for e in tokens:
 						e = self.interpolateAliases(e)
-						if e.lower()==self.window.name.lower(): valid = True
+						if e.casefold()==self.window.name.casefold(): valid = True
 
 					if valid==False:
 						if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION:
@@ -10678,7 +10678,7 @@ class ScriptThread(QThread):
 						no_errors = False
 						break
 
-				elif tokens[0].lower()=='only' and len(tokens)==1:
+				elif tokens[0].casefold()=='only' and len(tokens)==1:
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: only called without an argument"])
 					no_errors = False
 					break
@@ -10687,25 +10687,25 @@ class ScriptThread(QThread):
 			# | restrict |
 			# |==========|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='restrict' and len(tokens)==2:
+				if tokens[0].casefold()=='restrict' and len(tokens)==2:
 					tokens.pop(0)
 					arg = tokens.pop(0)
 					buildTemporaryAliases(self.gui,self.window)
 					arg = self.interpolateAliases(arg)
 
-					if arg.lower()=='server':
+					if arg.casefold()=='server':
 						if self.window.window_type!=SERVER_WINDOW:
 							if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Script must be ran in server subwindows"])
 							no_errors = False
 							break
-					elif arg.lower()=='channel':
+					elif arg.casefold()=='channel':
 						if self.window.window_type!=CHANNEL_WINDOW:
 							if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Script must be ran in channel subwindows"])
 							no_errors = False
 							break
-					elif arg.lower()=='private':
+					elif arg.casefold()=='private':
 						if self.window.window_type!=PRIVATE_WINDOW:
 							if config.DISPLAY_ERROR_FOR_RESTRICT_AND_ONLY_VIOLATION:
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Script must be ran in private chat subwindows"])
@@ -10716,7 +10716,7 @@ class ScriptThread(QThread):
 						no_errors = False
 						break
 
-				elif tokens[0].lower()=='restrict' and len(tokens)==3:
+				elif tokens[0].casefold()=='restrict' and len(tokens)==3:
 					tokens.pop(0)
 					arg1 = tokens.pop(0)
 					arg2 = tokens.pop(0)
@@ -10724,24 +10724,24 @@ class ScriptThread(QThread):
 					arg1 = self.interpolateAliases(arg1)
 					arg2 = self.interpolateAliases(arg2)
 					valid = False
-					if arg1.lower()=='server':
+					if arg1.casefold()=='server':
 						if self.window.window_type==SERVER_WINDOW: valid = True
-					if arg1.lower()=='channel':
+					if arg1.casefold()=='channel':
 						if self.window.window_type==CHANNEL_WINDOW: valid = True
-					if arg1.lower()=='private':
+					if arg1.casefold()=='private':
 						if self.window.window_type==PRIVATE_WINDOW: valid = True
-					if arg2.lower()=='server':
+					if arg2.casefold()=='server':
 						if self.window.window_type==SERVER_WINDOW: valid = True
-					if arg2.lower()=='channel':
+					if arg2.casefold()=='channel':
 						if self.window.window_type==CHANNEL_WINDOW: valid = True
-					if arg2.lower()=='private':
+					if arg2.casefold()=='private':
 						if self.window.window_type==PRIVATE_WINDOW: valid = True
 
-					if arg1.lower()!='server' and arg1.lower()!='channel' and arg1.lower()!='private':
+					if arg1.casefold()!='server' and arg1.casefold()!='channel' and arg1.casefold()!='private':
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Unrecognized restriction: \"{arg1}\""])
 						no_errors = False
 						break
-					elif arg2.lower()!='server' and arg2.lower()!='channel' and arg2.lower()!='private':
+					elif arg2.casefold()!='server' and arg2.casefold()!='channel' and arg2.casefold()!='private':
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: Unrecognized restriction: \"{arg2}\""])
 						no_errors = False
 						break
@@ -10754,11 +10754,11 @@ class ScriptThread(QThread):
 						no_errors = False
 						break
 
-				elif tokens[0].lower()=='restrict' and len(tokens)==1:
+				elif tokens[0].casefold()=='restrict' and len(tokens)==1:
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: restrict called without an argument"])
 					no_errors = False
 					break
-				elif tokens[0].lower()=='restrict' and len(tokens)>3:
+				elif tokens[0].casefold()=='restrict' and len(tokens)>3:
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: restrict called with too many arguments"])
 					no_errors = False
 					break
@@ -10767,7 +10767,7 @@ class ScriptThread(QThread):
 			# | usage |
 			# |=======|
 			if len(tokens)>=1:
-				if tokens[0].lower()=='usage' and len(tokens)>=2:
+				if tokens[0].casefold()=='usage' and len(tokens)>=2:
 					tokens.pop(0)
 					arg = tokens.pop(0)
 					buildTemporaryAliases(self.gui,self.window)
@@ -10815,14 +10815,14 @@ class ScriptThread(QThread):
 
 			# Usage must be called with at least one argument
 			if len(tokens)>=1:
-				if tokens[0].lower()=='usage' and len(tokens)==1:
+				if tokens[0].casefold()=='usage' and len(tokens)==1:
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: usage called without an argument"])
 					no_errors = False
 					break
 
 			# /end doesn't take any arguments
 			if len(tokens)>=1:
-				if tokens[0].lower()=='end' and len(tokens)>1: 
+				if tokens[0].casefold()=='end' and len(tokens)>1: 
 					self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: end called with too many arguments"])
 					no_errors = False
 					break
@@ -10830,17 +10830,17 @@ class ScriptThread(QThread):
 			if config.ENABLE_WAIT_COMMAND:
 				# Make sure that wait has only one argument
 				if len(tokens)>=1:
-					if tokens[0].lower()=='wait' and len(tokens)>2:
+					if tokens[0].casefold()=='wait' and len(tokens)>2:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: wait called with too many arguments"])
 						no_errors = False
 						break
-					if tokens[0].lower()=='wait' and len(tokens)==1:
+					if tokens[0].casefold()=='wait' and len(tokens)==1:
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: wait must be called with a numerical argument"])
 						no_errors = False
 						break
 			else:
 				if len(tokens)>=1:
-					if tokens[0].lower()=='wait':
+					if tokens[0].casefold()=='wait':
 						self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: wait has been disabled"])
 						no_errors = False
 						break
@@ -10879,7 +10879,7 @@ class ScriptThread(QThread):
 			# |========|
 			if len(tokens)>=1:
 				if len(tokens)==2:
-					if tokens[0].lower()=='target':
+					if tokens[0].casefold()=='target':
 						tokens.pop(0)
 						label = tokens.pop(0)
 						if self.target(label)!=None:
@@ -10889,11 +10889,11 @@ class ScriptThread(QThread):
 							self.target(label,line_number)
 						continue
 				if len(tokens)>2:
-					if tokens[0].lower()=='target':
+					if tokens[0].casefold()=='target':
 						self.handle_script_error.emit([self.gui,self.window,f"Error processing target: target called with too many arguments"])
 						got_error = True
 				if len(tokens)==1:
-					if tokens[0].lower()=='target':
+					if tokens[0].casefold()=='target':
 						self.handle_script_error.emit([self.gui,self.window,f"Error processing target: target requires an argument"])
 						got_error = True
 
@@ -10983,7 +10983,7 @@ class ScriptThread(QThread):
 						# | getfile |
 						# |=========|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='getfile' and len(tokens)>=3:
+							if tokens[0].casefold()=='getfile' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11047,7 +11047,7 @@ class ScriptThread(QThread):
 						# | setfile |
 						# |=========|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='setfile' and len(tokens)>=3:
+							if tokens[0].casefold()=='setfile' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11115,7 +11115,7 @@ class ScriptThread(QThread):
 						# and stores the result in an alias.
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='strip' and len(tokens)>=3:
+							if tokens[0].casefold()=='strip' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11165,7 +11165,7 @@ class ScriptThread(QThread):
 						# and stores the result in an alias.
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='escape' and len(tokens)>=3:
+							if tokens[0].casefold()=='escape' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11217,7 +11217,7 @@ class ScriptThread(QThread):
 						# stores it in an alias.
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='hostmask' and len(tokens)==3:
+							if tokens[0].casefold()=='hostmask' and len(tokens)==3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11272,7 +11272,7 @@ class ScriptThread(QThread):
 						# | msgbox |
 						# |========|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='msgbox' and len(tokens)>=2:
+							if tokens[0].casefold()=='msgbox' and len(tokens)>=2:
 								tokens.pop(0)
 								message = ' '.join(tokens)
 
@@ -11291,7 +11291,7 @@ class ScriptThread(QThread):
 						# | decimal |
 						# |=========|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='decimal' and len(tokens)>=5:
+							if tokens[0].casefold()=='decimal' and len(tokens)>=5:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11374,7 +11374,7 @@ class ScriptThread(QThread):
 						# | number |
 						# |========|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='number' and len(tokens)>=5:
+							if tokens[0].casefold()=='number' and len(tokens)>=5:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11453,7 +11453,7 @@ class ScriptThread(QThread):
 						# | input |
 						# |=======|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='input' and len(tokens)>=3:
+							if tokens[0].casefold()=='input' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11517,7 +11517,7 @@ class ScriptThread(QThread):
 						# | loop |
 						# |======|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='loop' and len(tokens)==2:
+							if tokens[0].casefold()=='loop' and len(tokens)==2:
 								tokens.pop(0)
 								numloops = tokens.pop(0)
 
@@ -11547,7 +11547,7 @@ class ScriptThread(QThread):
 						# | pool |
 						# |======|
 						if len(tokens)>=1:
-							if tokens[0].lower()=='pool' and len(tokens)==1:
+							if tokens[0].casefold()=='pool' and len(tokens)==1:
 								if self.LOOP_COUNT!=None:
 									if self.LOOP_COUNT<=0:
 										self.LOOP_TARGET = None
@@ -11571,7 +11571,7 @@ class ScriptThread(QThread):
 						# alias in a different scope.
 						# 
 						if len(tokens)>=1:
-							if tokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)>=3:
+							if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11618,7 +11618,7 @@ class ScriptThread(QThread):
 						# contents in an alias
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='read' and len(tokens)>=3:
+							if tokens[0].casefold()=='read' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES and config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 									tokens.pop(0)
@@ -11694,7 +11694,7 @@ class ScriptThread(QThread):
 						# This command writes to a file
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='write' and len(tokens)>=3:
+							if tokens[0].casefold()=='write' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES and config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 									stokens = tokenize_arguments(line)
@@ -11735,7 +11735,7 @@ class ScriptThread(QThread):
 						# This command appends to a file
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='append' and len(tokens)>=3:
+							if tokens[0].casefold()=='append' and len(tokens)>=3:
 
 								if config.ENABLE_ALIASES and config.ENABLE_READ_WRITE_AND_APPEND_COMMANDS:
 									stokens = tokenize_arguments(line)
@@ -11777,7 +11777,7 @@ class ScriptThread(QThread):
 						# it in an alias.
 						#
 						if len(tokens)>=1:
-							if tokens[0].lower()=='random' and len(tokens)==4:
+							if tokens[0].casefold()=='random' and len(tokens)==4:
 
 								if config.ENABLE_ALIASES:
 									tokens.pop(0)
@@ -11833,7 +11833,7 @@ class ScriptThread(QThread):
 						# | halt |
 						# |======|
 						if len(tokens)>=2:
-							if tokens[0].lower()=='halt':
+							if tokens[0].casefold()=='halt':
 								tokens.pop(0)
 								msg = ' '.join(tokens)
 								buildTemporaryAliases(self.gui,self.window)
@@ -11851,7 +11851,7 @@ class ScriptThread(QThread):
 								continue
 
 						if len(tokens)>0 and len(tokens)==1:
-							if tokens[0].lower()=='halt':
+							if tokens[0].casefold()=='halt':
 								self.request_dialog.emit([HALT_DIALOG,None,self.gui,self.id])
 								self.mutex.lock()
 								self.wait_condition.wait(self.mutex)
@@ -11868,7 +11868,7 @@ class ScriptThread(QThread):
 						# | if |
 						# |====|
 						if len(tokens)>=5:
-							if tokens[0].lower()=='if':
+							if tokens[0].casefold()=='if':
 
 								stokens = tokenize_arguments(line)
 
@@ -11889,33 +11889,33 @@ class ScriptThread(QThread):
 								do_command = False
 
 								# String based operators
-								if operator.lower()=='(is)':
+								if operator.casefold()=='(is)':
 									examine = str(examine)
 									target = str(target)
 									valid_operator = True
-									if examine.lower()==target.lower():
+									if examine.casefold()==target.casefold():
 										do_command = True
-								if operator.lower()=='(not)':
+								if operator.casefold()=='(not)':
 									examine = str(examine)
 									target = str(target)
 									valid_operator = True
-									if examine.lower()!=target.lower():
+									if examine.casefold()!=target.casefold():
 										do_command = True
-								if operator.lower()=='(in)':
+								if operator.casefold()=='(in)':
 									examine = str(examine)
 									target = str(target)
 									valid_operator = True
-									if examine.lower() in target.lower():
+									if examine.casefold() in target.casefold():
 										do_command = True
-								if operator.lower()=='(nin)':
+								if operator.casefold()=='(nin)':
 									examine = str(examine)
 									target = str(target)
 									valid_operator = True
-									if not examine.lower() in target.lower():
+									if not examine.casefold() in target.casefold():
 										do_command = True
 
 								# Numeric operators
-								if operator.lower()=='(lt)':
+								if operator.casefold()=='(lt)':
 									valid_operator = True
 									e_is_string = False
 									t_is_string = False
@@ -11938,7 +11938,7 @@ class ScriptThread(QThread):
 										if ei<ti: 
 											do_command = True
 
-								if operator.lower()=='(gt)':
+								if operator.casefold()=='(gt)':
 									valid_operator = True
 									e_is_string = False
 									t_is_string = False
@@ -11961,7 +11961,7 @@ class ScriptThread(QThread):
 										if ei>ti: 
 											do_command = True
 
-								if operator.lower()=='(eq)':
+								if operator.casefold()=='(eq)':
 									valid_operator = True
 									e_is_string = False
 									t_is_string = False
@@ -11984,7 +11984,7 @@ class ScriptThread(QThread):
 										if ei==ti: 
 											do_command = True
 
-								if operator.lower()=='(ne)':
+								if operator.casefold()=='(ne)':
 									valid_operator = True
 									e_is_string = False
 									t_is_string = False
@@ -12016,7 +12016,7 @@ class ScriptThread(QThread):
 								if do_command:
 									# halt
 									if len(stokens)>=2:
-										if stokens[0].lower()=='halt':
+										if stokens[0].casefold()=='halt':
 											stokens.pop(0)
 											msg = ' '.join(stokens)
 											buildTemporaryAliases(self.gui,self.window)
@@ -12033,7 +12033,7 @@ class ScriptThread(QThread):
 											self.user_input = None
 											continue
 									if len(stokens)>0 and len(stokens)==1:
-										if stokens[0].lower()=='halt':
+										if stokens[0].casefold()=='halt':
 											self.request_dialog.emit([HALT_DIALOG,None,self.gui,self.id])
 											self.mutex.lock()
 											self.wait_condition.wait(self.mutex)
@@ -12047,7 +12047,7 @@ class ScriptThread(QThread):
 											continue
 									# msgbox
 									if len(stokens)>=2:
-										if stokens[0].lower()=='msgbox':
+										if stokens[0].casefold()=='msgbox':
 											stokens.pop(0)
 											message = ' '.join(stokens)
 
@@ -12063,7 +12063,7 @@ class ScriptThread(QThread):
 											continue
 									# /alias
 									if len(stokens)>=3:
-										if stokens[0].lower()==config.ISSUE_COMMAND_SYMBOL+'alias':
+										if stokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'alias':
 											if config.ENABLE_ALIASES:
 												stokens.pop(0)
 												a = stokens.pop(0)
@@ -12106,16 +12106,16 @@ class ScriptThread(QThread):
 									#  goto
 									handled_goto = False
 									if len(stokens)==2:
-										if stokens[0].lower()=='goto':
+										if stokens[0].casefold()=='goto':
 											if config.ENABLE_GOTO_COMMAND:
-												if stokens[1].lower()=='end':
+												if stokens[1].casefold()=='end':
 													loop = False
 													script_only_command = True
 													self.LOOP_COUNT = None
 													self.LOOP_TARGET = None
 													continue
-												elif stokens[1].lower() in self.TARGETS:
-													t = self.target(stokens[1].lower())
+												elif stokens[1].casefold() in self.TARGETS:
+													t = self.target(stokens[1].casefold())
 													index = t-2
 													handled_goto = True
 													self.LOOP_COUNT = None
@@ -12154,13 +12154,13 @@ class ScriptThread(QThread):
 												handled_goto = True
 												continue
 									if len(stokens)==1:
-										if stokens[0].lower()=='goto':
+										if stokens[0].casefold()=='goto':
 											self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called without a target or line number"])
 											loop = False
 											handled_goto = True
 											continue
 									if len(stokens)>2:
-										if stokens[0].lower()=='goto':
+										if stokens[0].casefold()=='goto':
 											self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called with too many arguments"])
 											loop = False
 											handled_goto = True
@@ -12171,7 +12171,7 @@ class ScriptThread(QThread):
 									continue
 
 						if len(tokens)>0 and len(tokens)<5:
-							if tokens[0].lower()=='if':
+							if tokens[0].casefold()=='if':
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: if called without enough arguments"])
 								loop = False
 								continue
@@ -12182,7 +12182,7 @@ class ScriptThread(QThread):
 
 						# One argument
 						if len(tokens)==2:
-							if tokens[0].lower()=='context':
+							if tokens[0].casefold()=='context':
 								target = tokens[1]
 
 								buildTemporaryAliases(self.gui,self.window)
@@ -12226,7 +12226,7 @@ class ScriptThread(QThread):
 
 						# Two arguments
 						if len(tokens)==3:
-							if tokens[0].lower()=='context':
+							if tokens[0].casefold()=='context':
 								target = tokens[1]
 								other_target = tokens[2]
 
@@ -12283,7 +12283,7 @@ class ScriptThread(QThread):
 						# | wait |
 						# |======|
 						if len(tokens)==2:
-							if tokens[0].lower()=='wait':
+							if tokens[0].casefold()=='wait':
 								count = tokens[1]
 								buildTemporaryAliases(self.gui,self.window)
 								count = self.interpolateAliases(count)
@@ -12314,50 +12314,50 @@ class ScriptThread(QThread):
 						# | end |
 						# |=====|
 						if len(tokens)==1:
-							if tokens[0].lower()=='end':
+							if tokens[0].casefold()=='end':
 								loop = False
 								script_only_command = True
 								continue
 
 						# Bypass target, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='target':
+							if tokens[0].casefold()=='target':
 								script_only_command = True
 								continue
 
 						# Bypass usage, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='usage':
+							if tokens[0].casefold()=='usage':
 								script_only_command = True
 								continue
 
 						# Bypass restrict, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='restrict':
+							if tokens[0].casefold()=='restrict':
 								script_only_command = True
 								continue
 
 						# Bypass only, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='only':
+							if tokens[0].casefold()=='only':
 								script_only_command = True
 								continue
 
 						# Bypass exclude, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='exclude':
+							if tokens[0].casefold()=='exclude':
 								script_only_command = True
 								continue
 
 						# Bypass if, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='if':
+							if tokens[0].casefold()=='if':
 								script_only_command = True
 								continue
 
 						# Bypass insert, already handled
 						if len(tokens)>=1:
-							if tokens[0].lower()=='insert':
+							if tokens[0].casefold()=='insert':
 								if config.ENABLE_INSERT_COMMAND:
 									script_only_command = True
 									continue
@@ -12366,20 +12366,20 @@ class ScriptThread(QThread):
 						# | goto |
 						# |======|
 						if len(tokens)==2:
-							if tokens[0].lower()=='goto':
+							if tokens[0].casefold()=='goto':
 								target = tokens[1]
 
 								buildTemporaryAliases(self.gui,self.window)
 								target = self.interpolateAliases(target)
 
-								if target.lower()=='end':
+								if target.casefold()=='end':
 									loop = False
 									script_only_command = True
 									self.LOOP_COUNT = None
 									self.LOOP_TARGET = None
 									continue
-								elif target.lower() in self.TARGETS:
-									t = self.target(target.lower())
+								elif target.casefold() in self.TARGETS:
+									t = self.target(target.casefold())
 									index = t-2
 									script_only_command = True
 									self.LOOP_COUNT = None
@@ -12412,14 +12412,14 @@ class ScriptThread(QThread):
 									continue
 
 						if len(tokens)==1:
-							if tokens[0].lower()=='goto':
+							if tokens[0].casefold()=='goto':
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called without an argument"])
 								script_only_command = True
 								loop = False
 								continue
 
 						if len(tokens)>2:
-							if tokens[0].lower()=='goto':
+							if tokens[0].casefold()=='goto':
 								self.handle_script_error.emit([self.gui,self.window,f"{os.path.basename(filename)}, error on line {line_number}: goto called with too many arguments"])
 								script_only_command = True
 								loop = False

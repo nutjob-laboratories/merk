@@ -61,7 +61,7 @@ def initialize(directory,directory_name):
 				# This is for backwards compatability.
 				if any(c.isupper() for c in filename):
 					old_file = os.path.join(root, filename)
-					new_file = os.path.join(root, filename.lower())
+					new_file = os.path.join(root, filename.casefold())
 					try:
 						os.rename(old_file, new_file)
 					except FileExistsError:
@@ -159,7 +159,7 @@ def trimLog(ilog,maxsize):
 # Encodes a log name to use for storage
 def encodeLogName(network,name=None):
 	network = network.replace(":","-")
-	network = network.lower()
+	network = network.casefold()
 
 	network = escape_for_filename(network)
 
@@ -177,7 +177,7 @@ def find_network_logs(network):
 			p = file.split(LOG_AND_STYLE_FILENAME_DELIMITER,1)
 			file_path = os.path.join(root, file)
 			if len(p)==2:
-				if p[0].lower()==network.lower():
+				if p[0].casefold()==network.casefold():
 					log_list.append(file_path)
 	return log_list
 

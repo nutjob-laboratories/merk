@@ -817,7 +817,7 @@ class Window(QMainWindow):
 
 		if os.path.commonpath([known_dir, target_file]) == known_dir:
 			name_without_extension, extension = os.path.splitext(self.filename)
-			if extension.lower()=='.py':
+			if extension.casefold()=='.py':
 				return True
 			else:
 				return False
@@ -1781,7 +1781,7 @@ class Window(QMainWindow):
 			_, file_extension = os.path.splitext(fileName)
 			if file_extension=='':
 				efl = len(exten)+1
-				if fileName[-efl:].lower()!=f".{exten}": fileName = fileName+f".{exten}"
+				if fileName[-efl:].casefold()!=f".{exten}": fileName = fileName+f".{exten}"
 			self.filename = fileName
 			code = open(self.filename,"w",encoding="utf-8",errors="ignore")
 			code.write(self.editor.toPlainText())
