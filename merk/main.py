@@ -2491,12 +2491,12 @@ class Merk(QMainWindow):
 							if w:
 								c = w.widget()
 								commands.buildTemporaryAliases(self,c)
-								msg = commands.interpolateAliases(msg)
+								msg = commands.interpolateAliases(msg,c)
 								commands.TEMPORARY_ALIAS = {}
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and c.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and c.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and c.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and c.use_asciimoji: msg = asciimojize(msg)
 						client.away(msg)
 						client.away_msg = msg
 						client.autoaway = True
@@ -3529,12 +3529,12 @@ class Merk(QMainWindow):
 					msg = config.DEFAULT_QUIT_MESSAGE
 					if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 						commands.buildTemporaryAliases(self,c)
-						msg = commands.interpolateAliases(msg)
+						msg = commands.interpolateAliases(msg,c)
 						commands.TEMPORARY_ALIAS = {}
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+					if config.ENABLE_MARKDOWN_MARKUP and c.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and c.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and c.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and c.use_asciimoji: msg = asciimojize(msg)
 					c.client.quit(msg)
 			else:
 				if hasattr(c,"force_close"): c.force_close = True

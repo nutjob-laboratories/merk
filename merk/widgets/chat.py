@@ -2497,7 +2497,7 @@ class Window(QMainWindow):
 			if msg and msg!=True:
 				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
 					commands.buildTemporaryAliases(self.parent,self)
-					msg = commands.interpolateAliases(msg)
+					msg = commands.interpolateAliases(msg,self)
 					commands.TEMPORARY_ALIAS = {}
 				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
 				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
@@ -2515,7 +2515,7 @@ class Window(QMainWindow):
 			if msg and msg!=True:
 				if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
 					commands.buildTemporaryAliases(self.parent,self)
-					msg = commands.interpolateAliases(msg)
+					msg = commands.interpolateAliases(msg,self)
 					commands.TEMPORARY_ALIAS = {}
 				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
 				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
@@ -3912,13 +3912,13 @@ class Window(QMainWindow):
 					msg = config.DEFAULT_QUIT_MESSAGE
 				else:
 					msg = custom_message
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 				if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 					commands.buildTemporaryAliases(self.parent,self)
-					msg = commands.interpolateAliases(msg)
+					msg = commands.interpolateAliases(msg,self)
+				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
 				self.client.quit(msg)
 
 			self.parent.buildWindowbar()
@@ -3939,14 +3939,14 @@ class Window(QMainWindow):
 				if msg:
 					self.away_button.setToolTip("Set status to \"back\"")
 					self.away_button.setIcon(QIcon(GO_BACK_ICON))
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 					if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 						commands.buildTemporaryAliases(self.parent,self)
-						msg = commands.interpolateAliases(msg)
+						msg = commands.interpolateAliases(msg,self)
 						commands.TEMPORARY_ALIAS = {}
+					if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
 					self.client.away(msg)
 					self.client.away_msg = msg
 			else:
@@ -3954,14 +3954,14 @@ class Window(QMainWindow):
 				self.away_button.setIcon(QIcon(GO_BACK_ICON))
 				msg = config.DEFAULT_AWAY_MESSAGE
 				if len(msg.strip())==0: msg = DEFAULT_NO_AWAY_MESSAGE
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 				if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 					commands.buildTemporaryAliases(self.parent,self)
-					msg = commands.interpolateAliases(msg)
+					msg = commands.interpolateAliases(msg,self)
 					commands.TEMPORARY_ALIAS = {}
+				if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
 				self.client.away(msg)
 				self.client.away_msg = msg
 
@@ -4129,22 +4129,24 @@ class Window(QMainWindow):
 			if send_part:
 				if self.part_message==None:
 					msg = config.DEFAULT_QUIT_MESSAGE
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 					if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 						commands.buildTemporaryAliases(self.parent,self)
-						msg = commands.interpolateAliases(msg)
+						msg = commands.interpolateAliases(msg,self)
+						commands.TEMPORARY_ALIAS = {}
+					if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
 				else:
 					msg = self.part_message
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
 					if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 						commands.buildTemporaryAliases(self.parent,self)
-						msg = commands.interpolateAliases(msg)
+						msg = commands.interpolateAliases(msg,self)
+						commands.TEMPORARY_ALIAS = {}
+					if config.ENABLE_MARKDOWN_MARKUP and self.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and self.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and self.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and self.use_asciimoji: msg = asciimojize(msg)
 				self.client.leave(self.name,msg)
 
 		if self.force_close:
@@ -4324,7 +4326,7 @@ class Window(QMainWindow):
 		# Interpolate aliases
 		if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
 			commands.buildTemporaryAliases(self.parent,self)
-			user_input = commands.interpolateAliases(user_input)
+			user_input = commands.interpolateAliases(user_input,self)
 
 		# Pass the input (and window) to the parent
 		# to process input
@@ -4371,7 +4373,7 @@ class Window(QMainWindow):
 		entered_topic = self.topic.text()
 
 		commands.buildTemporaryAliases(self.parent,self)
-		entered_topic = commands.interpolateAliases(entered_topic)
+		entered_topic = commands.interpolateAliases(entered_topic,self)
 		commands.TEMPORARY_ALIAS = {}
 
 		entered_topic = asciimojize(entered_topic)

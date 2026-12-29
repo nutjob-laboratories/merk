@@ -59,6 +59,10 @@ What's new:
   "bee" emoji.
 * Bugfix: calling "/move" with the wrong number of arguments resulted in a "this
   command doesn't exist" error.
+* Bugfix: commands now follow specific subwindow settings (the "input" menu can
+  toggle input settings, and now commands use these subwindow input settings).
+* Bugfix: other functionality now follows the specific subwindow input settings
+  as well.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

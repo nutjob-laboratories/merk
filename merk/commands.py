@@ -701,7 +701,7 @@ def detect_alias(text):
 	match = re.search(pattern, text)
 	return bool(match)
 
-def interpolateAliases(text):
+def interpolateAliases(text,window):
 	if not config.ENABLE_ALIASES: return text
 	if not detect_alias(text): return text
 
@@ -726,8 +726,8 @@ def interpolateAliases(text):
 
 	text = text.replace(ESCAPE_PLACEHOLDER, config.ALIAS_INTERPOLATION_SYMBOL)
 
-	if config.ENABLE_EMOJI_SHORTCODES: text = emojize(text,config.EMOJI_LANGUAGE)
-	if config.ENABLE_ASCIIMOJI_SHORTCODES: text = asciimojize(text)
+	if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: text = emojize(text,config.EMOJI_LANGUAGE)
+	if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: text = asciimojize(text)
 
 	return text
 
@@ -987,7 +987,7 @@ def buildTemporaryAliases(gui,window):
 def fullInterpolate(gui,window,user_input):
 	buildTemporaryAliases(gui,window)
 
-	user_input = interpolateAliases(user_input)
+	user_input = interpolateAliases(user_input,window)
 	clearTemporaryAliases()
 	return user_input
 
@@ -1628,9 +1628,9 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 	buildTemporaryAliases(gui,window)
 	if is_script==False:
 		if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
-			user_input = interpolateAliases(user_input)
+			user_input = interpolateAliases(user_input,window)
 	else:
-		user_input = interpolateAliases(user_input)
+		user_input = interpolateAliases(user_input,window)
 
 	user_input = user_input.strip()
 	tokens = user_input.split()
@@ -1733,14 +1733,14 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 					channel = window.name
 					target = tokens.pop(0)
 
-					if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+					if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 					msg = ' '.join(tokens)
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+					if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown and window.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 					if len(msg.strip())==0: msg = None
 					window.client.kick(channel,target,msg)
 					return True
@@ -1776,10 +1776,10 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.describe(window.name,msg)
 			return True
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'me':
@@ -1811,10 +1811,10 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 				if window.name[:1]=='#' or window.name[:1]=='&' or window.name[:1]=='!' or window.name[:1]=='+':
 					channel = window.name
 					msg = ' '.join(tokens)
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+					if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown and window.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 					window.client.topic(channel,msg)
 					return True
 				else:
@@ -1886,9 +1886,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 	# Interpolate aliases into input
 	if is_script==False:
 		if config.INTERPOLATE_ALIASES_INTO_INPUT==True:
-			user_input = interpolateAliases(user_input)
+			user_input = interpolateAliases(user_input,window)
 	else:
-		user_input = interpolateAliases(user_input)
+		user_input = interpolateAliases(user_input,window)
 
 	# Strip leading and trailing whitespace from input
 	user_input = user_input.strip()
@@ -2698,10 +2698,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'error' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			t = Message(ERROR_MESSAGE,'',f"{msg}")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			if is_script: add_halt(script_id)
@@ -2713,10 +2713,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			msg = tokens.pop(0)
 
 			if target==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(ERROR_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2733,15 +2733,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				if hasattr(w,"widget"):
 					w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2750,10 +2750,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script: add_halt(script_id)
 			else:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				if is_script: add_halt(script_id)
@@ -2767,10 +2767,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if server==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(ERROR_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2787,8 +2787,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -2797,10 +2797,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(ERROR_MESSAGE,'',f"{msg}")
 						if hasattr(w,"widget"):
 							w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2811,10 +2811,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(ERROR_MESSAGE,'',f"{msg}")
 						if hasattr(w,"widget"):
 							w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2827,10 +2827,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			w = gui.getSubWindow(server,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				if hasattr(w,"widget"):
 					w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2839,10 +2839,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				if is_script: add_halt(script_id)
 			else:
 				msg = f"{server} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				if is_script: add_halt(script_id)
@@ -2876,8 +2876,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.input.setFocus()
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
@@ -2902,8 +2902,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -2945,10 +2945,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'warn' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			t = Message(ERROR_MESSAGE,'',f"{msg}")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
@@ -2959,10 +2959,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			msg = tokens.pop(0)
 
 			if target==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(ERROR_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2978,15 +2978,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				if hasattr(w,"widget"):
 					w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -2994,10 +2994,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
@@ -3010,10 +3010,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if server==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(ERROR_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -3029,8 +3029,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -3039,10 +3039,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(ERROR_MESSAGE,'',f"{msg}")
 						if hasattr(w,"widget"):
 							w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -3053,10 +3053,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(ERROR_MESSAGE,'',f"{msg}")
 						if hasattr(w,"widget"):
 							w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -3068,10 +3068,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			w = gui.getSubWindow(server,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				if hasattr(w,"widget"):
 					w.widget().writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -3079,10 +3079,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{server} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(ERROR_MESSAGE,'',f"{msg}")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
@@ -3152,8 +3152,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			amount = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			try:
 				amount = int(amount)
@@ -3229,8 +3229,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			amount = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			try:
 				amount = int(amount)
@@ -3451,10 +3451,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'wallops' and len(tokens)>=2:
 			tokens.pop(0)
 			msg = " ".join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.sendLine(f'WALLOPS {msg}')
 			return True
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'wallops':
@@ -4956,8 +4956,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			x_val = tokens.pop(0)
 			y_val = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			x_val = is_int(x_val)
 			if x_val==None:
@@ -5048,8 +5048,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			x_val = tokens.pop(0)
 			y_val = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			x_val = is_int(x_val)
 			if x_val==None:
@@ -5181,8 +5181,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			width = tokens.pop(0)
 			height = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			width = is_int(width)
 			if width==None:
@@ -5254,8 +5254,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			width = tokens.pop(0)
 			height = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			width = is_int(width)
 			if width==None:
@@ -5370,13 +5370,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quitall' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			gui.disconnectAll(msg)
 			return True
@@ -5384,14 +5384,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			msg = ' '.join(tokens)
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			gui.disconnectAll(msg)
 			return True
@@ -5403,13 +5403,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequitall' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			gui.disconnectAll(msg,True)
 			return True
@@ -5417,14 +5417,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			msg = ' '.join(tokens)
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			gui.disconnectAll(msg,True)
 			return True
@@ -5437,10 +5437,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'prints' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 			t.system = False
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -5452,10 +5452,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			msg = tokens.pop(0)
 
 			if target==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -5471,15 +5471,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				if hasattr(w,"widget"):
@@ -5488,10 +5488,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -5505,10 +5505,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if server==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -5524,8 +5524,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -5534,10 +5534,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 						t.system = False
 						if hasattr(w,"widget"):
@@ -5549,10 +5549,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 						t.system = False
 						if hasattr(w,"widget"):
@@ -5565,10 +5565,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			w = gui.getSubWindow(server,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				if hasattr(w,"widget"):
@@ -5577,10 +5577,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{server} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -5612,8 +5612,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -5662,8 +5662,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
@@ -6597,8 +6597,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -6648,8 +6648,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindowHostid(target,window.client)
 			if w:
@@ -6700,8 +6700,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -6749,8 +6749,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindowHostid(target,window.client)
 			if w:
@@ -6901,8 +6901,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				target = tokens.pop(0)
 				msg = ' '.join(tokens)
 
-				if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 				# if not is_valid_message_target(target,window.client):
 				# 	if is_script:
@@ -6915,10 +6915,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				# 	return True
 				
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 
 				if config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES:
 					if target[:1]!='#' and target[:1]!='&' and target[:1]!='!' and target[:1]!='+':
@@ -7571,11 +7571,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
+
 			message = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: message = markdown_to_irc(message)
-			if config.ENABLE_IRC_COLOR_MARKUP: message = inject_irc_colors(message)
-			if config.ENABLE_EMOJI_SHORTCODES: message = emojize(message,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: message = asciimojize(message)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: message = markdown_to_irc(message)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: message = inject_irc_colors(message)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: message = emojize(message,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: message = asciimojize(message)
 			window.client.sendLine(f'KNOCK {target} {message}')
 			return True
 
@@ -8214,10 +8218,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'print' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 			t.system = False
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -8229,10 +8233,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			msg = tokens.pop(0)
 
 			if target==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -8248,15 +8252,15 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			w = gui.getSubWindow(target,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				if hasattr(w,"widget"):
@@ -8265,10 +8269,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -8282,10 +8286,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			if server==BLANK_OR_SERVER_WINDOW_SYMBOL and config.ALLOW_PRINT_TO_ALL_WINDOWS:
 				msg = f"{target} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				for w in gui.getAllAllConnectedWindows():
 					t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -8301,8 +8305,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -8311,10 +8315,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 						t.system = False
 						if hasattr(w,"widget"):
@@ -8326,10 +8330,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 						t.system = False
 						if hasattr(w,"widget"):
@@ -8342,10 +8346,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			w = gui.getSubWindow(server,window.client)
 			if w:
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				if hasattr(w,"widget"):
@@ -8354,10 +8358,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			else:
 				msg = f"{server} {msg}"
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				t = Message(RAW_SYSTEM_MESSAGE,'',f"{msg}")
 				t.system = False
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
@@ -8399,10 +8403,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quote' and len(tokens)==2:
 			tokens.pop(0)
 			msg = tokens.pop(0)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.sendLine(msg)
 			return True
 
@@ -8420,10 +8424,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						if hasattr(w,"widget"):
 							w.widget().client.sendLine(msg)
 						else:
@@ -8433,10 +8437,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						if hasattr(w,"widget"):
 							w.widget().client.sendLine(msg)
 						else:
@@ -8445,10 +8449,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			msg = f"{server} {msg}"
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.sendLine(msg)
 
 			return True
@@ -8529,10 +8533,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							x = Away(window)
 							msg = x.get_away_information(window)
 							if msg:
-								if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-								if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-								if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-								if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+								if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+								if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+								if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+								if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 								if hasattr(w,"widget"):
 									w.widget().client.away(msg)
 									w.widget().client.away_msg = msg
@@ -8542,13 +8546,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							return True
 						else:
 							msg = config.DEFAULT_AWAY_MESSAGE
-							if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-							if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-							if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-							if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+							if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+							if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+							if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+							if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 							if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 								buildTemporaryAliases(gui,window)
-								msg = interpolateAliases(msg)
+								msg = interpolateAliases(msg,window)
 							if hasattr(w,"widget"):
 								w.widget().client.away(msg)
 								w.widget().client.away_msg = msg
@@ -8564,10 +8568,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							x = Away(window)
 							msg = x.get_away_information(window)
 							if msg:
-								if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-								if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-								if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-								if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+								if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+								if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+								if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+								if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 								if hasattr(w,"widget"):
 									w.widget().client.away(msg)
 									w.widget().client.away_msg = msg
@@ -8577,13 +8581,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 							return True
 						else:
 							msg = config.DEFAULT_AWAY_MESSAGE
-							if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-							if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-							if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-							if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+							if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+							if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+							if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+							if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 							if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 								buildTemporaryAliases(gui,window)
-								msg = interpolateAliases(msg)
+								msg = interpolateAliases(msg,window)
 							if hasattr(w,"widget"):
 								w.widget().client.away(msg)
 								w.widget().client.away_msg = msg
@@ -8594,13 +8598,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			msg = f"{server}"
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 			window.client.away(msg)
 			window.client.away_msg = msg
 
@@ -8620,13 +8624,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 							buildTemporaryAliases(gui,window)
-							msg = interpolateAliases(msg)
+							msg = interpolateAliases(msg,window)
 						if hasattr(w,"widget"):
 							w.widget().client.away(msg)
 							w.widget().client.away_msg = msg
@@ -8638,13 +8642,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					w = gui.getSubWindowCommand(target,win.widget().client)
 					if w:
 						displayed = True
-						if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-						if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-						if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-						if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+						if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+						if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+						if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+						if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 						if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 							buildTemporaryAliases(gui,window)
-							msg = interpolateAliases(msg)
+							msg = interpolateAliases(msg,window)
 						if hasattr(w,"widget"):
 							w.widget().client.away(msg)
 							w.widget().client.away_msg = msg
@@ -8655,13 +8659,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 			msg = f"{server} {msg}"
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 			window.client.away(msg)
 			window.client.away_msg = msg
 
@@ -8672,26 +8676,26 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				x = Away(window)
 				msg = x.get_away_information(window)
 				if msg:
-					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-					if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-					if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+					if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+					if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+					if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 					if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 						buildTemporaryAliases(gui,window)
-						msg = interpolateAliases(msg)
+						msg = interpolateAliases(msg,window)
 					window.client.away(msg)
 					window.client.away_msg = msg
 				return True
 			else:
 				msg = config.DEFAULT_AWAY_MESSAGE
 				if len(msg.strip())==0: msg = DEFAULT_NO_AWAY_MESSAGE
-				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-				if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-				if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-				if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+				if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+				if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+				if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 				if config.INTERPOLATE_ALIASES_INTO_AWAY_MESSAGE:
 					buildTemporaryAliases(gui,window)
-					msg = interpolateAliases(msg)
+					msg = interpolateAliases(msg,window)
 				window.client.away(msg)
 				window.client.away_msg = msg
 			return True
@@ -8740,8 +8744,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -8812,8 +8816,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -8889,8 +8893,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -8975,8 +8979,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -9057,8 +9061,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -9370,14 +9374,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			channel = tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			msg = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if len(msg.strip())==0: msg = None
 			window.client.kick(channel,target,msg)
 			return True
@@ -9400,8 +9404,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			mode = ' '.join(tokens)
 			window.client.sendLine(f"MODE {target} {mode}")
@@ -9427,8 +9431,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			# if not is_valid_message_target(target,window.client):
 			# 	if is_script:
@@ -9441,10 +9445,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			# 	return True
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.notice(target,msg)
 			return True
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'notice':
@@ -9467,8 +9471,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
 
-			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: target = asciimojize(target)
 
 			# if not is_valid_message_target(target,window.client):
 			# 	if is_script:
@@ -9481,10 +9485,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			# 	window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			# 	return True
 
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.msg(target,msg)
 
 			if config.WRITE_OUTGOING_PRIVATE_MESSAGES_TO_CURRENT_WINDOW and not config.CREATE_WINDOW_FOR_OUTGOING_PRIVATE_MESSAGES:
@@ -9557,14 +9561,14 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: channel = asciimojize(channel)
 
 			msg = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.client.topic(channel,msg)
 			return True
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'topic':
@@ -9585,13 +9589,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'quit' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			if len(msg)>0:
 				window.disconnect(msg)
@@ -9602,11 +9606,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			
 			tokens.pop(0)
 			msg = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
-			window.disconnect(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
+			window.disconnect(msg,window)
 			return True
 
 	# |------------|
@@ -9616,13 +9620,13 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'forcequit' and len(tokens)==1:
 
 			msg = config.DEFAULT_QUIT_MESSAGE
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			if config.INTERPOLATE_ALIASES_INTO_QUIT_MESSAGE:
 				buildTemporaryAliases(gui,window)
-				msg = interpolateAliases(msg)
+				msg = interpolateAliases(msg,window)
 
 			if len(msg)>0:
 				window.disconnect(msg,True)
@@ -9633,10 +9637,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			
 			tokens.pop(0)
 			msg = ' '.join(tokens)
-			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
-			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
-			if config.ENABLE_EMOJI_SHORTCODES: msg = emojize(msg,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: msg = asciimojize(msg)
+			if config.ENABLE_MARKDOWN_MARKUP and window.use_markdown: msg = markdown_to_irc(msg)
+			if config.ENABLE_IRC_COLOR_MARKUP and window.use_color: msg = inject_irc_colors(msg)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: msg = emojize(msg,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: msg = asciimojize(msg)
 			window.disconnect(msg,True)
 			return True
 
@@ -9709,8 +9713,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: channel = asciimojize(channel)
 
 			w = gui.getSubWindow(channel,window.client)
 			if w:
@@ -9731,8 +9735,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: channel = asciimojize(channel)
 
 			msg = ' '.join(tokens)
 			w = gui.getSubWindow(channel,window.client)
@@ -9778,8 +9782,8 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: channel = asciimojize(channel)
 
 			if config.PREVENT_ILLEGAL_CHANNELS:
 				if is_invalid_channel(channel,window.client):
@@ -9825,11 +9829,11 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			channel = tokens.pop(0)
 			key = tokens.pop(0)
 
-			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: channel = asciimojize(channel)
 
-			if config.ENABLE_EMOJI_SHORTCODES: key = emojize(key,config.EMOJI_LANGUAGE)
-			if config.ENABLE_ASCIIMOJI_SHORTCODES: key = asciimojize(key)
+			if config.ENABLE_EMOJI_SHORTCODES and window.use_emoji: key = emojize(key,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and window.use_asciimoji: key = asciimojize(key)
 
 			if config.PREVENT_ILLEGAL_CHANNELS:
 				if is_invalid_channel(channel,window.client):
@@ -10292,8 +10296,12 @@ class ScriptThread(QThread):
 			counter = counter + 1
 			if counter>=99: break
 
-		if config.ENABLE_EMOJI_SHORTCODES: text = emojize(text,config.EMOJI_LANGUAGE)
-		if config.ENABLE_ASCIIMOJI_SHORTCODES: text = asciimojize(text)
+		if self.window==None:
+			if config.ENABLE_EMOJI_SHORTCODES: text = emojize(text,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: text = asciimojize(text)
+		else:
+			if config.ENABLE_EMOJI_SHORTCODES and self.window.use_emoji: text = emojize(text,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES and self.window.use_asciimoji: text = asciimojize(text)
 
 		text = text.replace(ESCAPE_PLACEHOLDER, config.ALIAS_INTERPOLATION_SYMBOL)
 
