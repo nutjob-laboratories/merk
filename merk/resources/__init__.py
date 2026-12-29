@@ -2898,7 +2898,20 @@ def convert_irc_color_to_html(text):
 
 	return "".join(result)
 
-def is_invalid_channel(value,client):
+# def is_invalid_channel(value,client):
+# 	if not isinstance(value, str) or not value or value[0] not in "&#+!":
+# 		return True
+
+# 	channellen = client.channellen
+# 	if channellen and len(value) > channellen:
+# 		return True
+
+# 	return not all(
+# 		0x21 <= ord(char) <= 0x7E and char != ","
+# 		for char in value
+# 	)
+
+def is_invalid_channel(value, client):
 	if not isinstance(value, str) or not value or value[0] not in "&#+!":
 		return True
 
@@ -2906,8 +2919,8 @@ def is_invalid_channel(value,client):
 	if channellen and len(value) > channellen:
 		return True
 
-	return not all(
-		0x21 <= ord(char) <= 0x7E and char != ","
+	return any(
+		ord(char) <= 0x20 or ord(char) == 0x7F or char == ","
 		for char in value
 	)
 

@@ -101,11 +101,11 @@ Version {APPLICATION_VERSION}
 
 Graphical IRC client for Windows, Linux, and macOS
 
-Website:\t{APPLICATION_WEB}
-Source code:\t{APPLICATION_SOURCE}
-Donate to {APPLICATION_NAME}:\t{DONATION_LINK}
-
-Available Qt widget styles: {join_with_and(QT_STYLES)}
+Website:        {APPLICATION_WEB}
+Donate to {APPLICATION_NAME}: {DONATION_LINK}
+Source code:    {APPLICATION_SOURCE}
+Mirrors:        {MANSION_SOURCE}
+                {CODEBERG_SOURCE}
 '''
 
 if is_running_from_pyinstaller():
@@ -122,6 +122,16 @@ parser = argparse.ArgumentParser(
 	description=desc,
 	epilog=epi,
 )
+
+# Format the available Qt widget styles, and
+# make sure that the currently selected style
+# is marked as such
+DISPLAY_QT_STYLES = []
+for entry in QT_STYLES:
+	if entry.casefold()==config.QT_WINDOW_STYLE.casefold():
+		DISPLAY_QT_STYLES.append(f"{entry} (current)")
+	else:
+		DISPLAY_QT_STYLES.append(entry)
 
 congroup = parser.add_argument_group('Connection')
 congroup.add_argument("server",type=str,help="Server to connect to",metavar="SERVER",nargs='?')
@@ -161,17 +171,19 @@ configuration_group.add_argument("--config-local",dest="configinstall",help=f"St
 configuration_group.add_argument("--scripts-directory",dest="scriptdir",type=str,help="Location to look for script files",metavar="DIRECTORY",default=None)
 configuration_group.add_argument("--user-file",dest="userfile",type=str,help="File to use for user data",metavar="FILE",default=None)
 configuration_group.add_argument("--config-file",dest="configfile",type=str,help="File to use for configuration data",metavar="FILE",default=None)
-configuration_group.add_argument("--reset",dest="configdefault",help=f"Reset configuration file to default values",action="store_true")
-configuration_group.add_argument("--reset-style",dest="styledefault",help=f"Reset style files to default values",action="store_true")
-configuration_group.add_argument("--reset-user",dest="userdefault",help=f"Reset user file to default values",action="store_true")
-configuration_group.add_argument("--reset-all",dest="alldefault",help=f"Reset all configuration files to default values",action="store_true")
 configuration_group.add_argument("--uninstall",nargs='?',type=str,const='',default=None,dest="uninstall",help=f"Deletes an installed plugin",metavar="FILE")
 configuration_group.add_argument("--install",dest="install",type=str,help="Install plugin ZIP or Python module",metavar="FILE",default=None)
 
 misc_group = parser.add_argument_group('Appearance')
-misc_group.add_argument("-Q","--qtstyle",dest="qtstyle",type=str,help="Set Qt widget style (default: Windows)",metavar="NAME",default="")
+misc_group.add_argument("-Q","--qtstyle",dest="qtstyle",type=str,help=f"Set Qt widget style ({join_with_and(DISPLAY_QT_STYLES,"or")})",metavar="NAME",default="")
 misc_group.add_argument("-D","--dark",dest="darkmode",help=f"Run in dark mode",action="store_true")
 misc_group.add_argument("-L","--light",dest="lightmode",help=f"Run in light mode",action="store_true")
+
+reset_group = parser.add_argument_group('Recovery')
+reset_group.add_argument("--reset",dest="configdefault",help=f"Reset configuration file to default values",action="store_true")
+reset_group.add_argument("--reset-style",dest="styledefault",help=f"Reset style files to default values",action="store_true")
+reset_group.add_argument("--reset-user",dest="userdefault",help=f"Reset user file to default values",action="store_true")
+reset_group.add_argument("--reset-all",dest="alldefault",help=f"Reset all configuration files to default values",action="store_true")
 
 args = parser.parse_intermixed_args()
 

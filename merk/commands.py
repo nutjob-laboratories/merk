@@ -1732,6 +1732,10 @@ def executeChatCommands(gui,window,user_input,is_script,line_number=0,script_id=
 				if window.name[:1]=='#' or window.name[:1]=='&' or window.name[:1]=='!' or window.name[:1]=='+':
 					channel = window.name
 					target = tokens.pop(0)
+
+					if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+					if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 					msg = ' '.join(tokens)
 					if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 					if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -2729,6 +2733,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -2779,6 +2786,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',config.ISSUE_COMMAND_SYMBOL+"error cannot print to all subwindows")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -2866,6 +2876,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.input.setFocus()
 				return True
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				if hasattr(w,"widget"):
@@ -2888,6 +2901,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -2962,6 +2978,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -3009,6 +3028,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',config.ISSUE_COMMAND_SYMBOL+"warn cannot print to all subwindows")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -3130,6 +3152,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			amount = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			try:
 				amount = int(amount)
 			except:
@@ -3203,6 +3228,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			amount = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			try:
 				amount = int(amount)
@@ -4928,6 +4956,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			x_val = tokens.pop(0)
 			y_val = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			x_val = is_int(x_val)
 			if x_val==None:
 				if is_script:
@@ -5016,6 +5047,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			x_val = tokens.pop(0)
 			y_val = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			x_val = is_int(x_val)
 			if x_val==None:
@@ -5124,7 +5158,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move' and len(tokens)>4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'move':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5146,6 +5180,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			width = tokens.pop(0)
 			height = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			width = is_int(width)
 			if width==None:
@@ -5216,6 +5253,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			target = tokens.pop(0)
 			width = tokens.pop(0)
 			height = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			width = is_int(width)
 			if width==None:
@@ -5431,6 +5471,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -5480,6 +5523,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',config.ISSUE_COMMAND_SYMBOL+"prints cannot print to all subwindows")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -5566,6 +5612,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -5612,6 +5661,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'close' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				w.close()
@@ -6544,6 +6597,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -6591,6 +6647,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'show' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			w = gui.getSubWindowHostid(target,window.client)
 			if w:
@@ -6641,6 +6700,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -6686,6 +6748,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'hide' and len(tokens)==2:
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			w = gui.getSubWindowHostid(target,window.client)
 			if w:
@@ -6835,6 +6900,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				tokens.pop(0)
 				target = tokens.pop(0)
 				msg = ' '.join(tokens)
+
+				if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+				if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 				# if not is_valid_message_target(target,window.client):
 				# 	if is_script:
@@ -8180,6 +8248,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			w = gui.getSubWindow(target,window.client)
 			if w:
 				if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
@@ -8229,6 +8300,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				t = Message(ERROR_MESSAGE,'',config.ISSUE_COMMAND_SYMBOL+"print cannot print to all subwindows")
 				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			displayed = False
 			swins = gui.getAllServerWindows()
@@ -8666,6 +8740,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -8734,6 +8811,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -8807,6 +8888,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -8891,6 +8975,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			server = tokens.pop(0)
 			target = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			swins = gui.getAllServerWindows()
 			for win in swins:
 				if server.casefold()==win.widget().name.casefold():
@@ -8969,6 +9056,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			server = tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			swins = gui.getAllServerWindows()
 			for win in swins:
@@ -9279,6 +9369,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			msg = ' '.join(tokens)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -9305,6 +9399,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'mode' and len(tokens)>=2:
 			tokens.pop(0)
 			target = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
+
 			mode = ' '.join(tokens)
 			window.client.sendLine(f"MODE {target} {mode}")
 			return True
@@ -9328,6 +9426,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			# if not is_valid_message_target(target,window.client):
 			# 	if is_script:
@@ -9365,6 +9466,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			target = tokens.pop(0)
 			msg = ' '.join(tokens)
+
+			if config.ENABLE_EMOJI_SHORTCODES: target = emojize(target,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: target = asciimojize(target)
 
 			# if not is_valid_message_target(target,window.client):
 			# 	if is_script:
@@ -9452,6 +9556,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'topic' and len(tokens)>=3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+
 			msg = ' '.join(tokens)
 			if config.ENABLE_MARKDOWN_MARKUP: msg = markdown_to_irc(msg)
 			if config.ENABLE_IRC_COLOR_MARKUP: msg = inject_irc_colors(msg)
@@ -9600,6 +9708,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)==2:
 			tokens.pop(0)
 			channel = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+
 			w = gui.getSubWindow(channel,window.client)
 			if w:
 				c = w.widget()
@@ -9618,6 +9730,10 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'part' and len(tokens)>=3:
 			tokens.pop(0)
 			channel = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+
 			msg = ' '.join(tokens)
 			w = gui.getSubWindow(channel,window.client)
 			if w:
@@ -9662,6 +9778,9 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 
+			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+
 			if config.PREVENT_ILLEGAL_CHANNELS:
 				if is_invalid_channel(channel,window.client):
 					if is_script:
@@ -9705,6 +9824,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			tokens.pop(0)
 			channel = tokens.pop(0)
 			key = tokens.pop(0)
+
+			if config.ENABLE_EMOJI_SHORTCODES: channel = emojize(channel,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: channel = asciimojize(channel)
+
+			if config.ENABLE_EMOJI_SHORTCODES: key = emojize(key,config.EMOJI_LANGUAGE)
+			if config.ENABLE_ASCIIMOJI_SHORTCODES: key = asciimojize(key)
 
 			if config.PREVENT_ILLEGAL_CHANNELS:
 				if is_invalid_channel(channel,window.client):

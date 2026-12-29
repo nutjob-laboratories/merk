@@ -932,19 +932,20 @@ class Window(QMainWindow):
 				for file in files:
 					file_paths.append(os.path.join(root, file))
 			file_paths = list(set(file_paths))
+			file_paths.sort(key=lambda p: os.path.basename(p).casefold())
 			if len(file_paths)>0:
 				self.oscript_menu = self.fileMenu.addMenu(QIcon(OPENFILE_ICON),"Open script")
 
 				for f in file_paths:
-					entry = QAction(os.path.basename(f),self)
+					entry = QAction(QIcon(SCRIPT_MENU_ICON),os.path.basename(f),self)
 					entry.triggered.connect(lambda state,h=f: self.readFile(h))
 					self.oscript_menu.addAction(entry)
 
 			if len(user.COMMANDS)>0:
 				self.cscript_menu = self.fileMenu.addMenu(QIcon(OPENFILE_ICON),"Open connection script")
 
-				for host in user.COMMANDS:
-					entry = QAction(f"{host}",self)
+				for host in sorted(user.COMMANDS, key=lambda row: row[0]):
+					entry = QAction(QIcon(SERVER_ICON),f"{host}",self)
 					entry.triggered.connect(lambda state,x=host,f=user.COMMANDS[host]: self.readConnect(x,f))
 					self.cscript_menu.addAction(entry)
 

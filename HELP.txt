@@ -95,10 +95,6 @@ Files and Directories:
                         Location to look for script files
   --user-file FILE      File to use for user data
   --config-file FILE    File to use for configuration data
-  --reset               Reset configuration file to default values
-  --reset-user          Reset user file to default values
-  --reset-style         Reset style files to default values
-  --reset-all           Reset all configuration files to default values
   --uninstall [FILE]    Deletes an installed plugin
   --install FILE        Install plugin ZIP or Python module
 
@@ -106,6 +102,12 @@ Appearance:
   -Q, --qtstyle NAME    Set Qt widget style (default: Windows)
   -D, --dark            Run in dark mode
   -L, --light           Run in light mode
+
+Recovery:
+  --reset               Reset configuration file to default values
+  --reset-user          Reset user file to default values
+  --reset-style         Reset style files to default values
+  --reset-all           Reset all configuration files to default values
 </code></pre>
 <h1 id="commands">Commands</h1>
 <p>All of these commands can be issued from the text input widget, or from scripts. Commands that start with <code>/_</code> are usually limited to IRCops, and usually display their output in server windows. Commands that do <i>not</i> start with <code>/</code> can only be used in scripts.</p>

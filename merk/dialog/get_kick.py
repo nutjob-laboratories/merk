@@ -170,9 +170,9 @@ class Dialog(QDialog):
 		self.ktype = ktype
 
 		if ktype==KICK_DIALOG_TYPE:
-			self.setWindowTitle(f"Kick User")
+			self.setWindowTitle(f"Kick {user} from {self.parent.name}")
 		elif ktype==KICKBAN_DIALOG_TYPE:
-			self.setWindowTitle(f"Kick and Ban User")
+			self.setWindowTitle(f"Kick and Ban {user} from {self.parent.name}")
 		self.setWindowIcon(QIcon(GO_AWAY_ICON))
 
 		kickLayout = QHBoxLayout()

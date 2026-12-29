@@ -7,6 +7,7 @@ What's new:
 - **Hotkeys can no longer run as a script command**. This option has been removed from the option, as no one (including myself) used it. If you want to use script-only commands in a hotkey, write a script and call it with the `/script` command.
 - **Command arguments are tokenized properly**. The `Error tokenizing arguments` error message should no longer appear, and arguments to commands will be tokenized properly.
 - **The MERK executable now can take intermixed command-line arguments**. The `SERVER` and `PORT` arguments are not necessarily positional, and can be intermixed with other command-line arguments.
+- **Quality-of-life improvements**. For example, installed scripts, connection scripts, and plugins are now sorted in the "Tools" menu and the editor.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -44,6 +45,20 @@ What's new:
 * Tweaked the display of command-line arguments in the documentation and the
   README to be identical to the display from the "-h/--help" command-line
   option.
+* The list of installed scripts in the "Tools" menu and in the editor's "Files"
+  menu is now sorted alphabetically.
+* Added icons to the menu displays of installed scripts and connection scripts.
+* Plugins and connection scripts are now also sorted alphabetically in the
+  "Tools" menu, and connection scripts are sorted in the editor's "Files" menu.
+* Tweaked the layout of the help display for the command-line interface, and
+  updated README to match.
+* Bugfix: channel names with emojis in them were being treated as invalid
+  channel names in various commands.
+* Bugfix: emoji and ASCIImoji shortcodes can now be used as channel names and
+  targets in command. Thus, "#:bee:" will be converted to a hashmark and the
+  "bee" emoji.
+* Bugfix: calling "/move" with the wrong number of arguments resulted in a "this
+  command doesn't exist" error.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

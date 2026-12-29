@@ -5783,25 +5783,27 @@ class Merk(QMainWindow):
 					for file in files:
 						file_paths.append(os.path.join(root, file))
 				file_paths = list(set(file_paths))
+				file_paths.sort(key=lambda p: os.path.basename(p).casefold())
 				if len(file_paths)>0:
 					sm = self.toolsMenu.addMenu(QIcon(SCRIPT_MENU_ICON),"Edit installed scripts")
 
 					for f in file_paths:
-						entry = QAction(f"{os.path.basename(f)}",self)
+						entry = QAction(QIcon(SCRIPT_MENU_ICON),f"{os.path.basename(f)}",self)
 						entry.triggered.connect(lambda state,h=f: self.openEditor(h))
 						sm.addAction(entry)
 
 				if len(user.COMMANDS)>0:
 					sm = self.toolsMenu.addMenu(QIcon(SERVER_ICON),"Edit connection scripts")
 
-					for f in user.COMMANDS:
-						entry = QAction(f"{f}",self)
+					for f in sorted(user.COMMANDS, key=lambda row: row[0]):
+						entry = QAction(QIcon(SERVER_ICON),f"{f}",self)
 						entry.triggered.connect(lambda state,h=f: self.openEditorConnect(h))
 						sm.addAction(entry)
 
 			if config.ENABLE_PLUGINS:
 				if len(plugins.PLUGINS)>0:
 					sm = self.toolsMenu.addMenu(QIcon(PLUGIN_ICON),"Edit installed plugins")
+					actions = []
 					for obj in plugins.PLUGINS:
 						filename = obj._filename
 						basename = obj._basename
@@ -5821,7 +5823,9 @@ class Merk(QMainWindow):
 							entry.triggered.connect(lambda state,h=filename: self.openPythonEditor(h))
 						else:
 							entry.triggered.connect(lambda state: self.openFile(filename))
-						sm.addAction(entry)
+						actions.append(entry)
+					for a in sorted(actions, key=lambda action: action.text().casefold()):
+						sm.addAction(a)
 
 		sm = self.toolsMenu.addMenu(QIcon(FOLDER_ICON),"Directories")
 
