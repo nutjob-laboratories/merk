@@ -50,6 +50,7 @@ import ast
 import zipfile
 import shutil
 from datetime import timezone
+import argparse
 
 import emoji
 
@@ -5344,7 +5345,7 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 			return True
 
-		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size' and len(tokens)>4:
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'size':
 			if is_script:
 				add_halt(script_id)
 				if config.DISPLAY_SCRIPT_ERRORS:
@@ -5718,17 +5719,29 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			# Sort the windows alphabetically
 			results = sorted(results, key=lambda x: x.lstrip("#&!+"))
 
-			if len(results)>1:
-					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindows")
-			else:
-				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindow")
-			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
-
 			mdi_viewport = gui.MDI.viewport()
 			viewport_size = mdi_viewport.size()
 			screen = gui.app.primaryScreen()
 			size = screen.size()
 			opacity = round(gui.windowOpacity() * 100)
+			position = gui.pos()
+			mw_size = gui.size()
+
+			t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Main window information")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+			if gui.isMaximized():
+				t = Message(SYSTEM_MESSAGE,'',f"Main window location: Maximized")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			elif gui.isMinimized():
+				t = Message(SYSTEM_MESSAGE,'',f"Main window location: Minimized")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+			else:
+				t = Message(SYSTEM_MESSAGE,'',f"Main window location: {position.x()}x{position.y()}")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+			t = Message(SYSTEM_MESSAGE,'',f"Main window size: {mw_size.width()}x{mw_size.height()}")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			if opacity<100:
 				t = Message(SYSTEM_MESSAGE,'',f"Transparency: {opacity}%")
@@ -5738,6 +5751,12 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			t = Message(SYSTEM_MESSAGE,'',f"Subwindow display area: {viewport_size.width()}x{viewport_size.height()}")
+			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+
+			if len(results)>1:
+					t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindows")
+			else:
+				t = Message(TEXT_HORIZONTAL_MESSAGE,'',f"Found {len(results)} subwindow")
 			window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 
 			for r in results:
@@ -6412,6 +6431,19 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 				gui.setWindowOpacity(p/100)
 				return True
 
+		# /window fade
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='fade':
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"window fade PERCENTAGE")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"window fade PERCENTAGE")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+
 		# /window next
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
 			if tokens[1].casefold()=='next':
@@ -6506,6 +6538,19 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 					window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
+		# /window move
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='move':
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"window move X Y")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"window move X Y")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+				return True
+
 		# /window size X Y
 		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==4:
 			if tokens[1].casefold()=='size':
@@ -6539,6 +6584,19 @@ def executeCommonCommands(gui,window,user_input,is_script,line_number=0,script_i
 
 				if gui.isMaximized() or gui.isMinimized(): gui.showNormal()
 				gui.resize(x_val,y_val)
+				return True
+
+		# /window size
+		if tokens[0].casefold()==config.ISSUE_COMMAND_SYMBOL+'window' and len(tokens)==2:
+			if tokens[1].casefold()=='size':
+				if is_script:
+					add_halt(script_id)
+					if config.DISPLAY_SCRIPT_ERRORS:
+						t = Message(ERROR_MESSAGE,'',f"{script_file}, error on line {line_number}: Usage: "+config.ISSUE_COMMAND_SYMBOL+"window size WIDTH HEIGHT")
+						window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
+					return True
+				t = Message(ERROR_MESSAGE,'',"Usage: "+config.ISSUE_COMMAND_SYMBOL+"window size WIDTH HEIGHT")
+				window.writeText(t,config.LOG_ABSOLUTELY_ALL_MESSAGES_OF_ANY_TYPE)
 				return True
 
 		# /window restart

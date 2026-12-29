@@ -63,6 +63,14 @@ What's new:
   toggle input settings, and now commands use these subwindow input settings).
 * Bugfix: other functionality now follows the specific subwindow input settings
   as well.
+* Bugfix: calling "/size" with the wrong number of arguments resulted in a "this
+  command doesn't exist" error.
+* Bugfix: added error messages for the "/window move", "/window size", and
+  "/window fade" commands if called with an improper number of arguments.
+* Added a "main window location" section to the "/window" call info dump.
+* Added a "main window is maximized/minimized/normal" display to the "/window"
+  call info dump.
+* Added "main window size" to the "/window" call info dump.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |

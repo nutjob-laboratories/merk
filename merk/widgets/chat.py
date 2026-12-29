@@ -4719,12 +4719,12 @@ def buildServerSettingsMenu(self,client):
 	if maxtargets==0: maxtargets = "Unlimited"
 
 	text_settings = [
-		"Channels on server",
-		chancount,
 		"Users on server",
 		usercount,
 		"All-time maximum users",
 		maxcount,
+		"Channels on server",
+		chancount,
 		"Maximum nickname length",
 		f"<b>{nicklen}</b>",
 		"Maximum channel length",
