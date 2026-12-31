@@ -723,19 +723,13 @@ class IRC_Connection(irc.IRCClient):
 			# If we have an SASL username and password, request SASL login from the server
 			if self.sasl_username!=None and self.sasl_password!=None:
 				self.sendLine("CAP REQ :sasl")
+
+			# Request IRCv3 capabilities
+			for c in self.requested_cap:
+				self.sendLine(f"CAP REQ :{c}")
+
+			if self.sasl_username!=None and self.sasl_password!=None:
 				self.requested_cap.append(f"sasl")
-
-			# Notify the client if new extensions become available
-			self.sendLine("CAP REQ :cap-notify")
-
-			# Send hostmasks in NAMES replies
-			self.sendLine("CAP REQ :userhost-in-names")
-
-			# Send all channel status prefixes in NAMES replies
-			self.sendLine("CAP REQ :multi-prefix")
-
-			# Notify the client when users go away/back
-			self.sendLine("CAP REQ :away-notify")
 
 			# Request extensions that plugins desire
 			if len(plugins.CAPABILITIES)>0:
@@ -1755,74 +1749,190 @@ class IRC_Connection(irc.IRCClient):
 		self.last_interaction = -1
 
 	def lineReceived(self, line):
-
-		# Decode the incoming text line
-		# Servers may use multiple encoding types
-		# for lines, and this could cause problems.
-		# So, we try various methods to decode
+		# Decode incoming text. Servers may use different encodings.
 		try:
 			line2 = line.decode(self.encoding)
-		except:
+		except Exception:
 			try:
 				line2 = line.decode(self.fallback)
-			except:
-				line2 = line.decode("CP1252", 'replace')
+			except Exception:
+				line2 = line.decode("CP1252", "replace")
 
-		# Re-encode the text line to utf-8 for all other
-		# IRC events (this fixes an error raised when attempting
-		# to get a channel list from a server)
-		line = line2.encode('utf-8')
+		# Keep the original tagged line for plugins and logging.
+		original_line2 = line2
+		original_line = original_line2.encode("utf-8")
 
-		# Pass the line to plugins
-		plugins.call(self.gui,"line_in",client=self,line=line)
+		# Pass the original line to plugins.
+		plugins.call(self.gui, "line_in", client=self, line=original_line)
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE:
-			serv = terminal_incoming_data(f"{self.kwargs['server']}:{self.kwargs['port']}")
-			sys.stdout.write(f"{terminal_incoming()} {serv} {line2}\n")
+			serv = terminal_incoming_data(
+				f"{self.kwargs['server']}:{self.kwargs['port']}"
+			)
+			sys.stdout.write(
+				f"{terminal_incoming()} {serv} {original_line2}\n"
+			)
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_FILE:
 			try:
-				self.dump_file.write(f"{int(time.time())}\t<\t{line}\n")
-			except:
+				self.dump_file.write(
+					f"{int(time.time())}\t<\t{original_line}\n"
+				)
+			except Exception:
 				pass
 
-		# Hack to get away notifications
-		s = line.decode().split(' ')
-		if len(s)>=3:
-			if s[1].casefold()=='away':
-				nick = s[0][1:]
-				s.pop(0)
-				s.pop(0)
-				msg = ' '.join(s)[1:]
-				self.irc_RPL_AWAY(nick,msg)
-		elif len(s)==2:
-			if s[1].casefold()=='away':
-				nick = s[0][1:]
-				self.irc_RPL_AWAY(nick,None)
+		# Parse and remove IRCv3 message tags before passing the line to Twisted.
+		tags = {}
+		if line2.startswith("@"):
+			tag_section, separator, untagged_line = line2.partition(" ")
+			if not separator:
+				return  # Malformed tagged line.
 
-		# This makes sure that "named" message type are
-		# passed on. Messages with numerics as a type are
-		# handled next
+			tags = self._parse_ircv3_tags(tag_section[1:])
+			line2 = untagged_line
+
+		# Twisted and the existing handlers receive the tag-free line.
+		line = line2.encode("utf-8")
+
+		# Existing away-notification handling.
+		s = line2.split(" ")
+		if len(s) >= 3:
+			if s[1].casefold() == "away":
+				nick = s[0][1:]
+				s.pop(0)
+				s.pop(0)
+				msg = " ".join(s)[1:]
+				self.irc_RPL_AWAY(nick, msg)
+		elif len(s) == 2:
+			if s[1].casefold() == "away":
+				nick = s[0][1:]
+				self.irc_RPL_AWAY(nick, None)
+
+		# Pass named commands to Twisted.
 		d = line2.split(" ")
 		if len(d) >= 2:
-			if d[1].isalpha(): return irc.IRCClient.lineReceived(self, line)
+			if d[1].isalpha():
+				return irc.IRCClient.lineReceived(self, line)
 
-		# Catch errors and display error messages
-		# This catches errors that Twisted doesn't
-		# "handle" normally
+		# Existing error handling for numeric replies.
 		if len(d) > 1:
-			command = d[1] if d[0].startswith(':') else d[0]
+			command = d[1] if d[0].startswith(":") else d[0]
 			if command.isdigit() and 400 <= int(command) <= 599:
 				error_msg = " ".join(d[3:])
+
 				if "must be connected" in error_msg:
 					if "LIST" in error_msg:
 						self.got_delayed_error = True
-				if command=="569":
-					self.gui.serverMessage(self,f"{error_msg}")
+
+				if command == "569":
+					self.gui.serverMessage(self, f"{error_msg}")
 				else:
-					self.gui.receivedError(self,command,f"{error_msg}")
+					self.gui.receivedError(self, command, f"{error_msg}")
 
 		return irc.IRCClient.lineReceived(self, line)
+
+
+	def _parse_ircv3_tags(self, tag_text):
+		"""Parse IRCv3 tags, including their defined escape sequences."""
+		tags = {}
+
+		for item in tag_text.split(";"):
+			key, has_value, value = item.partition("=")
+
+			if not has_value:
+				tags[key] = None
+				continue
+
+			decoded = []
+			i = 0
+			while i < len(value):
+				if value[i] == "\\" and i + 1 < len(value):
+					i += 1
+					decoded.append({
+						":": ";",
+						"s": " ",
+						"\\": "\\",
+						"r": "\r",
+						"n": "\n",
+					}.get(value[i], value[i]))
+				else:
+					decoded.append(value[i])
+				i += 1
+
+			tags[key] = "".join(decoded)
+
+		return tags
+
+
+	# def lineReceived(self, line):
+
+	# 	# Decode the incoming text line
+	# 	# Servers may use multiple encoding types
+	# 	# for lines, and this could cause problems.
+	# 	# So, we try various methods to decode
+	# 	try:
+	# 		line2 = line.decode(self.encoding)
+	# 	except:
+	# 		try:
+	# 			line2 = line.decode(self.fallback)
+	# 		except:
+	# 			line2 = line.decode("CP1252", 'replace')
+
+	# 	# Re-encode the text line to utf-8 for all other
+	# 	# IRC events (this fixes an error raised when attempting
+	# 	# to get a channel list from a server)
+	# 	line = line2.encode('utf-8')
+
+	# 	# Pass the line to plugins
+	# 	plugins.call(self.gui,"line_in",client=self,line=line)
+
+	# 	if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE:
+	# 		serv = terminal_incoming_data(f"{self.kwargs['server']}:{self.kwargs['port']}")
+	# 		sys.stdout.write(f"{terminal_incoming()} {serv} {line2}\n")
+
+	# 	if config.WRITE_INPUT_AND_OUTPUT_TO_FILE:
+	# 		try:
+	# 			self.dump_file.write(f"{int(time.time())}\t<\t{line}\n")
+	# 		except:
+	# 			pass
+
+	# 	# Hack to get away notifications
+	# 	s = line.decode().split(' ')
+	# 	if len(s)>=3:
+	# 		if s[1].casefold()=='away':
+	# 			nick = s[0][1:]
+	# 			s.pop(0)
+	# 			s.pop(0)
+	# 			msg = ' '.join(s)[1:]
+	# 			self.irc_RPL_AWAY(nick,msg)
+	# 	elif len(s)==2:
+	# 		if s[1].casefold()=='away':
+	# 			nick = s[0][1:]
+	# 			self.irc_RPL_AWAY(nick,None)
+
+	# 	# This makes sure that "named" message type are
+	# 	# passed on. Messages with numerics as a type are
+	# 	# handled next
+	# 	d = line2.split(" ")
+	# 	if len(d) >= 2:
+	# 		if d[1].isalpha(): return irc.IRCClient.lineReceived(self, line)
+
+	# 	# Catch errors and display error messages
+	# 	# This catches errors that Twisted doesn't
+	# 	# "handle" normally
+	# 	if len(d) > 1:
+	# 		command = d[1] if d[0].startswith(':') else d[0]
+	# 		if command.isdigit() and 400 <= int(command) <= 599:
+	# 			error_msg = " ".join(d[3:])
+	# 			if "must be connected" in error_msg:
+	# 				if "LIST" in error_msg:
+	# 					self.got_delayed_error = True
+	# 			if command=="569":
+	# 				self.gui.serverMessage(self,f"{error_msg}")
+	# 			else:
+	# 				self.gui.receivedError(self,command,f"{error_msg}")
+
+	# 	return irc.IRCClient.lineReceived(self, line)
 
 	def created(self,when):
 		self.server_created = when

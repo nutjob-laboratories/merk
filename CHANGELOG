@@ -71,6 +71,7 @@ What's new:
 * Added a "main window is maximized/minimized/normal" display to the "/window"
   call info dump.
 * Added "main window size" to the "/window" call info dump.
+* "Tags" are now stripped from incoming server data.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |
