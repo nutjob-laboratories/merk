@@ -506,9 +506,11 @@ QUERY_COMMAND_TIMEOUT = DEFAULT_QUERY_TIMEOUT
 QUERY_CHECKS_FOR_ONLINE_STATUS = True
 ACCELERATE_SERVER_FETCH = True
 ACCELERATE_SERVER_FETCH_TRIGGER = 50
+SORT_PLUGINS = True
 
 def build_settings():
 	settings = {
+		"sort_plugins_by_name_and_version": SORT_PLUGINS,
 		"fetch_accelerate": ACCELERATE_SERVER_FETCH,
 		"fetch_accelerate_trigger": ACCELERATE_SERVER_FETCH_TRIGGER,
 		"query_command_checks_if_online": QUERY_CHECKS_FOR_ONLINE_STATUS,
@@ -974,6 +976,8 @@ def build_settings():
 	return settings
 
 def patch_settings(settings):
+	if not "sort_plugins_by_name_and_version" in settings:
+		settings["sort_plugins_by_name_and_version"] = SORT_PLUGINS
 	if not "fetch_accelerate" in settings:
 		settings["fetch_accelerate"] = ACCELERATE_SERVER_FETCH
 	if not "fetch_accelerate_trigger" in settings:
@@ -2358,6 +2362,7 @@ def load_settings(filename):
 	global QUERY_CHECKS_FOR_ONLINE_STATUS
 	global ACCELERATE_SERVER_FETCH
 	global ACCELERATE_SERVER_FETCH_TRIGGER
+	global SORT_PLUGINS
 
 	if os.path.isfile(filename):
 		with open(filename, "r") as read_settings:
@@ -2367,6 +2372,7 @@ def load_settings(filename):
 		settings = patch_settings(settings)
 		postpatch_length = len(settings)
 
+		SORT_PLUGINS = settings["sort_plugins_by_name_and_version"]
 		ACCELERATE_SERVER_FETCH = settings["fetch_accelerate"]
 		ACCELERATE_SERVER_FETCH_TRIGGER = settings["fetch_accelerate_trigger"]
 		QUERY_CHECKS_FOR_ONLINE_STATUS = settings["query_command_checks_if_online"]

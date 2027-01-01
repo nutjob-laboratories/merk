@@ -4,10 +4,12 @@
 
 What's new:
 
+- **MERK now supports connecting to the [Soju](https://soju.im/) BNC***. Previously, MERK only supported connecting to [ZNC](https://wiki.znc.in/ZNC).
 - **Hotkeys can no longer run as a script command**. This option has been removed from the option, as no one (including myself) used it. If you want to use script-only commands in a hotkey, write a script and call it with the `/script` command.
 - **Command arguments are tokenized properly**. The `Error tokenizing arguments` error message should no longer appear, and arguments to commands will be tokenized properly.
 - **The MERK executable now can take intermixed command-line arguments**. The `SERVER` and `PORT` arguments are not necessarily positional, and can be intermixed with other command-line arguments.
-- **Quality-of-life improvements**. For example, installed scripts, connection scripts, and plugins are now sorted in the "Tools" menu and the editor.
+- **Quality-of-life improvements**. For example, installed scripts, connection scripts, and plugins are now sorted in the "Tools" menu and the editor, and the `/list` command now automatically requests the channel list from the server if it has not been already aquired. The "Settings" dialog can now detect custom timestamp formats, and offers users the option to reset the timestamp format to the default, if the format has been changed in the configuration file or with the `/config` command to a "non-standard" format.
+- **Improved documentation**. Exactly how aliases are interpolated into input is explained in detail, and an additional plugin example has been added.
 - **Many bugfixes**.
 
 |==============================================================================|
@@ -72,6 +74,23 @@ What's new:
   call info dump.
 * Added "main window size" to the "/window" call info dump.
 * "Tags" are now stripped from incoming server data.
+* The client can now connect to (and use) the Soju BNC.
+* Changing the Qt widget style in "settings" now prompts the user to restart.
+* Moved the "enable /call command" to the "Plugins" section of the "settings"
+  dialog.
+* Disabling the "init()" event on the plugins page disables the "re-execute
+  init() on plugin reload" setting in the "settings" dialog.
+* Enabling or disabling plugins in the "settings" dialog now prompts the user
+  to restart the application.
+* Added a better explanation of exactly HOW alias interpolation works to the
+  documentation.
+* Added the "full logo" (with the "IRC CLIENT" bit) to the documentation.
+* The "settings" dialog now looks for custom timestamp formats, and offers an
+  opportunity to reset the timestamp format to the default if one is detected.
+* Bugfix: the "sanity check" when using the "/config" command with timestamp
+  formats was faulty, and would fail any value the user tried to use.
+* Bugfix: IRC color injection wasn't working properly when trying to color
+  numbers.
 
 |==============================================================================|
 |                              PLUGIN API CHANGES                              |
@@ -83,6 +102,11 @@ What's new:
 * Bugfix: the "message" event is no longer triggered for messages sent by the
   client to a channel or user. The "me" event triggers for those messages. The
   "message" event is only triggered for messages sent by other users.
+* Added an option to sort plugins in the plugin list by name and version (case-
+  insensitive) on load. This effects the order that plugins are executed in.
+  This setting is enabled by default.
+* Added a new example plugin to the documentation which shows how to use a
+  plugin to request a IRCv3 extension from the server.
 
 |------------------------------------------------------------------------------|
 |                                    0.500.250                                 |

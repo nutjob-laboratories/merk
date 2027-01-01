@@ -2947,40 +2947,80 @@ def strip_color(text):
 	return text
 
 def inject_irc_colors(text, default_reset=True):
-	set_both_pattern = r'<(\d{1,2})\s*,\s*(\d{1,2})'
-	set_fg_pattern = r'<(\d{1,2})'
-	reset_pattern = r'>'
-	inside_color, color_set, result, last_index = False, False, [], 0
-	combined = rf'({set_both_pattern})|({set_fg_pattern})|({reset_pattern})'
+	tag_pattern = re.compile(r'<(\d+)([^>]*)>')
+	result = []
+	last_index = 0
 
-	for match in re.finditer(combined, text):
-		start, end = match.span()
-		result.append(text[last_index:start])
-		token, applied = match.group(), False
-		if token.startswith('<') and '>' in text[end:]:
-			m_both = re.fullmatch(set_both_pattern, token)
-			if m_both:
-				fg, bg = int(m_both.group(1)), int(m_both.group(2))
-				if 0 <= fg <= 15 and 0 <= bg <= 15:
-					result.append(f'\x03{fg:02},{bg:02}')
-					inside_color = color_set = applied = True
-			if not applied:
-				m_fg = re.fullmatch(set_fg_pattern, token)
-				if m_fg:
-					fg = int(m_fg.group(1))
-					if 0 <= fg <= 15:
-						result.append(f'\x03{fg:02}')
-						inside_color = color_set = applied = True
-		elif token == '>' and inside_color:
-			result.append('\x0F') 
-			inside_color, applied = False, True
-		if not applied: result.append(token)
-		last_index = end
+	for match in tag_pattern.finditer(text):
+		result.append(text[last_index:match.start()])
+
+		digits = match.group(1)
+		payload = match.group(2)
+
+		fg = None
+		color_digits = 0
+
+		# Prefer a valid two-digit color; otherwise try one digit.
+		for width in (2, 1):
+			if len(digits) >= width:
+				candidate = int(digits[:width])
+				if 0 <= candidate <= 15:
+					fg = candidate
+					color_digits = width
+					break
+
+		if fg is None:
+			result.append(match.group(0))
+		else:
+			colored_text = digits[color_digits:] + payload
+			result.append(f'\x03{fg:02}')
+
+			if colored_text[:1].isdigit():
+				result.append('\u200b')
+
+			result.append(colored_text)
+			result.append('\x0F')
+
+		last_index = match.end()
 
 	result.append(text[last_index:])
-	if default_reset and color_set and not (result and result[-1] == '\x0F'):
-		result.append('\x0F')
-	return "".join(result)
+	return ''.join(result)
+
+# def inject_irc_colors(text, default_reset=True):
+# 	set_both_pattern = r'<(\d{1,2})\s*,\s*(\d{1,2})'
+# 	set_fg_pattern = r'<(\d{1,2})'
+# 	reset_pattern = r'>'
+# 	inside_color, color_set, result, last_index = False, False, [], 0
+# 	combined = rf'({set_both_pattern})|({set_fg_pattern})|({reset_pattern})'
+
+# 	for match in re.finditer(combined, text):
+# 		start, end = match.span()
+# 		result.append(text[last_index:start])
+# 		token, applied = match.group(), False
+# 		if token.startswith('<') and '>' in text[end:]:
+# 			m_both = re.fullmatch(set_both_pattern, token)
+# 			if m_both:
+# 				fg, bg = int(m_both.group(1)), int(m_both.group(2))
+# 				if 0 <= fg <= 15 and 0 <= bg <= 15:
+# 					result.append(f'\x03{fg:02},{bg:02}')
+# 					inside_color = color_set = applied = True
+# 			if not applied:
+# 				m_fg = re.fullmatch(set_fg_pattern, token)
+# 				if m_fg:
+# 					fg = int(m_fg.group(1))
+# 					if 0 <= fg <= 15:
+# 						result.append(f'\x03{fg:02}')
+# 						inside_color = color_set = applied = True
+# 		elif token == '>' and inside_color:
+# 			result.append('\x0F') 
+# 			inside_color, applied = False, True
+# 		if not applied: result.append(token)
+# 		last_index = end
+
+# 	result.append(text[last_index:])
+# 	if default_reset and color_set and not (result and result[-1] == '\x0F'):
+# 		result.append('\x0F')
+# 	return "".join(result)
 
 def markdown_to_irc(text):
 	mapping = {"***": "\x02\x1D", "**": "\x02", "*": "\x1D", "__": "\x1F", "~": "\x1E"}

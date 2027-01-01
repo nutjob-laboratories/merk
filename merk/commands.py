@@ -1550,9 +1550,10 @@ def check_for_sane_values(setting,value):
 			return INVALID_SOUND
 
 	if setting=="timestamp_format":
-		test_date_string = "2025-10-29 14:30:00"
+		sample = datetime(2025, 10, 29, 14, 30, 0)
 		try:
-			datetime.strptime(test_date_string, value)
+			rendered = sample.strftime(value)
+			datetime.strptime(rendered, value)
 		except ValueError:
 			return INVALID_TIME
 

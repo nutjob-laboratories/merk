@@ -886,6 +886,9 @@ class Dialog(QDialog):
 		else:
 			self.reloadInit.setEnabled(False)
 
+		if not self.plugInit.isChecked():
+			self.reloadInit.setEnabled(False)
+
 		self.changed.show()
 		self.boldApply()
 		self.selector.setFocus()
@@ -949,11 +952,14 @@ class Dialog(QDialog):
 			self.plugInput.setEnabled(True)
 			self.eventDescription.setEnabled(True)
 			self.pleTitle.setEnabled(True)
+			self.sortPlugins.setEnabled(True)
 			if self.enableAutocomplete.isChecked():
 				self.autocompleteMethods.setEnabled(True)
 			else:
 				self.autocompleteMethods.setEnabled(False)
 			if not self.pluginClear.isChecked():
+				self.reloadInit.setEnabled(False)
+			if not self.plugInit.isChecked():
 				self.reloadInit.setEnabled(False)
 		else:
 			self.plugInit.setEnabled(False)
@@ -1014,6 +1020,7 @@ class Dialog(QDialog):
 			self.plugInput.setEnabled(False)
 			self.eventDescription.setEnabled(False)
 			self.pleTitle.setEnabled(False)
+			self.sortPlugins.setEnabled(False)
 
 		self.managerTop.setEnabled(True)
 		self.managerTop2.setEnabled(True)
@@ -1024,6 +1031,7 @@ class Dialog(QDialog):
 					self.managerTop2.setEnabled(False)
 
 		self.changed.show()
+		if self.enablePlugins.isChecked() != config.ENABLE_PLUGINS: self.restart.show()
 		self.boldApply()
 		self.selector.setFocus()
 
@@ -1991,6 +1999,7 @@ class Dialog(QDialog):
 		self.do_style = True
 		self.selector.setFocus()
 		self.changed.show()
+		self.restart.show()
 		self.boldApply()
 
 	def flashChange(self,i):
@@ -4831,6 +4840,31 @@ class Dialog(QDialog):
 		if config.SHOW_DATES_IN_LOGS: self.showDates.setChecked(True)
 		self.showDates.stateChanged.connect(self.changedSettingRerender)
 
+		custom_format = True
+		if config.TIMESTAMP_FORMAT=="%H:%M": custom_format = False
+		if config.TIMESTAMP_FORMAT=="%I:%M": custom_format = False
+		if config.TIMESTAMP_FORMAT=="%H:%M:%S": custom_format = False
+		if config.TIMESTAMP_FORMAT=="%I:%M:%S": custom_format = False
+
+		if custom_format:
+			self.timestamp24hour.setEnabled(False)
+			self.timestampSeconds.setEnabled(False)
+
+			self.customFormat = QLabel(f"""
+				<center><b>{APPLICATION_NAME}</b> is using a custom timestamp display format.</center>
+				""")
+			self.customFormat.setWordWrap(True)
+			self.customFormat.setAlignment(Qt.AlignJustify)
+
+			self.resetTime = HTMLCheckBox(self)
+			self.resetTime.setHtml(f"<b>Reset timestamp format to the default</b>")
+			self.resetTime.stateChanged.connect(self.changedSetting)
+
+			resetLayout = QHBoxLayout()
+			resetLayout.addStretch()
+			resetLayout.addWidget(self.resetTime)
+			resetLayout.addStretch()
+
 		stsLayout = QHBoxLayout()
 		stsLayout.addStretch()
 		stsLayout.addWidget(self.showTimestamps)
@@ -4851,6 +4885,11 @@ class Dialog(QDialog):
 
 		tmLayout = QVBoxLayout()
 		tmLayout.setSpacing(2)
+		if custom_format:
+			tmLayout.addWidget(self.customFormat)
+			# tmLayout.addWidget(QLabel(' '))
+			tmLayout.addLayout(resetLayout)
+			tmLayout.addWidget(QLabel(' '))
 		tmLayout.addWidget(self.timestamp24hour)
 		tmLayout.addWidget(self.timestampSeconds)
 		tmLayout.addWidget(self.showDates)
@@ -7537,11 +7576,6 @@ class Dialog(QDialog):
 		if config.ENABLE_USER_COMMAND: self.enableUser.setChecked(True)
 		self.enableUser.stateChanged.connect(self.changedSettingEditorConfig)
 
-		self.pluginCall = HTMLCheckBox(self)
-		self.pluginCall.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}call</code></b>")
-		if config.ENABLE_CALL_COMMAND: self.pluginCall.setChecked(True)
-		self.pluginCall.stateChanged.connect(self.changedSettingEditor)
-
 		self.enableBrowser = HTMLCheckBox(self)
 		self.enableBrowser.setHtml(f"<b><code>{config.ISSUE_COMMAND_SYMBOL}browser</code></b>")
 		if config.ENABLE_BROWSER_COMMAND: self.enableBrowser.setChecked(True)
@@ -7593,8 +7627,6 @@ class Dialog(QDialog):
 		cmdLayout = QHBoxLayout()
 		cmdLayout.addStretch()
 		cmdLayout.addWidget(self.enableBrowser)
-		cmdLayout.addStretch()
-		cmdLayout.addWidget(self.pluginCall)
 		cmdLayout.addStretch()
 		cmdLayout.addWidget(self.enableConfig)
 		cmdLayout.addStretch()
@@ -7735,7 +7767,7 @@ class Dialog(QDialog):
 		self.plugInit = HTMLCheckBox(self)
 		self.plugInit.setHtml(f"<code><b>init</b></code>")
 		if config.PLUGIN_INIT: self.plugInit.setChecked(True)
-		self.plugInit.stateChanged.connect(self.changedSetting)
+		self.plugInit.stateChanged.connect(self.changedSettingPlugin)
 
 		self.plugMessage = HTMLCheckBox(self)
 		self.plugMessage.setHtml(f"<code>message</code>")
@@ -7982,6 +8014,8 @@ class Dialog(QDialog):
 		if config.EXECUTE_INIT_ON_PLUGIN_RELOAD: self.reloadInit.setChecked(True)
 		self.reloadInit.stateChanged.connect(self.changedSetting)
 
+		if not config.PLUGIN_INIT: self.reloadInit.setEnabled(False)
+
 		self.pluginClear = HTMLCheckBox(self)
 		self.pluginClear.setHtml(f"Completely clear plugins from memory on reload")
 		if config.CLEAR_PLUGINS_FROM_MEMORY_ON_RELOAD: self.pluginClear.setChecked(True)
@@ -7997,16 +8031,25 @@ class Dialog(QDialog):
 		if config.SHOW_PLUGIN_CONSOLE_ON_CREATION: self.showConsole.setChecked(True)
 		self.showConsole.stateChanged.connect(self.changedSetting)
 
+		self.sortPlugins = HTMLCheckBox(self)
+		self.sortPlugins.setHtml(f"Sort plugins by <b>name</b> and <b>version</b> on load")
+		if config.SORT_PLUGINS: self.sortPlugins.setChecked(True)
+		self.sortPlugins.stateChanged.connect(self.changedSetting)
+
 		self.eventDescription = QLabel(f"""
 			<small>
 			<b>Events</b> in <b>bold</b> are <b>{APPLICATION_NAME}</b> specific, all others are <b>IRC</b> <b>events</b>.
 			Uncheck an <b>event</b> to disable it; disabled <b>events</b> will not trigger in <i>any</i> plugin.
-			See the <b><a href="{LINK_TO_GUIDE}">{APPLICATION_NAME} User Guide</a></b> for details.
 			</small>
 			""")
 		self.eventDescription.setWordWrap(True)
 		self.eventDescription.setAlignment(Qt.AlignJustify)
 		self.eventDescription.setOpenExternalLinks(True)
+
+		self.pluginCall = HTMLCheckBox(self)
+		self.pluginCall.setHtml(f"Enable executing plugin methods with <b><code>{config.ISSUE_COMMAND_SYMBOL}call</code></b>")
+		if config.ENABLE_CALL_COMMAND: self.pluginCall.setChecked(True)
+		self.pluginCall.stateChanged.connect(self.changedSettingEditor)
 
 		self.pleTitle = textSeparatorLabel(self,"<b>plugin events</b>")
 
@@ -8070,6 +8113,7 @@ class Dialog(QDialog):
 			self.plugCtcp.setEnabled(False)
 			self.eventDescription.setEnabled(False)
 			self.pleTitle.setEnabled(False)
+			self.sortPlugins.setEnabled(False)
 
 		row1Layout = QHBoxLayout()
 		row1Layout.addWidget(self.plugAck)
@@ -8190,7 +8234,7 @@ class Dialog(QDialog):
 		plugLayout = QVBoxLayout()
 		plugLayout.setSpacing(2)
 		plugLayout.addLayout(plugHeadLayout)
-		plugLayout.addWidget(QLabel(' '))
+		plugLayout.addStretch()
 		plugLayout.addWidget(self.plugEditor)
 		plugLayout.addWidget(self.pluginScripts)
 		plugLayout.addWidget(self.pluginOverwrite)
@@ -8199,16 +8243,18 @@ class Dialog(QDialog):
 		plugLayout.addWidget(self.pluginClear)
 		plugLayout.addWidget(self.reloadInit)
 		plugLayout.addWidget(self.showConsole)
+		plugLayout.addWidget(self.sortPlugins)
+		plugLayout.addWidget(self.pluginCall)
 
 		pluginsLayout = QVBoxLayout()
 		pluginsLayout.setSpacing(0)
 		pluginsLayout.addLayout(pTop)
 		pluginsLayout.addWidget(self.plugDescription)
-		pluginsLayout.addWidget(QLabel(' '))
+		pluginsLayout.addStretch()
 		pluginsLayout.addLayout(plugLayout)
-		pluginsLayout.addWidget(QLabel(' '))
+		pluginsLayout.addStretch()
 		pluginsLayout.addLayout(pBottom)
-		pluginsLayout.addWidget(QLabel(' '))
+		pluginsLayout.addStretch()
 		pluginsLayout.addLayout(allEvents)
 		pluginsLayout.addStretch()
 
@@ -8611,7 +8657,7 @@ class Dialog(QDialog):
 		LINK_TO_CONFIG_DIR = QUrl.fromLocalFile(config.CONFIG_DIRECTORY).toString()
 
 		self.configFile = QLabel(f"""
-			<center><small><i>{APPLICATION_NAME} Configuration Directory</i></small></center>
+			<center><small><b>{APPLICATION_NAME} Configuration Directory</b></small></center>
 			<center><big><b><code><a href=\"{LINK_TO_CONFIG_DIR}\">{config.CONFIG_DIRECTORY}</a></code></b></big></center>
 		""")
 		self.configFile.setWordWrap(True)
@@ -8784,11 +8830,11 @@ class Dialog(QDialog):
 		self.restart.setFont(font)
 		self.restart.setIcon(QIcon(RELOAD_ICON))
 
-		self.saveButton = QPushButton("Apply")
+		self.saveButton = QPushButton(" Apply ")
 		self.saveButton.clicked.connect(self.save)
 		self.saveButton.setAutoDefault(False)
 
-		self.cancelButton = QPushButton("Cancel")
+		self.cancelButton = QPushButton(" Cancel ")
 		self.cancelButton.clicked.connect(self.close)
 
 		self.restart.hide()
@@ -8830,7 +8876,7 @@ class Dialog(QDialog):
 		self.finalLayout.setSpacing(0)
 		self.finalLayout.addLayout(mainLayout)
 		self.finalLayout.addLayout(dialogButtonsLayout)
-		self.finalLayout.setContentsMargins(4,4,4,4)
+		self.finalLayout.setContentsMargins(3,3,3,3)
 
 		self.setWindowFlags(self.windowFlags()
 					^ QtCore.Qt.WindowContextHelpButtonHint)
@@ -8838,11 +8884,6 @@ class Dialog(QDialog):
 		self.setLayout(self.finalLayout)
 
 		self.setFixedSize(self.finalLayout.sizeHint())
-
-		# This changes the mouse cursor outside the window for
-		# some reason, so until we figure that out, it's
-		# going to stay commented out
-		# self.setModal(True)
 
 	@staticmethod
 	def get_settings_information(app=None,parent=None):
@@ -9317,6 +9358,7 @@ class Dialog(QDialog):
 		config.QUERY_CHECKS_FOR_ONLINE_STATUS = self.queryCheck.isChecked()
 		config.ACCELERATE_SERVER_FETCH = self.accelFetch.isChecked()
 		config.ACCELERATE_SERVER_FETCH_TRIGGER = self.ACCELERATE_SERVER_FETCH_TRIGGER
+		config.SORT_PLUGINS = self.sortPlugins.isChecked()
 
 		if self.ULIST_OP_COLOR != config.ULIST_OP_COLOR: config.ULIST_OP_COLOR = self.ULIST_OP_COLOR
 		if self.ULIST_VOICE_COLOR != config.ULIST_VOICE_COLOR: config.ULIST_VOICE_COLOR = self.ULIST_VOICE_COLOR
@@ -9485,6 +9527,13 @@ class Dialog(QDialog):
 			user.FINGER = self.finger.text().strip()
 
 		if self.save_user: user.save_user(user.USER_FILE)
+
+		if hasattr(self,"resetTime"):
+			if self.resetTime.isChecked():
+				self.rerender = True
+				self.do_timestamp = True
+				config.TIMESTAMP_24_HOUR = True
+				config.TIMESTAMP_SHOW_SECONDS = True
 
 		if self.do_timestamp:
 			if config.TIMESTAMP_24_HOUR:

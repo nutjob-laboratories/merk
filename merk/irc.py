@@ -1749,7 +1749,7 @@ class IRC_Connection(irc.IRCClient):
 		self.last_interaction = -1
 
 	def lineReceived(self, line):
-		# Decode incoming text. Servers may use different encodings.
+
 		try:
 			line2 = line.decode(self.encoding)
 		except Exception:
@@ -1758,11 +1758,10 @@ class IRC_Connection(irc.IRCClient):
 			except Exception:
 				line2 = line.decode("CP1252", "replace")
 
-		# Keep the original tagged line for plugins and logging.
 		original_line2 = line2
 		original_line = original_line2.encode("utf-8")
 
-		# Pass the original line to plugins.
+		# Send the line to plugins
 		plugins.call(self.gui, "line_in", client=self, line=original_line)
 
 		if config.WRITE_INPUT_AND_OUTPUT_TO_CONSOLE:
@@ -1781,20 +1780,19 @@ class IRC_Connection(irc.IRCClient):
 			except Exception:
 				pass
 
-		# Parse and remove IRCv3 message tags before passing the line to Twisted.
+		# Strip tags from line
 		tags = {}
 		if line2.startswith("@"):
 			tag_section, separator, untagged_line = line2.partition(" ")
 			if not separator:
-				return  # Malformed tagged line.
+				return
 
 			tags = self._parse_ircv3_tags(tag_section[1:])
 			line2 = untagged_line
 
-		# Twisted and the existing handlers receive the tag-free line.
 		line = line2.encode("utf-8")
 
-		# Existing away-notification handling.
+		# Handle away
 		s = line2.split(" ")
 		if len(s) >= 3:
 			if s[1].casefold() == "away":
@@ -1808,13 +1806,12 @@ class IRC_Connection(irc.IRCClient):
 				nick = s[0][1:]
 				self.irc_RPL_AWAY(nick, None)
 
-		# Pass named commands to Twisted.
 		d = line2.split(" ")
 		if len(d) >= 2:
 			if d[1].isalpha():
 				return irc.IRCClient.lineReceived(self, line)
 
-		# Existing error handling for numeric replies.
+		# Handle errors
 		if len(d) > 1:
 			command = d[1] if d[0].startswith(":") else d[0]
 			if command.isdigit() and 400 <= int(command) <= 599:
@@ -1831,9 +1828,7 @@ class IRC_Connection(irc.IRCClient):
 
 		return irc.IRCClient.lineReceived(self, line)
 
-
 	def _parse_ircv3_tags(self, tag_text):
-		"""Parse IRCv3 tags, including their defined escape sequences."""
 		tags = {}
 
 		for item in tag_text.split(";"):
@@ -1862,7 +1857,6 @@ class IRC_Connection(irc.IRCClient):
 			tags[key] = "".join(decoded)
 
 		return tags
-
 
 	# def lineReceived(self, line):
 

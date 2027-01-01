@@ -1123,9 +1123,6 @@ def call(gui,method,**arguments):
 	if method=='ack' and not config.PLUGIN_ACK: return
 	if method=='ctcp' and not config.PLUGIN_CTCP: return
 
-	# if method=='message':
-	# 	if arguments["client"].nickname==arguments["nickname"]: return
-
 	for obj in PLUGINS:
 		if paused(obj): continue
 		if hasattr(obj,method):
@@ -1400,6 +1397,10 @@ def load_plugins(gui):
 	# Reload the plugin manager, if it's open
 	if gui.plugin_manager!=None:
 		gui.plugin_manager.refresh()
+
+	# Sort plugins
+	if config.SORT_PLUGINS:
+		PLUGINS.sort(key=lambda obj: (obj.NAME.casefold(), obj.VERSION.casefold()))
 
 	# Return any errors
 	return ERRORS
